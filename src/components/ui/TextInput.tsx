@@ -1,4 +1,4 @@
-import { TextInput as HozoTextInput } from "@hozo/core";
+import { TextInput as HozoTextInput, Text, View } from "@hozo/core";
 import type { InputHTMLAttributes, KeyboardEvent } from "react";
 import { cn } from "../../lib/cn";
 
@@ -26,12 +26,8 @@ export function TextInput({
   ...props
 }: Props) {
   const inputId = id ?? `ti-${label.toLowerCase().replace(/\W+/g, "-")}`;
-  // The wrapper, label and error stay raw elements: their literal theme
-  // colours would compile to fixed values and miss the light theme
-  // (iray-tno/hozo#1690). The input's classes go through `cn`, which stays
-  // a runtime call (hozo.config.mjs), so Tailwind still styles it.
   return (
-    <div className="flex flex-col gap-1">
+    <View className="flex flex-col gap-1">
       <label
         htmlFor={inputId}
         className={cn("text-sm font-medium text-muted", labelHidden && "sr-only")}
@@ -53,10 +49,10 @@ export function TextInput({
         )}
       />
       {error && (
-        <p className="text-sm text-danger" role="alert">
+        <Text className="block text-sm text-danger" role="alert">
           {error}
-        </p>
+        </Text>
       )}
-    </div>
+    </View>
   );
 }
