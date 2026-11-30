@@ -16,6 +16,7 @@
     "@astrojs/sitemap": "^3.7.3",
     "@hozo/core": "0.5.1",
     "@hozo/form": "0.5.1",
+    "@hozo/media": "0.5.1",
     "@hozo/svg": "0.5.1",
     "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/vite": "^4.3.1",

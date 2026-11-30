@@ -363,6 +363,24 @@ for (const [index, locale] of locales.entries()) {
   });
 }
 
+test("LP carousel advances when the walkthrough ends", async () => {
+  const page = await browser.newPage();
+  try {
+    await page.route(/googletagmanager|clarity\.ms|walkthrough\.mp4/, (route) => route.abort());
+    await page.goto(`${origin}/envarly/`);
+    const track = page.locator("#carousel-track");
+    const transform = () => track.evaluate((element) => element.style.transform);
+    await page.locator("#carousel-video").dispatchEvent("ended");
+    assert.equal(await transform(), "translateX(-100%)");
+    await page.locator("#carousel-next").click();
+    assert.equal(await transform(), "translateX(-200%)");
+    await page.locator("#dot-0").click();
+    assert.equal(await transform(), "translateX(0%)");
+  } finally {
+    await page.close();
+  }
+});
+
 for (const locale of locales) {
   test(`LP static HTML without JavaScript: ${locale || "en"}`, async () => {
     const page = await browser.newPage({ javaScriptEnabled: false });
@@ -377,6 +395,45 @@ for (const locale of locales) {
       assert.ok((await page.locator("#hero-download").innerText()).length);
       assert.ok((await page.locator("#features h3").first().innerText()).length);
       await checkFaq(page, 1280);
+      const media = await page.locator("#carousel-track").evaluate((track) => {
+        const video = track.querySelector("#carousel-video");
+        return {
+          slides: [...track.children].map((slide) => slide.getBoundingClientRect().width),
+          width: track.getBoundingClientRect().width,
+          video: {
+            src: video.getAttribute("src"),
+            poster: video.getAttribute("poster"),
+            size: [video.width, video.height],
+            autoplay: video.autoplay,
+            muted: video.defaultMuted,
+            playsInline: video.playsInline,
+            preload: video.preload,
+            controls: video.controls,
+            labeled: Boolean(video.getAttribute("aria-label")),
+          },
+          images: [...track.querySelectorAll("img")].map((image) => ({
+            size: [image.getAttribute("width"), image.getAttribute("height")],
+            loading: image.loading,
+            labeled: Boolean(image.alt),
+          })),
+        };
+      });
+      assert.deepEqual(media.slides, Array(3).fill(media.width));
+      assert.deepEqual(media.video, {
+        src: "/envarly/walkthrough.mp4",
+        poster: "/envarly/screenshot-path-editor.png",
+        size: [1200, 800],
+        autoplay: true,
+        muted: true,
+        playsInline: true,
+        preload: "auto",
+        controls: false,
+        labeled: true,
+      });
+      assert.deepEqual(media.images, [
+        { size: ["1200", "800"], loading: "eager", labeled: true },
+        { size: ["1200", "800"], loading: "lazy", labeled: true },
+      ]);
       assert.equal(await page.locator("astro-island").count(), 0);
     } finally {
       await page.close();
