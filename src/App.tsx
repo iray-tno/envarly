@@ -1,3 +1,4 @@
+import { Main, View } from "@hozo/core";
 import { useMemo, useState } from "react";
 import { AppHeader } from "./components/AppHeader/AppHeader";
 import { AppLoading } from "./components/AppLoading/AppLoading";
@@ -181,7 +182,7 @@ export default function App() {
 
   return (
     <ThemeContext.Provider value={theme}>
-      <div className="flex flex-col h-screen overflow-hidden">
+      <View className="flex flex-col h-screen overflow-hidden">
         <AppHeader
           loading={loading}
           stagedCount={staged.size}
@@ -223,18 +224,18 @@ export default function App() {
         />
 
         {error && (
-          <div className="px-4 py-2 bg-danger/15 border-b border-danger text-danger text-sm shrink-0">
+          <View className="block px-4 py-2 bg-danger/15 border-b border-danger text-danger text-sm shrink-0">
             {t("app.registry_error", { error })}
-          </div>
+          </View>
         )}
 
         {accountSwitchError && (
-          <div className="px-4 py-2 bg-danger/15 border-b border-danger text-danger text-sm shrink-0">
+          <View className="block px-4 py-2 bg-danger/15 border-b border-danger text-danger text-sm shrink-0">
             {t("app.account_switch_error", { error: accountSwitchError })}
-          </div>
+          </View>
         )}
 
-        <main className="flex flex-1 min-h-0 overflow-hidden">
+        <Main className="flex flex-row flex-1 min-h-0 overflow-hidden">
           <Sidebar
             vars={effectiveVars}
             selected={selected}
@@ -246,7 +247,7 @@ export default function App() {
             personalScopeLabel={selectedAccount?.username}
           />
 
-          <div className="flex flex-1 overflow-hidden">
+          <View className="flex flex-row flex-1 overflow-hidden">
             <DetailPanel
               variable={effectiveSelected}
               allVars={effectiveVars}
@@ -260,14 +261,14 @@ export default function App() {
               onStageAddToPath={handleStageAddToPath}
               onRegisterLocalUndo={handleRegisterLocalUndo}
             />
-          </div>
+          </View>
 
           <SnapshotPanelDock
             open={snapshotsOpen}
             onClose={() => setSnapshotsOpen(false)}
             onStageSnapshot={handleStageSnapshot}
           />
-        </main>
+        </Main>
 
         <AppModals
           dialog={dialog}
@@ -292,7 +293,7 @@ export default function App() {
           personalScopeLabel={selectedAccount?.username}
           onNewVarStage={handleNewVarStage}
         />
-      </div>
+      </View>
     </ThemeContext.Provider>
   );
 }

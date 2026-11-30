@@ -1,3 +1,4 @@
+import { Header, Button as HozoButton, Text, View } from "@hozo/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { api } from "../../api";
 import { useI18n } from "../../hooks/useI18n";
@@ -68,12 +69,12 @@ export function AppHeader({
   ] as const;
 
   return (
-    <header
-      className="@container flex items-center gap-2 h-13 px-5 bg-panel border-b border-rim shrink-0"
+    <Header
+      className="@container flex flex-row items-center gap-2 h-13 px-5 bg-panel border-b border-rim shrink-0"
       style={{ WebkitAppRegion: "drag" } as React.CSSProperties}
     >
-      <div
-        className="flex items-center gap-1"
+      <View
+        className="flex flex-row shrink items-center gap-1"
         style={{ WebkitAppRegion: "no-drag" } as React.CSSProperties}
       >
         <Button variant="ghost" size="sm" icon="refresh" onClick={onRefresh} disabled={loading}>
@@ -115,10 +116,10 @@ export function AppHeader({
             {t("header.check_command")}
           </Button>
         </div>
-      </div>
+      </View>
 
-      <div
-        className="ml-auto flex items-center gap-2"
+      <View
+        className="ml-auto flex flex-row shrink items-center gap-2"
         style={{ WebkitAppRegion: "no-drag" } as React.CSSProperties}
       >
         {!elevated && (
@@ -133,10 +134,10 @@ export function AppHeader({
           </Button>
         )}
         {elevated && (
-          <span className="inline-flex items-center gap-1 text-xs text-success">
+          <Text className="inline-flex items-center gap-1 text-xs text-success">
             <Icon name="shield" size={14} />
             {t("header.administrator")}
-          </span>
+          </Text>
         )}
         {updateInfo && (
           <Button
@@ -221,20 +222,18 @@ export function AppHeader({
                 />
               </div>
             )}
-            <button
-              type="button"
-              onClick={onImportExport}
+            <HozoButton
+              onPress={onImportExport}
               className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg"
             >
               {t("header.import_export")}
-            </button>
-            <button
-              type="button"
-              onClick={onCheckCommand}
+            </HozoButton>
+            <HozoButton
+              onPress={onCheckCommand}
               className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg"
             >
               {t("header.check_command")}
-            </button>
+            </HozoButton>
             <div className="flex items-center gap-2 px-2 py-1.5">
               <Icon name="globe" size={14} className="text-dim shrink-0" />
               <Select
@@ -247,32 +246,29 @@ export function AppHeader({
                 className="w-full"
               />
             </div>
-            <button
-              type="button"
-              onClick={onToggleTheme}
+            <HozoButton
+              onPress={onToggleTheme}
               className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg"
             >
               <Icon name={theme === "dark" ? "sun" : "moon"} size={14} />
               {theme === "dark" ? t("header.light_mode") : t("header.dark_mode")}
-            </button>
-            <button
-              type="button"
-              onClick={() => openUrl("https://github.com/iray-tno/envarly")}
+            </HozoButton>
+            <HozoButton
+              onPress={() => openUrl("https://github.com/iray-tno/envarly")}
               className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg"
             >
               <Icon name="external-link" size={14} />
               GitHub
-            </button>
-            <button
-              type="button"
-              onClick={onLicenses}
+            </HozoButton>
+            <HozoButton
+              onPress={onLicenses}
               className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg"
             >
               {t("header.licenses")}
-            </button>
+            </HozoButton>
           </Dropdown>
         </div>
-      </div>
-    </header>
+      </View>
+    </Header>
   );
 }
