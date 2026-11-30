@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, waitFor, within } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 import { AppHeader } from "./AppHeader";
 
 const meta: Meta<typeof AppHeader> = {
@@ -79,6 +79,7 @@ export const WithAccounts: Story = {
  * the always-visible items nor the collapsed group break at this width. */
 export const Narrow: Story = {
   args: {
+    onImportExport: fn(),
     stagedCount: 5,
     updateInfo: { version: "1.3.0", url: "https://github.com/iray-tno/envarly/releases" },
   },
@@ -89,7 +90,7 @@ export const Narrow: Story = {
       </div>
     ),
   ],
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const trigger = await waitFor(() => canvas.getByTestId("header-more-trigger"));
     trigger.click();
@@ -98,5 +99,8 @@ export const Narrow: Story = {
     const buttons = within(panel).getAllByRole("button");
     expect(buttons).toHaveLength(5);
     expect(within(panel).getByRole("combobox")).toBeVisible();
+    // Import / Export is the first action in every locale.
+    buttons[0].click();
+    await expect(args.onImportExport).toHaveBeenCalledOnce();
   },
 };

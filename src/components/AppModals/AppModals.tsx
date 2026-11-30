@@ -1,3 +1,4 @@
+import { View } from "@hozo/core";
 import { useI18n } from "../../hooks/useI18n";
 import type { StagedChange } from "../../hooks/useStaged";
 import type { DiffEntry } from "../../lib/diff";
@@ -124,7 +125,7 @@ export function AppModals({
         title={t("modal.external_changes", { count: diffEntries.length })}
         size="xl"
       >
-        <div className="px-6 py-5">
+        <View className="block px-6 py-5">
           <DiffPanel
             entries={diffEntries}
             onApply={onDiffApply}
@@ -132,7 +133,7 @@ export function AppModals({
             busy={applyBusy}
             error={applyError}
           />
-        </div>
+        </View>
       </Modal>
 
       <Modal
