@@ -1,3 +1,4 @@
+import { List, Paragraph, Text, View } from "@hozo/core";
 import { useState } from "react";
 import { api } from "../../api";
 import { useI18n } from "../../hooks/useI18n";
@@ -30,8 +31,8 @@ export function CheckCommandPanel() {
   };
 
   return (
-    <div className="flex flex-col h-full overflow-hidden">
-      <div className="px-5 py-3 border-b border-rim shrink-0 flex items-center gap-2">
+    <View className="flex flex-col shrink h-full overflow-hidden">
+      <View className="px-5 py-3 border-b border-rim shrink-0 flex flex-row items-center gap-2">
         <TextInput
           label={t("check_command.input_label")}
           labelHidden
@@ -54,14 +55,16 @@ export function CheckCommandPanel() {
         >
           {loading ? t("check_command.checking") : t("check_command.check")}
         </Button>
-      </div>
+      </View>
 
-      <div className="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-3">
-        {error && <p className="text-sm text-danger">{error}</p>}
-        {!error && !result && <p className="text-sm text-dim">{t("check_command.empty_state")}</p>}
+      <View className="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-3">
+        {error && <Paragraph className="text-sm text-danger">{error}</Paragraph>}
+        {!error && !result && (
+          <Paragraph className="text-sm text-dim">{t("check_command.empty_state")}</Paragraph>
+        )}
         {!error && result && <CheckCommandResultView result={result} />}
-      </div>
-    </div>
+      </View>
+    </View>
   );
 }
 
@@ -70,23 +73,23 @@ function CheckCommandResultView({ result }: { result: CheckCommandResult }) {
 
   if (result.hits.length === 0) {
     return (
-      <div
-        data-testid="check-command-not-found"
-        className="flex items-center gap-2 text-sm text-danger"
+      <View
+        testID="check-command-not-found"
+        className="flex flex-row shrink items-center gap-2 text-sm text-danger"
       >
         <Icon name="x" size={16} />
-        <span>{t("check_command.not_found")}</span>
-      </div>
+        <Text>{t("check_command.not_found")}</Text>
+      </View>
     );
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <ul className="flex flex-col gap-2">
+    <View className="flex flex-col shrink gap-3">
+      <List className="flex flex-col gap-2">
         {result.hits.map((hit, index) => (
           <HitRow key={`${hit.source}:${hit.directory}`} hit={hit} isActive={index === 0} />
         ))}
-      </ul>
+      </List>
 
       {result.fullPathStatus && (
         <div
@@ -115,7 +118,7 @@ function CheckCommandResultView({ result }: { result: CheckCommandResult }) {
             })}
         </div>
       )}
-    </div>
+    </View>
   );
 }
 
@@ -132,15 +135,15 @@ function HitRow({ hit, isActive }: { hit: CommandHit; isActive: boolean }) {
         size={16}
         className={isActive ? "text-success shrink-0" : "text-warn shrink-0"}
       />
-      <span className="font-mono text-xs text-fg break-all">
+      <Text className="font-mono text-xs text-fg break-all">
         {hit.directory}\{hit.matchedFile}
-      </span>
-      <span className="ml-auto flex items-center gap-2 shrink-0">
-        <span className={isActive ? "text-xs text-success" : "text-xs text-warn"}>
+      </Text>
+      <Text className="ml-auto flex items-center gap-2 shrink-0">
+        <Text className={isActive ? "text-xs text-success" : "text-xs text-warn"}>
           {isActive ? t("check_command.active") : t("check_command.shadowed")}
-        </span>
+        </Text>
         <Badge variant={hit.source === "User" ? "user" : "system"}>{hit.source}</Badge>
-      </span>
+      </Text>
     </li>
   );
 }
