@@ -1,4 +1,5 @@
-import { Button, View } from "@hozo/core";
+import { Button, Image, View } from "@hozo/core";
+import { Video } from "@hozo/media";
 import { Svg } from "@hozo/svg";
 import type { LandingCopy } from "../lib/lpContent";
 
@@ -37,49 +38,58 @@ export default function LandingScreenshots({ copy }: LandingScreenshotsProps) {
           nativeID="carousel-track"
           className="flex flex-row transition-[transform] duration-450 ease-[cubic-bezier(.4,0,.2,1)]"
         >
-          {/* Raw media tags until iray-tno/hozo#1674: Hozo's Video starts
-              playback from JS after hydration, and its Image doesn't declare
-              width/height/loading, while this page ships no client JS and
-              needs intrinsic sizes against layout shift. */}
-          <video
-            id="carousel-video"
+          <Video
+            nativeID="carousel-video"
             src="/envarly/walkthrough.mp4"
             poster="/envarly/screenshot-path-editor.png"
-            aria-label={copy.videoAlt}
-            width="1200"
-            height="800"
+            accessibilityLabel={copy.videoAlt}
+            width={1200}
+            height={800}
             className="w-full shrink-0"
             autoPlay
             muted
             playsInline
+            controls={false}
             preload="auto"
           />
-          <img
+          <Image
             src="/envarly/screenshot-path-editor.png"
             alt={copy.pathEditorAlt}
-            width="1200"
-            height="800"
+            width={1200}
+            height={800}
             className="w-full shrink-0"
             loading="eager"
           />
-          <img
+          <Image
             src="/envarly/screenshot-apply-modal.png"
             alt={copy.applyModalAlt}
-            width="1200"
-            height="800"
+            width={1200}
+            height={800}
             className="w-full shrink-0"
             loading="lazy"
           />
         </View>
-        <Button nativeID="carousel-prev" accessibilityLabel={copy.prevLabel} className={`${arrowClass} left-2`}>
+        <Button
+          nativeID="carousel-prev"
+          accessibilityLabel={copy.prevLabel}
+          className={`${arrowClass} left-2`}
+        >
           <Chevron d="M15 18l-6-6 6-6" />
         </Button>
-        <Button nativeID="carousel-next" accessibilityLabel={copy.nextLabel} className={`${arrowClass} right-2`}>
+        <Button
+          nativeID="carousel-next"
+          accessibilityLabel={copy.nextLabel}
+          className={`${arrowClass} right-2`}
+        >
           <Chevron d="M9 18l6-6-6-6" />
         </Button>
       </View>
       <View className="flex flex-row justify-center gap-2 mt-4">
-        <Button nativeID="dot-0" accessibilityLabel={copy.videoLabel} className={`${dotClass} bg-accent`} />
+        <Button
+          nativeID="dot-0"
+          accessibilityLabel={copy.videoLabel}
+          className={`${dotClass} bg-accent`}
+        />
         <Button
           nativeID="dot-1"
           accessibilityLabel={copy.firstLabel}
