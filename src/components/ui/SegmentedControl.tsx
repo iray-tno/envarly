@@ -1,4 +1,4 @@
-import { RadioGroup } from "@hozo/core";
+import { RadioGroup, Text } from "@hozo/core";
 import { cn } from "../../lib/cn";
 
 interface Option<T extends string> {
@@ -21,8 +21,7 @@ interface Props<T extends string> {
 // Hozo's RadioGroup is the ARIA radio pattern (roving tabindex, arrow keys
 // select), so each chip is the focusable `role="radio"` element and its
 // state shows as `aria-checked` / `aria-disabled`. The classes go through
-// `cn`, which stays a runtime call (hozo.config.mjs), so Tailwind styles
-// them, light theme included (iray-tno/hozo#1690).
+// `cn`, which keeps conditional classes available to Tailwind.
 export function SegmentedControl<T extends string>({
   options,
   value,
@@ -53,9 +52,9 @@ export function SegmentedControl<T extends string>({
           <>
             {opt.label}
             {opt.count !== undefined && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-hover text-dim leading-none">
+              <Text className="text-[10px] px-1.5 py-0.5 rounded-full bg-hover text-dim leading-none">
                 {opt.count}
-              </span>
+              </Text>
             )}
           </>
         ),

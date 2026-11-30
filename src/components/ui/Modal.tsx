@@ -1,4 +1,4 @@
-import { Dialog } from "@hozo/core";
+import { Dialog, Heading, View } from "@hozo/core";
 import { type ReactNode, useEffect, useId } from "react";
 import { createPortal } from "react-dom";
 import { usePresence } from "../../hooks/usePresence";
@@ -89,16 +89,16 @@ export function Modal({
         data-state={presence.state}
       >
         {title && (
-          <div className="flex items-center justify-between px-6 py-4 border-b border-rim shrink-0">
-            <h2 id={titleId} className="text-base font-semibold text-fg">
+          <View className="flex flex-row items-center justify-between px-6 py-4 border-b border-rim shrink-0">
+            <Heading level={2} nativeID={titleId} className="text-base font-semibold text-fg">
               {title}
-            </h2>
+            </Heading>
             <IconButton aria-label="Close" icon="x" onClick={onClose} />
-          </div>
+          </View>
         )}
-        <div className={flex ? "flex-1 min-h-0 flex flex-col" : "flex-1 overflow-y-auto"}>
+        <View className={flex ? "flex-1 min-h-0 flex flex-col" : "block flex-1 overflow-y-auto"}>
           {children}
-        </div>
+        </View>
       </div>
     </Dialog>,
     document.body,

@@ -1,4 +1,9 @@
-import { TextInput as HozoTextInput, type TextInputProps as HozoTextInputProps } from "@hozo/core";
+import {
+  TextInput as HozoTextInput,
+  type TextInputProps as HozoTextInputProps,
+  Text,
+  View,
+} from "@hozo/core";
 import type { ClipboardEventHandler, TextareaHTMLAttributes } from "react";
 import { cn } from "../../lib/cn";
 
@@ -27,10 +32,8 @@ export function Textarea({
   ...props
 }: Props) {
   const inputId = id ?? `ta-${label.toLowerCase().replace(/\W+/g, "-")}`;
-  // See TextInput: the wrapper, label and error stay raw for
-  // iray-tno/hozo#1690; the textarea's `cn` classes stay with Tailwind.
   return (
-    <div className="flex flex-col gap-1">
+    <View className="flex flex-col gap-1">
       <label
         htmlFor={inputId}
         className={cn("text-sm font-medium text-muted", labelHidden && "sr-only")}
@@ -56,10 +59,10 @@ export function Textarea({
         )}
       />
       {error && (
-        <p className="text-sm text-danger" role="alert">
+        <Text className="block text-sm text-danger" role="alert">
           {error}
-        </p>
+        </Text>
       )}
-    </div>
+    </View>
   );
 }
