@@ -13,6 +13,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { Text, View } from "@hozo/core";
 import { cn } from "../../lib/cn";
 import { Button } from "../ui/Button";
 import { Icon } from "../ui/Icon";
@@ -109,7 +110,7 @@ function SortableRow({
         <Icon name="grip" size={16} />
       </button>
 
-      <div className="flex-1 py-2 pr-2">
+      <View className="block flex-1 py-2 pr-2">
         <input
           ref={inputRef}
           aria-label={`Entry: ${entry.value}`}
@@ -144,10 +145,10 @@ function SortableRow({
             readOnly && "cursor-default",
           )}
         />
-      </div>
+      </View>
 
       {entry.exists !== undefined && (
-        <div className="w-6 flex items-center justify-center shrink-0 text-xs">
+        <View className="w-6 flex flex-row items-center justify-center shrink-0 text-xs">
           {entry.exists === false && (
             <span title="Not found on disk">
               <Icon name="x" size={14} className="text-danger" />
@@ -158,29 +159,29 @@ function SortableRow({
               <Icon name="check" size={14} className="text-success" />
             </span>
           )}
-        </div>
+        </View>
       )}
 
       {onBrowse && (
-        <div className="w-7 flex items-center justify-center shrink-0">
+        <View className="w-7 flex flex-row items-center justify-center shrink-0">
           <IconButton
             icon="folder"
             aria-label={`Browse folder for ${entry.value}`}
             title="Browse for folder"
             onClick={onBrowse}
           />
-        </div>
+        </View>
       )}
 
       {!readOnly && (
-        <div className="w-7 flex items-center justify-center shrink-0">
+        <View className="w-7 flex flex-row items-center justify-center shrink-0">
           <IconButton
             icon="x"
             aria-label={`Remove ${entry.value}`}
             variant="danger"
             onClick={onRemove}
           />
-        </div>
+        </View>
       )}
     </li>
   );
@@ -242,16 +243,16 @@ export function SortableListEditor({
   );
 
   return (
-    <div className="flex flex-col gap-2">
+    <View className="flex flex-col shrink gap-2">
       {!readOnly && dupCount > 0 && (
-        <div className="flex items-center justify-between px-2 py-2 rounded border border-warn/30 bg-warn/10 text-warn text-xs">
-          <span>
+        <View className="flex flex-row items-center justify-between px-2 py-2 rounded border border-warn/30 bg-warn/10 text-warn text-xs">
+          <Text>
             {dupCount} duplicate {dupCount === 1 ? "entry" : "entries"}
-          </span>
+          </Text>
           <Button variant="link" size="xs" onClick={handleDedup}>
             Remove
           </Button>
-        </div>
+        </View>
       )}
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext items={entries.map((e) => e.id)} strategy={verticalListSortingStrategy}>
@@ -287,8 +288,8 @@ export function SortableListEditor({
       </DndContext>
 
       {!readOnly && (
-        <div className="flex gap-2">
-          <div className="relative flex flex-1">
+        <View className="flex flex-row shrink gap-2">
+          <View className="relative flex flex-row flex-1">
             <input
               aria-label="New entry"
               className={cn(
@@ -312,12 +313,12 @@ export function SortableListEditor({
                 className="absolute right-1.5 top-1/2 -translate-y-1/2"
               />
             )}
-          </div>
+          </View>
           <Button variant="primary" icon="plus" onClick={() => addEntry(newValue)}>
             Add
           </Button>
-        </div>
+        </View>
       )}
-    </div>
+    </View>
   );
 }
