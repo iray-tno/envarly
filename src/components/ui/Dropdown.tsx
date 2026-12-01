@@ -1,4 +1,4 @@
-import { Popover } from "@hozo/core";
+import { Popover, Text } from "@hozo/core";
 import { type ReactNode, useState } from "react";
 import { cn } from "../../lib/cn";
 import { Icon, type IconName } from "./Icon";
@@ -43,7 +43,7 @@ export function Dropdown({
     // Hozo renders the trigger button itself, so the tooltip hangs on this
     // wrapper, and stays closed while the panel (also inside it) is open.
     <Tooltip content={triggerTitle} disabled={open}>
-      <span className="relative inline-flex">
+      <Text className="relative inline-flex">
         <Popover
           open={open}
           onOpenChange={setOpen}
@@ -63,7 +63,7 @@ export function Dropdown({
         >
           {children}
         </Popover>
-      </span>
+      </Text>
     </Tooltip>
   );
 }

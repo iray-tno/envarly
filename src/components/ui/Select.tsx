@@ -1,3 +1,4 @@
+import { Text } from "@hozo/core";
 import { NativeSelect } from "@hozo/form";
 import { useId } from "react";
 import { cn } from "../../lib/cn";
@@ -44,7 +45,7 @@ export function Select<T extends string>({
 
   return (
     <Tooltip content={title}>
-      <span className={cn("relative inline-flex", containerClassName)}>
+      <Text className={cn("relative inline-flex", containerClassName)}>
         <NativeSelect
           id={id}
           options={options}
@@ -63,9 +64,9 @@ export function Select<T extends string>({
           )}
         />
         {title && (
-          <span id={hintId} className="sr-only">
+          <Text nativeID={hintId} className="sr-only">
             {title}
-          </span>
+          </Text>
         )}
         <Icon
           name="chevron-down"
@@ -76,7 +77,7 @@ export function Select<T extends string>({
             disabled && "opacity-50",
           )}
         />
-      </span>
+      </Text>
     </Tooltip>
   );
 }
