@@ -1,3 +1,4 @@
+import { Heading, Text, View } from "@hozo/core";
 import { api } from "../../api";
 import { useI18n } from "../../hooks/useI18n";
 import type { VarScope } from "../../types";
@@ -34,9 +35,11 @@ export function DetailHeader({
   const { t } = useI18n();
 
   return (
-    <div className="flex items-center gap-3 px-6 h-[60px] border-b border-rim-subtle shrink-0">
-      <div className="flex items-center gap-2 flex-1 min-w-0">
-        <h2 className="font-mono font-semibold text-base text-fg truncate">{name}</h2>
+    <View className="flex-row flex items-center gap-3 px-6 h-[60px] border-b border-rim-subtle shrink-0">
+      <View className="flex-row flex items-center gap-2 flex-1 min-w-0">
+        <Heading level={2} className="font-mono font-semibold text-base text-fg truncate">
+          {name}
+        </Heading>
         <Badge variant={scope === "User" ? "user" : scope === "System" ? "system" : "otherUser"}>
           {scope}
         </Badge>
@@ -54,18 +57,18 @@ export function DetailHeader({
           </>
         )}
         {isStagedSet && !dirty && (
-          <span className="text-[10px] font-semibold px-2 py-1 rounded bg-accent/15 text-accent shrink-0">
+          <Text className="text-[10px] font-semibold px-2 py-1 rounded bg-accent/15 text-accent shrink-0">
             {t("detail.staged_badge")}
-          </span>
+          </Text>
         )}
         {isStagedDelete && (
-          <span className="text-[10px] font-semibold px-2 py-1 rounded bg-danger/15 text-danger shrink-0">
+          <Text className="text-[10px] font-semibold px-2 py-1 rounded bg-danger/15 text-danger shrink-0">
             {t("detail.staged_delete_badge")}
-          </span>
+          </Text>
         )}
-      </div>
+      </View>
 
-      <div className="flex gap-2 shrink-0">
+      <View className="flex-row flex gap-2 shrink-0">
         {editorDirty ? (
           <>
             <Button variant="primary" size="sm" onClick={onApply}>
@@ -84,7 +87,7 @@ export function DetailHeader({
             {t("detail.delete")}
           </Button>
         ) : null}
-      </div>
-    </div>
+      </View>
+    </View>
   );
 }

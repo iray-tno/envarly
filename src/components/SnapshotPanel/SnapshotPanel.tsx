@@ -1,3 +1,4 @@
+import { Heading, Paragraph, Text, View } from "@hozo/core";
 import { useI18n } from "../../hooks/useI18n";
 import { cn } from "../../lib/cn";
 import type { EnvSnapshot } from "../../types";
@@ -58,17 +59,19 @@ export function SnapshotPanel({ onStageSnapshot }: Props) {
     <>
       {/* mr-2 (with no explicit width, so it shrinks to absorb the margin) gives the
           scrollbar the same breathing room from the edge as the sidebar's list. */}
-      <div
-        data-testid="snapshot-panel-scroll"
-        className="h-full min-h-0 mr-2 px-5 py-5 flex flex-col gap-4 overflow-y-auto"
+      <View
+        testID="snapshot-panel-scroll"
+        className="shrink h-full min-h-0 mr-2 px-5 py-5 flex flex-col gap-4 overflow-y-auto"
       >
-        <div>
-          <h2 className="text-sm font-semibold text-fg mb-1">{t("snapshot.title")}</h2>
-          <p className="text-xs text-muted">{t("snapshot.description")}</p>
-        </div>
+        <View className="block shrink">
+          <Heading level={2} className="text-sm font-semibold text-fg mb-1">
+            {t("snapshot.title")}
+          </Heading>
+          <Paragraph className="text-xs text-muted">{t("snapshot.description")}</Paragraph>
+        </View>
 
-        <div className="flex gap-2">
-          <div className="flex-1 min-w-0">
+        <View className="flex-row shrink flex gap-2">
+          <View className="block flex-1 min-w-0">
             <TextInput
               label="Snapshot label"
               labelHidden
@@ -78,7 +81,7 @@ export function SnapshotPanel({ onStageSnapshot }: Props) {
               onKeyDown={(e) => e.key === "Enter" && handleCreate()}
               className="w-full"
             />
-          </div>
+          </View>
           <Button
             variant="primary"
             size="sm"
@@ -89,25 +92,29 @@ export function SnapshotPanel({ onStageSnapshot }: Props) {
           >
             {busy && !previewing ? t("snapshot.saving") : t("snapshot.save")}
           </Button>
-        </div>
+        </View>
 
         {status && (
-          <p className={cn("text-xs", status.kind === "error" ? "text-danger" : "text-success")}>
+          <Paragraph
+            className={cn("text-xs", status.kind === "error" ? "text-danger" : "text-success")}
+          >
             {status.message}
-          </p>
+          </Paragraph>
         )}
 
-        <div className="flex flex-col gap-2">
+        <View className="shrink flex flex-col gap-2">
           {comparingFrom && (
-            <div className="flex items-center justify-between px-2 py-2 rounded border border-accent/30 bg-accent/10 text-accent text-xs">
-              <span>{t("snapshot.comparing_hint", { label: comparingFrom.label })}</span>
+            <View className="flex-row shrink flex items-center justify-between px-2 py-2 rounded border border-accent/30 bg-accent/10 text-accent text-xs">
+              <Text>{t("snapshot.comparing_hint", { label: comparingFrom.label })}</Text>
               <Button variant="link" size="xs" onClick={handleCancelCompare}>
                 {t("snapshot.cancel")}
               </Button>
-            </div>
+            </View>
           )}
           {snapshots.length === 0 && (
-            <p className="text-center text-dim text-xs py-6">{t("snapshot.no_snapshots")}</p>
+            <Paragraph className="text-center text-dim text-xs py-6">
+              {t("snapshot.no_snapshots")}
+            </Paragraph>
           )}
           {snapshots.map((s) => (
             <SnapshotCard
@@ -137,8 +144,8 @@ export function SnapshotPanel({ onStageSnapshot }: Props) {
               onCancelDelete={() => setConfirmDeleteId(null)}
             />
           ))}
-        </div>
-      </div>
+        </View>
+      </View>
 
       <Modal
         open={previewing !== null}
@@ -148,14 +155,14 @@ export function SnapshotPanel({ onStageSnapshot }: Props) {
         flex
       >
         {previewing && (
-          <div className="flex-1 min-h-0 px-6 py-5">
+          <View className="block flex-1 min-h-0 px-6 py-5">
             <SnapshotPreview
               snap={previewing}
               diff={previewDiff}
               onRestore={handleRestore}
               onCancel={closePreview}
             />
-          </div>
+          </View>
         )}
       </Modal>
 
@@ -167,13 +174,13 @@ export function SnapshotPanel({ onStageSnapshot }: Props) {
         flex
       >
         {compareResult && (
-          <div className="flex-1 min-h-0 px-6 py-5">
+          <View className="block flex-1 min-h-0 px-6 py-5">
             <SnapshotCompare
               from={compareResult.from}
               to={compareResult.to}
               diff={compareResult.diff}
             />
-          </div>
+          </View>
         )}
       </Modal>
     </>

@@ -1,3 +1,4 @@
+import { Text, View } from "@hozo/core";
 import { type CSSProperties, useId } from "react";
 import { useI18n } from "../../hooks/useI18n";
 import { usePresence } from "../../hooks/usePresence";
@@ -44,18 +45,18 @@ export function SnapshotPanelDock({ open, onClose, onStageSnapshot }: Props) {
         aria-label={t("snapshot.resize")}
         splitterProps={splitterProps}
       />
-      <div
-        className="motion-snapshot-content h-full min-h-0 flex flex-col bg-panel"
+      <View
+        className="shrink motion-snapshot-content h-full min-h-0 flex flex-col bg-panel"
         style={{ width }}
       >
-        <div className="flex items-center justify-between px-5 py-3 border-b border-rim shrink-0">
-          <span className="text-sm font-semibold text-fg">{t("header.snapshots")}</span>
+        <View className="flex-row flex items-center justify-between px-5 py-3 border-b border-rim shrink-0">
+          <Text className="text-sm font-semibold text-fg">{t("header.snapshots")}</Text>
           <IconButton aria-label="Close snapshots" icon="x" onClick={onClose} />
-        </div>
-        <div className="flex-1 min-h-0 overflow-hidden">
+        </View>
+        <View className="block flex-1 min-h-0 overflow-hidden">
           <SnapshotPanel onStageSnapshot={onStageSnapshot} />
-        </div>
-      </div>
+        </View>
+      </View>
     </aside>
   );
 }
