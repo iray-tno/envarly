@@ -2,13 +2,11 @@ import { useState } from "react";
 import { useI18n } from "../../hooks/useI18n";
 import { cn } from "../../lib/cn";
 import type { DiffEntry } from "../../lib/diff";
-import { registryKindLabel } from "../../lib/envValueKind";
 import type { ApplyProgressEvent } from "../../types";
 import { Button } from "../ui/Button";
 import { Icon } from "../ui/Icon";
+import { entryHasListValue, ValueDiff } from "../ValueDiff/ValueDiff";
 import { ApplyProgress } from "./ApplyProgress";
-import { ListDiffDelta, ListDiffFull, ListEntries } from "./ListDiff";
-import { entryHasListValue, isList } from "./listDiffUtils";
 
 const CRITICAL_VARS = new Set(["SYSTEMROOT", "WINDIR", "COMSPEC"]);
 
@@ -129,44 +127,7 @@ export function StagedModal({
                 </span>
               </div>
 
-              {entry.kind === "changed" && entry.oldValueKind !== entry.newValueKind && (
-                <p className="font-mono text-[10px] text-muted mb-1">
-                  {registryKindLabel(entry.oldValueKind)} → {registryKindLabel(entry.newValueKind)}
-                </p>
-              )}
-
-              {entry.kind === "removed" &&
-                (isList(entry.value) ? (
-                  <ListEntries value={entry.value} className="line-through" />
-                ) : (
-                  <p className="font-mono text-[11px] line-through break-all">{entry.value}</p>
-                ))}
-
-              {entry.kind === "added" &&
-                (isList(entry.value) ? (
-                  <ListEntries value={entry.value} />
-                ) : (
-                  <p className="font-mono text-[11px] break-all">{entry.value}</p>
-                ))}
-
-              {entry.kind === "changed" &&
-                (isList(entry.oldValue ?? "") || isList(entry.newValue ?? "") ? (
-                  viewMode === "delta" ? (
-                    <ListDiffDelta
-                      oldValue={entry.oldValue ?? ""}
-                      newValue={entry.newValue ?? ""}
-                    />
-                  ) : (
-                    <ListDiffFull oldValue={entry.oldValue ?? ""} newValue={entry.newValue ?? ""} />
-                  )
-                ) : (
-                  <div className="flex flex-col gap-1">
-                    <p className="font-mono text-[11px] text-danger line-through break-all">
-                      {entry.oldValue}
-                    </p>
-                    <p className="font-mono text-[11px] text-success break-all">{entry.newValue}</p>
-                  </div>
-                ))}
+              <ValueDiff entry={entry} mode={viewMode === "delta" ? "changes" : "all"} />
             </div>
           );
         })}

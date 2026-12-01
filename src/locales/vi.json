@@ -139,7 +139,6 @@
     "changed": "~{{count}} đã đổi",
     "view_delta": "chênh lệch",
     "view_full": "đầy đủ",
-    "order_changed": "Thứ tự đã thay đổi ({{count}} mục)",
     "take_snapshot": "Tạo ảnh chụp nhanh trước khi áp dụng (khuyến nghị)",
     "cancel": "Hủy",
     "apply_one": "Áp dụng {{count}} thay đổi vào registry",
@@ -462,5 +461,9 @@
     "COHERE_API_KEY": "Khóa API cho Cohere Command, Embed và Rerank API.",
     "LANGCHAIN_API_KEY": "Khóa API cho LangChain, theo dõi LangSmith và khả năng quan sát tác nhân.",
     "LANGCHAIN_TRACING_V2": "Đặt thành \"true\" để bật tính năng theo dõi thực thi LangSmith V2 cho quy trình và chuỗi LLM."
+  },
+  "value_diff": {
+    "unchanged_entries_one": "{{count}} mục không đổi",
+    "unchanged_entries_other": "{{count}} mục không đổi"
   }
 }

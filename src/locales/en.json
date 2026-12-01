@@ -139,7 +139,6 @@
     "changed": "~{{count}} changed",
     "view_delta": "delta",
     "view_full": "full",
-    "order_changed": "Order changed ({{count}} entries)",
     "take_snapshot": "Take a snapshot before applying (recommended)",
     "cancel": "Cancel",
     "apply_one": "Apply {{count}} change to registry",
@@ -462,5 +461,9 @@
     "COHERE_API_KEY": "API key for Cohere Command, Embed, and Rerank APIs.",
     "LANGCHAIN_API_KEY": "API key for LangChain, LangSmith tracing, and agent observability.",
     "LANGCHAIN_TRACING_V2": "Set to \"true\" to enable LangSmith V2 execution tracing for LLM pipelines and chains."
+  },
+  "value_diff": {
+    "unchanged_entries_one": "{{count}} unchanged entry",
+    "unchanged_entries_other": "{{count}} unchanged entries"
   }
 }
