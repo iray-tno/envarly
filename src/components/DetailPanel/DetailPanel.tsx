@@ -1,3 +1,4 @@
+import { Paragraph, Text, View } from "@hozo/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "../../hooks/useI18n";
 import { useLocalHistory } from "../../hooks/useLocalHistory";
@@ -106,10 +107,10 @@ export function DetailPanel({
 
   if (!variable) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center gap-3 text-dim">
+      <View className="flex-1 flex flex-col items-center justify-center gap-3 text-dim">
         <Icon name="info" size={48} className="opacity-20" />
-        <p className="text-sm">{t("detail.empty")}</p>
-      </div>
+        <Paragraph className="text-sm">{t("detail.empty")}</Paragraph>
+      </View>
     );
   }
 
@@ -185,7 +186,7 @@ export function DetailPanel({
     : null;
 
   return (
-    <div className="flex-1 flex flex-col overflow-hidden">
+    <View className="flex-1 flex flex-col overflow-hidden">
       <DetailHeader
         name={variable.name}
         scope={variable.scope}
@@ -201,35 +202,37 @@ export function DetailPanel({
       />
 
       {description && (
-        <div className="flex items-center gap-2 px-6 py-2 border-b border-rim-subtle bg-hover/40 shrink-0">
+        <View className="flex-row flex items-center gap-2 px-6 py-2 border-b border-rim-subtle bg-hover/40 shrink-0">
           <Icon name="info" size={14} className="text-dim" />
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center px-2 py-1 rounded text-[10px] font-semibold bg-surface border border-rim text-dim shrink-0 select-none">
+          <View className="flex-row shrink flex items-center gap-2 flex-wrap">
+            <Text className="inline-flex items-center px-2 py-1 rounded text-[10px] font-semibold bg-surface border border-rim text-dim shrink-0 select-none">
               {t(description.categoryKey)}
-            </span>
-            <p className="text-xs text-muted leading-relaxed">{t(description.summaryKey)}</p>
-          </div>
-        </div>
+            </Text>
+            <Paragraph className="text-xs text-muted leading-relaxed">
+              {t(description.summaryKey)}
+            </Paragraph>
+          </View>
+        </View>
       )}
 
       {/* Staged-delete overlay */}
       {isStagedDelete ? (
-        <div className="flex-1 flex flex-col items-center justify-center gap-3 text-dim px-6">
+        <View className="flex-1 flex flex-col items-center justify-center gap-3 text-dim px-6">
           <Icon name="trash" size={48} className="opacity-20" />
-          <p className="text-sm text-center">
+          <Paragraph className="text-sm text-center">
             {t("detail.staged_delete_title", { name: variable.name })}
-          </p>
-          <p className="text-xs text-center">
+          </Paragraph>
+          <Paragraph className="text-xs text-center">
             {t("detail.original_value_label")}{" "}
-            <span className="font-mono text-muted">{stagedChange.originalValue}</span>
-          </p>
+            <Text className="font-mono text-muted">{stagedChange.originalValue}</Text>
+          </Paragraph>
           <Button variant="secondary" size="md" onClick={handleUnstage}>
             {t("detail.unstage")}
           </Button>
-        </div>
+        </View>
       ) : (
-        <div className="flex-1 overflow-y-auto px-6 py-5 flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
+        <View className="flex-1 overflow-y-auto px-6 py-5 flex flex-col gap-4">
+          <View className="shrink flex flex-col gap-1">
             <label
               htmlFor="detail-value-kind"
               className="text-xs font-semibold text-muted uppercase tracking-wide"
@@ -257,9 +260,9 @@ export function DetailPanel({
               className="w-full px-2 py-2 bg-surface border border-rim text-sm text-fg"
             />
             {resolvedValueKind === "String" && expandedValue && (
-              <div className="flex items-center gap-2 text-xs text-warn">
+              <View className="flex-row shrink flex items-center gap-2 text-xs text-warn">
                 <Icon name="warning" size={14} />
-                <span>{t("detail.expandable_value_warning")}</span>
+                <Text>{t("detail.expandable_value_warning")}</Text>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -267,15 +270,15 @@ export function DetailPanel({
                 >
                   {t("detail.change_to_expand_string")}
                 </Button>
-              </div>
+              </View>
             )}
-          </div>
+          </View>
           {/* Editor label + mode toggle */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <p className="text-sm font-semibold text-muted uppercase tracking-wide">
+          <View className="flex-row shrink flex items-center justify-between">
+            <View className="flex-row shrink flex items-center gap-3">
+              <Paragraph className="text-sm font-semibold text-muted uppercase tracking-wide">
                 {editorLabel}
-              </p>
+              </Paragraph>
               {showAddToPathHint && (
                 <button
                   type="button"
@@ -286,8 +289,8 @@ export function DetailPanel({
                   {t("detail.add_to_path")}
                 </button>
               )}
-            </div>
-            <div className="flex gap-1">
+            </View>
+            <View className="flex-row shrink flex gap-1">
               {effectiveSeparator !== null ? (
                 <button
                   type="button"
@@ -314,8 +317,8 @@ export function DetailPanel({
                   </button>
                 </>
               )}
-            </div>
-          </div>
+            </View>
+          </View>
 
           <VariableEditor
             variable={variable}
@@ -337,8 +340,8 @@ export function DetailPanel({
               isStagedSet && stagedChange.originalValue !== null ? stagedChange.originalValue : null
             }
           />
-        </div>
+        </View>
       )}
-    </div>
+    </View>
   );
 }

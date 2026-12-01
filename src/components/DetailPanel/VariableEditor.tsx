@@ -1,3 +1,4 @@
+import { View } from "@hozo/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { useI18n } from "../../hooks/useI18n";
 import type { EnvVar } from "../../types";
@@ -94,7 +95,7 @@ export function VariableEditor({
   }
 
   return (
-    <div className="group relative">
+    <View className="block shrink group relative">
       <Textarea
         label="Value"
         labelHidden
@@ -115,6 +116,6 @@ export function VariableEditor({
           className="absolute right-2 top-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
         />
       )}
-    </div>
+    </View>
   );
 }

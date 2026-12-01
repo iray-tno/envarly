@@ -1,3 +1,4 @@
+import { Paragraph, Text, View } from "@hozo/core";
 import { type FormEvent, useEffect, useRef } from "react";
 import { useI18n } from "../../hooks/useI18n";
 import { cn } from "../../lib/cn";
@@ -105,12 +106,12 @@ export function SnapshotCard({
         </p>
       )}
 
-      <div>
-        <p className="text-[11px] text-dim">{formatDate(snap.createdAt)}</p>
-      </div>
+      <View className="block shrink">
+        <Paragraph className="text-[11px] text-dim">{formatDate(snap.createdAt)}</Paragraph>
+      </View>
 
       {!isEditing && (
-        <div className="flex min-h-8 flex-wrap items-center gap-1">
+        <View className="flex-row shrink flex min-h-8 flex-wrap items-center gap-1">
           {comparingFrom ? (
             !isComparingSource && (
               <Button variant="secondary" size="xs" onClick={onPickCompareTarget}>
@@ -119,9 +120,9 @@ export function SnapshotCard({
             )
           ) : isConfirmingDelete ? (
             <>
-              <span className="min-w-0 flex-1 text-xs text-danger">
+              <Text className="min-w-0 flex-1 text-xs text-danger">
                 {t("snapshot.confirm_delete")}
-              </span>
+              </Text>
               <Button variant="danger" size="xs" onClick={onDelete}>
                 {t("snapshot.delete")}
               </Button>
@@ -143,7 +144,7 @@ export function SnapshotCard({
               >
                 {t("snapshot.compare")}
               </Button>
-              <span className="ml-auto flex items-center gap-1">
+              <Text className="ml-auto flex items-center gap-1">
                 <IconButton
                   aria-label={t("snapshot.rename")}
                   icon="pencil"
@@ -157,10 +158,10 @@ export function SnapshotCard({
                   onClick={onStartDelete}
                   title={t("snapshot.delete_action")}
                 />
-              </span>
+              </Text>
             </>
           )}
-        </div>
+        </View>
       )}
     </div>
   );

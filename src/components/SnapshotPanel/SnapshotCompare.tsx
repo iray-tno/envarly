@@ -1,3 +1,4 @@
+import { Paragraph, View } from "@hozo/core";
 import { useI18n } from "../../hooks/useI18n";
 import type { DiffEntry } from "../../lib/diff";
 import type { SnapshotMeta } from "../../types";
@@ -12,22 +13,24 @@ interface SnapshotCompareProps {
 export function SnapshotCompare({ from, to, diff }: SnapshotCompareProps) {
   const { t } = useI18n();
   return (
-    <div className="flex h-full min-h-0 flex-col gap-4">
-      <div className="shrink-0 min-w-0">
-        <p className="text-[10px] text-dim uppercase tracking-wide mb-0.5">
+    <View className="shrink flex h-full min-h-0 flex-col gap-4">
+      <View className="block shrink-0 min-w-0">
+        <Paragraph className="text-[10px] text-dim uppercase tracking-wide mb-0.5">
           {t("snapshot_compare.heading")}
-        </p>
-        <p className="text-sm font-semibold text-fg break-words">{from.label}</p>
-        <p className="text-[11px] text-dim break-words">
+        </Paragraph>
+        <Paragraph className="text-sm font-semibold text-fg break-words">{from.label}</Paragraph>
+        <Paragraph className="text-[11px] text-dim break-words">
           {t("snapshot_compare.to_label", { label: to.label })}
-        </p>
-      </div>
+        </Paragraph>
+      </View>
 
       {diff.length === 0 ? (
-        <p className="text-xs text-dim py-4 text-center">{t("snapshot_compare.no_diff")}</p>
+        <Paragraph className="text-xs text-dim py-4 text-center">
+          {t("snapshot_compare.no_diff")}
+        </Paragraph>
       ) : (
         <SnapshotDiffList diff={diff} />
       )}
-    </div>
+    </View>
   );
 }
