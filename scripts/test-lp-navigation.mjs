@@ -169,9 +169,11 @@ for (const [index, locale] of locales.entries()) {
             audienceHeadings: audience.querySelectorAll("h2").length,
             audienceParagraphs: audience.querySelectorAll("p").length,
             stackTag: stack.tagName,
-            stackItems: stack.querySelectorAll("span").length,
+            // Each technology is a chip: a link to its site, or plain text.
+            stackItems: stack.querySelectorAll("a, span").length,
+            hozoLink: stack.querySelector('a[href="https://iray-tno.github.io/hozo/"]')?.textContent,
             bounds: [section, audience, stack].flatMap((element) =>
-              [...element.querySelectorAll("h2,h3,p,span")].map((node) => ({
+              [...element.querySelectorAll("h2,h3,p,span,a")].map((node) => ({
                 text: node.textContent.trim(),
                 left: node.getBoundingClientRect().left,
                 right: node.getBoundingClientRect().right,
@@ -190,7 +192,8 @@ for (const [index, locale] of locales.entries()) {
         assert.equal(content.audienceHeadings, 1);
         assert.equal(content.audienceParagraphs, 2);
         assert.equal(content.stackTag, "SECTION");
-        assert.equal(content.stackItems, 5);
+        assert.equal(content.stackItems, 6);
+        assert.equal(content.hozoLink, "Hozo");
         await checkFaq(page, width);
         for (const bound of content.bounds) {
           assert.ok(bound.text.length, "Localized section text must not be empty");
