@@ -1,3 +1,4 @@
+import { Paragraph, Text, View } from "@hozo/core";
 import { useRef, useState } from "react";
 import { api } from "../../api";
 import { useI18n } from "../../hooks/useI18n";
@@ -151,8 +152,8 @@ export function ImportTab({ onStage, onStatus }: ImportTabProps) {
     : [];
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3">
+    <View className="shrink flex flex-col gap-4">
+      <View className="flex-row shrink flex items-center gap-3">
         <Button variant="secondary" onClick={() => fileRef.current?.click()}>
           {t("import.choose_file")}
         </Button>
@@ -170,7 +171,7 @@ export function ImportTab({ onStage, onStatus }: ImportTabProps) {
           onChange={handleFileChange}
           aria-label="Import file"
         />
-      </div>
+      </View>
 
       <Textarea
         label="File contents"
@@ -194,7 +195,7 @@ export function ImportTab({ onStage, onStatus }: ImportTabProps) {
       </Button>
 
       {preview && (
-        <div className="flex flex-col gap-3">
+        <View className="shrink flex flex-col gap-3">
           <SecretBanner count={secretCount} />
           {invalidSelected.map((v) => (
             <p key={varKey(v)} role="alert" className="text-xs text-danger">
@@ -205,10 +206,10 @@ export function ImportTab({ onStage, onStatus }: ImportTabProps) {
             </p>
           ))}
           {hasUnresolvedTypes && (
-            <p className="flex items-center gap-2 text-xs text-warn">
+            <Paragraph className="flex items-center gap-2 text-xs text-warn">
               <Icon name="warning" size={14} />
               {t("import.legacy_types")}
-            </p>
+            </Paragraph>
           )}
 
           <VarTable
@@ -220,26 +221,26 @@ export function ImportTab({ onStage, onStatus }: ImportTabProps) {
             }
           />
 
-          <div className="flex flex-col gap-2">
-            <span className="text-xs font-medium text-muted uppercase tracking-wide">
+          <View className="shrink flex flex-col gap-2">
+            <Text className="text-xs font-medium text-muted uppercase tracking-wide">
               {t("import.merge_strategy")}
-            </span>
+            </Text>
             <SegmentedControl
               aria-label="Merge strategy"
               options={strategyOptions}
               value={strategy}
               onChange={setStrategy}
             />
-            <p className="text-xs text-dim">
+            <Paragraph className="text-xs text-dim">
               {strategy === "merge" ? t("import.merge_desc") : t("import.replace_desc")}
-            </p>
-          </div>
+            </Paragraph>
+          </View>
 
           {strategy === "replace" && affectedScopes.length > 0 && (
-            <div className="flex gap-2 px-3 py-2 rounded border border-danger/40 bg-danger/10 text-danger text-xs">
+            <View className="flex-row shrink flex gap-2 px-3 py-2 rounded border border-danger/40 bg-danger/10 text-danger text-xs">
               <Icon name="warning" size={14} className="mt-px" />
-              <span>{t("import.replace_warning", { scopes: affectedScopes.join(" and ") })}</span>
-            </div>
+              <Text>{t("import.replace_warning", { scopes: affectedScopes.join(" and ") })}</Text>
+            </View>
           )}
 
           <Button
@@ -255,8 +256,8 @@ export function ImportTab({ onStage, onStatus }: ImportTabProps) {
                 ? t("import.stage_replace", { count: checkedCount })
                 : t("import.stage", { count: checkedCount })}
           </Button>
-        </div>
+        </View>
       )}
-    </div>
+    </View>
   );
 }

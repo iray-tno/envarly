@@ -1,3 +1,4 @@
+import { Heading, Paragraph, View } from "@hozo/core";
 import { useState } from "react";
 import { useI18n } from "../../hooks/useI18n";
 import { cn } from "../../lib/cn";
@@ -39,11 +40,13 @@ export function ImportExportPanel({ onStage }: Props) {
   };
 
   return (
-    <div className="flex flex-col h-full overflow-hidden">
-      <div className="px-5 py-3 border-b border-rim shrink-0">
-        <div className="flex items-center gap-3">
-          <h2 className="text-sm font-semibold text-fg">{t("modal.import_export")}</h2>
-          <div className="ml-auto">
+    <View className="shrink flex flex-col h-full overflow-hidden">
+      <View className="block px-5 py-3 border-b border-rim shrink-0">
+        <View className="flex-row shrink flex items-center gap-3">
+          <Heading level={2} className="text-sm font-semibold text-fg">
+            {t("modal.import_export")}
+          </Heading>
+          <View className="block shrink ml-auto">
             <SegmentedControl
               aria-label="Mode"
               options={modeOptions}
@@ -53,22 +56,22 @@ export function ImportExportPanel({ onStage }: Props) {
                 setStatus(null);
               }}
             />
-          </div>
-        </div>
+          </View>
+        </View>
         {status && (
-          <p className={cn("mt-2 text-xs", status.ok ? "text-success" : "text-danger")}>
+          <Paragraph className={cn("mt-2 text-xs", status.ok ? "text-success" : "text-danger")}>
             {status.msg}
-          </p>
+          </Paragraph>
         )}
-      </div>
+      </View>
 
-      <div className="flex-1 overflow-y-auto px-5 py-3">
+      <View className="block flex-1 overflow-y-auto px-5 py-3">
         {mode === "export" ? (
           <ExportTab onStatus={handleStatus} />
         ) : (
           <ImportTab onStage={onStage} onStatus={handleStatus} />
         )}
-      </div>
-    </div>
+      </View>
+    </View>
   );
 }

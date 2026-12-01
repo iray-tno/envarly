@@ -107,7 +107,7 @@ export function AppHeader({
           {t("header.snapshots")}
         </Button>
 
-        <div className="hidden @5xl:flex items-center gap-1">
+        <View className="shrink hidden @5xl:flex items-center gap-1">
           <Button variant="ghost" size="sm" onClick={onImportExport}>
             {t("header.import_export")}
           </Button>
@@ -115,7 +115,7 @@ export function AppHeader({
           <Button variant="ghost" size="sm" onClick={onCheckCommand}>
             {t("header.check_command")}
           </Button>
-        </div>
+        </View>
       </View>
 
       <View
@@ -151,7 +151,7 @@ export function AppHeader({
             {t("header.update_available", { version: updateInfo.version })}
           </Button>
         )}
-        <div className="hidden @5xl:flex items-center gap-2">
+        <View className="shrink hidden @5xl:flex items-center gap-2">
           {selectableAccounts.length > 0 && (
             <Select
               aria-label={t("account_picker.aria_label")}
@@ -164,7 +164,7 @@ export function AppHeader({
               title={accountSwitchDisabled ? t("account_picker.disabled_hint") : undefined}
             />
           )}
-          <div className="flex items-center gap-1 text-xs text-dim">
+          <View className="flex-row shrink flex items-center gap-1 text-xs text-dim">
             <Icon name="globe" size={14} className="text-dim" />
             <Select
               aria-label="Language"
@@ -174,7 +174,7 @@ export function AppHeader({
               density="compact"
               className="text-xs"
             />
-          </div>
+          </View>
           <Button
             variant="ghost"
             size="xs"
@@ -196,9 +196,9 @@ export function AppHeader({
           <Button variant="ghost" size="xs" onClick={onLicenses} className="text-dim">
             {t("header.licenses")}
           </Button>
-        </div>
+        </View>
 
-        <div className="@5xl:hidden">
+        <View className="block shrink @5xl:hidden">
           <Dropdown
             align="right"
             aria-label={t("header.more_options")}
@@ -208,7 +208,7 @@ export function AppHeader({
             triggerTestId="header-more-trigger"
           >
             {selectableAccounts.length > 0 && (
-              <div className="flex items-center gap-2 px-2 py-1.5">
+              <View className="flex-row shrink flex items-center gap-2 px-2 py-1.5">
                 <Select
                   aria-label={t("account_picker.aria_label")}
                   value={selectedAccount?.sid ?? ""}
@@ -220,7 +220,7 @@ export function AppHeader({
                   disabled={accountSwitchDisabled}
                   title={accountSwitchDisabled ? t("account_picker.disabled_hint") : undefined}
                 />
-              </div>
+              </View>
             )}
             <HozoButton
               onPress={onImportExport}
@@ -234,7 +234,7 @@ export function AppHeader({
             >
               {t("header.check_command")}
             </HozoButton>
-            <div className="flex items-center gap-2 px-2 py-1.5">
+            <View className="flex-row shrink flex items-center gap-2 px-2 py-1.5">
               <Icon name="globe" size={14} className="text-dim shrink-0" />
               <Select
                 aria-label="Language"
@@ -245,7 +245,7 @@ export function AppHeader({
                 containerClassName="flex-1"
                 className="w-full"
               />
-            </div>
+            </View>
             <HozoButton
               onPress={onToggleTheme}
               className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg"
@@ -267,7 +267,7 @@ export function AppHeader({
               {t("header.licenses")}
             </HozoButton>
           </Dropdown>
-        </div>
+        </View>
       </View>
     </Header>
   );

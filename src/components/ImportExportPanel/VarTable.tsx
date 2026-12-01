@@ -1,3 +1,4 @@
+import { Text, View } from "@hozo/core";
 import { useI18n } from "../../hooks/useI18n";
 import { cn } from "../../lib/cn";
 import { resolveSecret } from "../../lib/secrets";
@@ -9,10 +10,10 @@ export function SecretBanner({ count }: { count: number }) {
   const { t } = useI18n();
   if (count === 0) return null;
   return (
-    <div className="flex gap-2 px-3 py-2 rounded border border-warn/40 bg-warn/10 text-warn text-xs">
+    <View className="flex-row shrink flex gap-2 px-3 py-2 rounded border border-warn/40 bg-warn/10 text-warn text-xs">
       <Icon name="warning" size={14} className="mt-px" />
-      <span>{t("var_table.secret", { count })}</span>
-    </div>
+      <Text>{t("var_table.secret", { count })}</Text>
+    </View>
   );
 }
 
@@ -30,9 +31,9 @@ export function VarTable({ vars, checked, onToggle, onToggleAll }: VarTableProps
   const noneChecked = checkedCount === 0;
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-3 text-xs text-muted">
-        <span>{t("var_table.count", { count: vars.length })}</span>
+    <View className="shrink flex flex-col gap-2">
+      <View className="flex-row shrink flex items-center gap-3 text-xs text-muted">
+        <Text>{t("var_table.count", { count: vars.length })}</Text>
         <Button
           variant="ghost"
           size="sm"
@@ -51,12 +52,12 @@ export function VarTable({ vars, checked, onToggle, onToggleAll }: VarTableProps
         >
           {t("var_table.deselect_all")}
         </Button>
-        <span className="ml-auto font-medium text-fg">
+        <Text className="ml-auto font-medium text-fg">
           {t("var_table.selected", { count: checkedCount })}
-        </span>
-      </div>
+        </Text>
+      </View>
 
-      <div className="rounded border border-rim overflow-hidden max-h-72 overflow-y-auto">
+      <View className="block shrink rounded border border-rim overflow-hidden max-h-72 overflow-y-auto">
         <table className="w-full text-xs">
           <thead>
             <tr className="border-b border-rim bg-surface text-muted uppercase text-[10px] tracking-wide">
@@ -100,7 +101,7 @@ export function VarTable({ vars, checked, onToggle, onToggleAll }: VarTableProps
                     />
                   </td>
                   <td className="px-3 py-2 font-mono font-semibold text-fg">
-                    <span className="flex items-center gap-1">
+                    <Text className="flex items-center gap-1">
                       {v.name}
                       {secret && (
                         <span
@@ -111,7 +112,7 @@ export function VarTable({ vars, checked, onToggle, onToggleAll }: VarTableProps
                           {secret.service}
                         </span>
                       )}
-                    </span>
+                    </Text>
                   </td>
                   <td className="px-3 py-2 text-muted">{v.scope}</td>
                   <td className="px-3 py-2 font-mono text-muted truncate max-w-xs">
@@ -122,7 +123,7 @@ export function VarTable({ vars, checked, onToggle, onToggleAll }: VarTableProps
             })}
           </tbody>
         </table>
-      </div>
-    </div>
+      </View>
+    </View>
   );
 }

@@ -13,7 +13,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Text, View } from "@hozo/core";
+import { List, ListItem, Text, View } from "@hozo/core";
 import { cn } from "../../lib/cn";
 import { Button } from "../ui/Button";
 import { Icon } from "../ui/Icon";
@@ -256,7 +256,11 @@ export function SortableListEditor({
       )}
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext items={entries.map((e) => e.id)} strategy={verticalListSortingStrategy}>
-          <ol aria-label="List entries" className="border border-rim rounded overflow-hidden">
+          <List
+            ordered
+            accessibilityLabel="List entries"
+            className="block shrink border border-rim rounded overflow-hidden"
+          >
             {entries.map((entry, index) => (
               <SortableRow
                 key={entry.id}
@@ -281,9 +285,11 @@ export function SortableListEditor({
               />
             ))}
             {entries.length === 0 && (
-              <li className="px-4 py-3 text-xs text-dim text-center">No entries</li>
+              <ListItem className="list-item shrink px-4 py-3 text-xs text-dim text-center">
+                No entries
+              </ListItem>
             )}
-          </ol>
+          </List>
         </SortableContext>
       </DndContext>
 

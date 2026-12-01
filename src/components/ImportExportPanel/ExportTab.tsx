@@ -1,3 +1,4 @@
+import { Paragraph, Text, View } from "@hozo/core";
 import { useEffect, useState } from "react";
 import { api } from "../../api";
 import { useI18n } from "../../hooks/useI18n";
@@ -140,23 +141,23 @@ export function ExportTab({ onStatus }: ExportTabProps) {
   const ext = formatExt[format];
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <span className="text-xs font-medium text-muted uppercase tracking-wide">
+    <View className="shrink flex flex-col gap-5">
+      <View className="shrink flex flex-col gap-2">
+        <Text className="text-xs font-medium text-muted uppercase tracking-wide">
           {t("export.scope_label")}
-        </span>
+        </Text>
         <SegmentedControl
           aria-label="Export scope"
           options={scopeOptions}
           value={scope}
           onChange={handleScopeChange}
         />
-      </div>
+      </View>
 
-      <div className="flex flex-col gap-2">
-        <span className="text-xs font-medium text-muted uppercase tracking-wide">
+      <View className="shrink flex flex-col gap-2">
+        <Text className="text-xs font-medium text-muted uppercase tracking-wide">
           {t("export.format_label")}
-        </span>
+        </Text>
         <SegmentedControl
           aria-label="Export format"
           options={formatOptions}
@@ -164,12 +165,12 @@ export function ExportTab({ onStatus }: ExportTabProps) {
           onChange={setFormat}
           className="flex-wrap"
         />
-        <p className="text-xs text-dim">{formatDescriptions[format]}</p>
-      </div>
+        <Paragraph className="text-xs text-dim">{formatDescriptions[format]}</Paragraph>
+      </View>
 
       {scope === "Custom" && (
-        <div className="flex flex-col gap-3">
-          {loadingVars && <p className="text-xs text-dim">{t("export.loading")}</p>}
+        <View className="shrink flex flex-col gap-3">
+          {loadingVars && <Paragraph className="text-xs text-dim">{t("export.loading")}</Paragraph>}
           {allVars && (
             <>
               <SecretBanner count={secretCount} />
@@ -183,7 +184,7 @@ export function ExportTab({ onStatus }: ExportTabProps) {
               />
             </>
           )}
-        </div>
+        </View>
       )}
 
       {pendingExport ? (
@@ -212,6 +213,6 @@ export function ExportTab({ onStatus }: ExportTabProps) {
                 : t("export.scope_btn", { scope, ext })}
         </Button>
       )}
-    </div>
+    </View>
   );
 }
