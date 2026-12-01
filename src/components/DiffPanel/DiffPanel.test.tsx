@@ -106,4 +106,24 @@ describe("DiffPanel", () => {
     );
     expect(screen.getByText("Registry error: access denied")).toBeInTheDocument();
   });
+
+  it("masks a secret value until it is revealed", async () => {
+    const user = userEvent.setup();
+    const secret: DiffEntry = {
+      kind: "added",
+      name: "OPENAI_API_KEY",
+      scope: "User",
+      value: "sk-proj-abc123xyz",
+      valueKind: "String",
+    };
+    render(<DiffPanel entries={[secret]} onApply={vi.fn()} onDismiss={vi.fn()} />);
+    expect(screen.queryByText("sk-proj-abc123xyz")).not.toBeInTheDocument();
+    expect(screen.getByText("••••••••")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "show" }));
+    expect(screen.getByText("sk-proj-abc123xyz")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "hide" }));
+    expect(screen.queryByText("sk-proj-abc123xyz")).not.toBeInTheDocument();
+  });
 });

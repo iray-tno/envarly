@@ -1,6 +1,7 @@
 import { Text, View } from "@hozo/core";
 import { cn } from "../../lib/cn";
 import type { DiffEntry } from "../../lib/diff";
+import { RevealToggle, SecretBadge, useEntrySecret } from "../ValueDiff/EntrySecret";
 import { ValueDiff } from "../ValueDiff/ValueDiff";
 
 const KIND_LABEL: Record<DiffEntry["kind"], string> = {
@@ -28,6 +29,7 @@ interface EntryRowProps {
 }
 
 export function EntryRow({ entry, accepted, onToggle }: EntryRowProps) {
+  const { secret, revealed, masked, toggle } = useEntrySecret(entry);
   return (
     <View
       className={cn(
@@ -48,6 +50,7 @@ export function EntryRow({ entry, accepted, onToggle }: EntryRowProps) {
         <Text className="font-mono text-xs font-semibold text-fg truncate flex-1">
           {entry.name}
         </Text>
+        {secret && <SecretBadge secret={secret} />}
         <Text className="text-[10px] uppercase tracking-wide font-semibold shrink-0">
           {entry.scope}
         </Text>
@@ -59,10 +62,11 @@ export function EntryRow({ entry, accepted, onToggle }: EntryRowProps) {
         >
           {KIND_LABEL[entry.kind]}
         </Text>
+        {secret && <RevealToggle revealed={revealed} onToggle={toggle} />}
       </View>
 
       <View className="block shrink px-3 pb-2">
-        <ValueDiff entry={entry} />
+        <ValueDiff entry={entry} masked={masked} />
       </View>
     </View>
   );
