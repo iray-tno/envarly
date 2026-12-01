@@ -1,10 +1,8 @@
 import { Text, View } from "@hozo/core";
-import { useState } from "react";
 import { cn } from "../../lib/cn";
 import type { DiffEntry } from "../../lib/diff";
-import { resolveSecret } from "../../lib/secrets";
-import { Icon } from "../ui/Icon";
-import { entryValues, ValueDiff } from "../ValueDiff/ValueDiff";
+import { RevealToggle, SecretBadge, useEntrySecret } from "../ValueDiff/EntrySecret";
+import { ValueDiff } from "../ValueDiff/ValueDiff";
 
 const KIND_SIGN = { added: "+", removed: "−", changed: "~" } as const;
 
@@ -17,9 +15,7 @@ const KIND_CARD = {
 const KIND_TEXT = { added: "text-success", removed: "text-danger", changed: "text-warn" } as const;
 
 function SnapshotDiffCard({ entry }: { entry: DiffEntry }) {
-  const { oldValue, newValue } = entryValues(entry);
-  const secret = resolveSecret(entry.name, newValue || oldValue);
-  const [revealed, setRevealed] = useState(false);
+  const { secret, revealed, masked, toggle } = useEntrySecret(entry);
 
   return (
     <View
@@ -30,24 +26,11 @@ function SnapshotDiffCard({ entry }: { entry: DiffEntry }) {
           {KIND_SIGN[entry.kind]}
         </Text>
         <Text className="min-w-0 font-mono font-semibold text-fg break-all">{entry.name}</Text>
-        {secret && (
-          <Text className="inline-flex shrink-0 items-center gap-1 text-[9px] font-medium text-warn">
-            <Icon name="warning" size={12} />
-            {secret.service}
-          </Text>
-        )}
+        {secret && <SecretBadge secret={secret} />}
         <Text className="ml-auto shrink-0 text-[10px] text-muted">{entry.scope}</Text>
-        {secret && (
-          <button
-            type="button"
-            onClick={() => setRevealed((r) => !r)}
-            className="shrink-0 text-[10px] text-dim hover:text-muted transition-colors"
-          >
-            {revealed ? "hide" : "show"}
-          </button>
-        )}
+        {secret && <RevealToggle revealed={revealed} onToggle={toggle} />}
       </View>
-      <ValueDiff entry={entry} masked={Boolean(secret) && !revealed} />
+      <ValueDiff entry={entry} masked={masked} />
     </View>
   );
 }
