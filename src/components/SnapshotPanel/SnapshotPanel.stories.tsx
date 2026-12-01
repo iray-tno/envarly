@@ -178,16 +178,21 @@ export const WidePreviewDiff: Story = {
       expect(dialog?.parentElement).toBe(canvasElement.ownerDocument.body);
     });
 
-    const scrollRegion = await waitFor(() => {
-      const region = canvasElement.ownerDocument.querySelector<HTMLElement>(
+    // A long PATH reads top to bottom, one entry per line, wrapped to the
+    // dialog: nothing is left off to the side behind a horizontal scroll.
+    const region = await waitFor(() => {
+      const el = canvasElement.ownerDocument.querySelector<HTMLElement>(
         '[data-testid="snapshot-diff-scroll"]',
       );
-      expect(region?.scrollWidth).toBeGreaterThan(region?.clientWidth ?? 0);
-      return region;
+      expect(el).toBeTruthy();
+      return el as HTMLElement;
     });
-
-    if (!scrollRegion) return;
-    scrollRegion.scrollLeft = scrollRegion.scrollWidth;
-    expect(scrollRegion.scrollLeft).toBeGreaterThan(0);
+    expect(region.scrollWidth).toBeLessThanOrEqual(region.clientWidth);
+    const bounds = region.getBoundingClientRect();
+    const lines = [...region.querySelectorAll("p")];
+    expect(lines.length).toBeGreaterThan(0);
+    for (const line of lines) {
+      expect(line.getBoundingClientRect().right).toBeLessThanOrEqual(bounds.right);
+    }
   },
 };

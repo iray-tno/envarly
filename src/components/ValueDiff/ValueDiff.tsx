@@ -40,15 +40,21 @@ interface ValueDiffProps {
    * the edits, "all" lists every entry.
    */
   mode?: "changes" | "all";
+  /** Hide the values themselves (a secret not revealed): only what changed shows. */
+  masked?: boolean;
 }
+
+const MASK = "••••••••";
 
 /**
  * The value side of one variable's change. A `;`-separated list (PATH and
  * the like) is diffed entry by entry, in order; any other value shows its old
  * and new text.
  */
-export function ValueDiff({ entry, mode = "changes" }: ValueDiffProps) {
-  const { oldValue, newValue } = entryValues(entry);
+export function ValueDiff({ entry, mode = "changes", masked = false }: ValueDiffProps) {
+  const values = entryValues(entry);
+  const oldValue = masked && values.oldValue ? MASK : values.oldValue;
+  const newValue = masked && values.newValue ? MASK : values.newValue;
   const kindChanged = entry.kind === "changed" && entry.oldValueKind !== entry.newValueKind;
 
   const lines =

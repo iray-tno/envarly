@@ -2,7 +2,7 @@ import { useI18n } from "../../hooks/useI18n";
 import type { DiffEntry } from "../../lib/diff";
 import type { SnapshotMeta } from "../../types";
 import { Button } from "../ui/Button";
-import { DiffTable } from "./SnapshotDiffRow";
+import { SnapshotDiffList } from "./SnapshotDiffList";
 
 interface SnapshotPreviewProps {
   snap: SnapshotMeta;
@@ -23,7 +23,7 @@ export function SnapshotPreview({ snap, diff, onRestore, onCancel }: SnapshotPre
       {diff.length === 0 ? (
         <p className="text-xs text-dim py-4 text-center">{t("snapshot_preview.no_diff")}</p>
       ) : (
-        <DiffTable diff={diff} />
+        <SnapshotDiffList diff={diff} />
       )}
 
       <div className="flex shrink-0 gap-2 border-t border-rim pt-4">
