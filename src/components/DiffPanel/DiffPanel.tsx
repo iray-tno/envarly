@@ -1,3 +1,4 @@
+import { Heading, Paragraph, Text, View } from "@hozo/core";
 import { useState } from "react";
 import { useI18n } from "../../hooks/useI18n";
 import type { DiffEntry } from "../../lib/diff";
@@ -46,47 +47,49 @@ export function DiffPanel({ entries, onApply, onDismiss, busy, error }: Props) {
   };
 
   return (
-    <div className="flex flex-col h-full overflow-hidden">
-      <div className="px-5 py-4 border-b border-rim shrink-0">
-        <div className="flex items-center justify-between mb-1">
-          <h2 className="text-sm font-semibold text-fg">{t("diff.title")}</h2>
+    <View className="shrink flex flex-col h-full overflow-hidden">
+      <View className="block px-5 py-4 border-b border-rim shrink-0">
+        <View className="flex-row shrink flex items-center justify-between mb-1">
+          <Heading level={2} className="text-sm font-semibold text-fg">
+            {t("diff.title")}
+          </Heading>
           <IconButton aria-label="Close" icon="x" onClick={onDismiss} />
-        </div>
-        <p className="text-xs text-muted mb-3">{t("diff.description")}</p>
+        </View>
+        <Paragraph className="text-xs text-muted mb-3">{t("diff.description")}</Paragraph>
 
-        <div className="flex gap-3 text-xs mb-3">
+        <View className="flex-row shrink flex gap-3 text-xs mb-3">
           {byKind.added.length > 0 && (
-            <span className="text-success">
+            <Text className="text-success">
               {t("staged.added", { count: byKind.added.length })}
-            </span>
+            </Text>
           )}
           {byKind.removed.length > 0 && (
-            <span className="text-danger">
+            <Text className="text-danger">
               {t("staged.removed", { count: byKind.removed.length })}
-            </span>
+            </Text>
           )}
           {byKind.changed.length > 0 && (
-            <span className="text-warn">
+            <Text className="text-warn">
               {t("staged.changed", { count: byKind.changed.length })}
-            </span>
+            </Text>
           )}
-        </div>
+        </View>
 
-        <div className="flex items-center gap-2">
+        <View className="flex-row shrink flex items-center gap-2">
           <Button variant="link" size="xs" onClick={() => toggleAll(true)} disabled={allChecked}>
             {t("diff.select_all")}
           </Button>
-          <span className="text-dim">·</span>
+          <Text className="text-dim">·</Text>
           <Button variant="link" size="xs" onClick={() => toggleAll(false)} disabled={noneChecked}>
             {t("diff.deselect_all")}
           </Button>
-          <span className="text-dim ml-auto text-xs">
+          <Text className="text-dim ml-auto text-xs">
             {t("diff.selected", { accepted: acceptedCount, total: entries.length })}
-          </span>
-        </div>
-      </div>
+          </Text>
+        </View>
+      </View>
 
-      <div className="flex-1 overflow-y-auto px-5 py-3 flex flex-col gap-2">
+      <View className="flex-1 overflow-y-auto px-5 py-3 flex flex-col gap-2">
         {entries.map((entry) => (
           <EntryRow
             key={key(entry)}
@@ -95,17 +98,17 @@ export function DiffPanel({ entries, onApply, onDismiss, busy, error }: Props) {
             onToggle={() => toggleEntry(entry)}
           />
         ))}
-      </div>
+      </View>
 
-      <div className="px-5 py-3 border-t border-rim shrink-0 flex gap-2 justify-end">
-        <div className="flex flex-1 flex-col gap-2">
+      <View className="flex-row px-5 py-3 border-t border-rim shrink-0 flex gap-2 justify-end">
+        <View className="flex flex-1 flex-col gap-2">
           {error && (
-            <p className="rounded border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
+            <Paragraph className="rounded border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
               {error}
-            </p>
+            </Paragraph>
           )}
-        </div>
-        <div className="flex gap-2">
+        </View>
+        <View className="flex-row shrink flex gap-2">
           <Button variant="ghost" size="sm" onClick={onDismiss} disabled={busy}>
             {t("diff.dismiss")}
           </Button>
@@ -117,8 +120,8 @@ export function DiffPanel({ entries, onApply, onDismiss, busy, error }: Props) {
                   reverted: entries.length - acceptedCount,
                 })}
           </Button>
-        </div>
-      </div>
-    </div>
+        </View>
+      </View>
+    </View>
   );
 }

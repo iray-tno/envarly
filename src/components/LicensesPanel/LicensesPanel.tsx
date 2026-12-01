@@ -1,3 +1,4 @@
+import { Heading, Paragraph, Text, View } from "@hozo/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useMemo, useState } from "react";
 import packageMetadata from "../../../package.json";
@@ -90,11 +91,13 @@ export function LicensesPanel() {
   }, [eco, query]);
 
   return (
-    <div className="flex-1 flex flex-col overflow-hidden">
+    <View className="flex-1 flex flex-col overflow-hidden">
       {/* Top-level tabs */}
-      <div className="px-5 pt-4 pb-0 border-b border-rim shrink-0">
-        <h2 className="text-sm font-semibold text-fg mb-3">Licenses</h2>
-        <div className="flex gap-1">
+      <View className="block px-5 pt-4 pb-0 border-b border-rim shrink-0">
+        <Heading level={2} className="text-sm font-semibold text-fg mb-3">
+          Licenses
+        </Heading>
+        <View className="flex-row shrink flex gap-1">
           {(
             [
               ["envarly", "Envarly"],
@@ -115,38 +118,40 @@ export function LicensesPanel() {
               {label}
             </button>
           ))}
-        </div>
-      </div>
+        </View>
+      </View>
 
       {tab === "envarly" ? (
-        <div className="flex-1 min-h-0 overflow-y-auto px-6 py-5 flex flex-col gap-4">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-sm font-semibold text-fg">Envarly</p>
-              <p className="text-xs text-muted mt-0.5">Version {packageMetadata.version}</p>
-              <p className="text-xs text-dim mt-0.5">
+        <View className="flex-1 min-h-0 overflow-y-auto px-6 py-5 flex flex-col gap-4">
+          <View className="flex-row shrink flex items-start justify-between gap-4">
+            <View className="block shrink">
+              <Paragraph className="text-sm font-semibold text-fg">Envarly</Paragraph>
+              <Paragraph className="text-xs text-muted mt-0.5">
+                Version {packageMetadata.version}
+              </Paragraph>
+              <Paragraph className="text-xs text-dim mt-0.5">
                 MIT License · Copyright © 2025-2026 iray-tno
-              </p>
-            </div>
+              </Paragraph>
+            </View>
             <button
               type="button"
               onClick={() => openUrl("https://github.com/iray-tno/envarly")}
               className="inline-flex items-center gap-1 text-[11px] font-mono text-dim hover:text-accent transition-colors shrink-0 focus:outline-none focus-visible:ring-1 focus-visible:ring-accent"
             >
-              <span>github.com/iray-tno/envarly</span>
+              <Text>github.com/iray-tno/envarly</Text>
               <Icon name="external-link" size={12} />
             </button>
-          </div>
+          </View>
           <pre className="rounded border border-rim bg-surface px-4 py-3 text-[11px] font-mono text-muted leading-relaxed whitespace-pre-wrap select-text">
             {MIT_TEXT}
           </pre>
-        </div>
+        </View>
       ) : (
         <>
           {/* Third-party sub-header */}
-          <div className="px-5 py-3 border-b border-rim-subtle shrink-0">
-            <div className="flex items-center gap-2">
-              <div className="flex gap-1 shrink-0">
+          <View className="block px-5 py-3 border-b border-rim-subtle shrink-0">
+            <View className="flex-row shrink flex items-center gap-2">
+              <View className="flex-row flex gap-1 shrink-0">
                 {(["npm", "rust"] as Ecosystem[]).map((e) => (
                   <button
                     key={e}
@@ -160,7 +165,7 @@ export function LicensesPanel() {
                     {e === "npm" ? `npm (${ALL.npm.length})` : `Rust (${ALL.rust.length})`}
                   </button>
                 ))}
-              </div>
+              </View>
               <input
                 type="search"
                 value={query}
@@ -168,16 +173,18 @@ export function LicensesPanel() {
                 placeholder="Filter by name or license…"
                 className="flex-1 min-w-0 rounded border border-rim bg-canvas px-3 py-1 text-xs text-fg placeholder:text-dim focus:outline-none focus:border-accent"
               />
-              <span className="text-xs text-dim shrink-0">
+              <Text className="text-xs text-dim shrink-0">
                 {filtered.length} / {ALL[eco].length}
-              </span>
-            </div>
-          </div>
+              </Text>
+            </View>
+          </View>
 
           {/* List */}
-          <div className="flex-1 min-h-0 overflow-y-auto overflow-x-auto">
+          <View className="block flex-1 min-h-0 overflow-y-auto overflow-x-auto">
             {filtered.length === 0 ? (
-              <p className="px-5 py-8 text-xs text-dim text-center">No packages match "{query}"</p>
+              <Paragraph className="px-5 py-8 text-xs text-dim text-center">
+                No packages match "{query}"
+              </Paragraph>
             ) : (
               <table className="text-xs border-collapse">
                 <thead className="sticky top-0 bg-panel z-10">
@@ -203,7 +210,7 @@ export function LicensesPanel() {
                         {p.version}
                       </td>
                       <td className="px-3 py-2 whitespace-nowrap">
-                        <span className={licenseColor(p.license)}>{p.license}</span>
+                        <Text className={licenseColor(p.license)}>{p.license}</Text>
                       </td>
                       <td className="px-5 py-2">
                         <RepoLink url={p.repository} />
@@ -213,9 +220,9 @@ export function LicensesPanel() {
                 </tbody>
               </table>
             )}
-          </div>
+          </View>
         </>
       )}
-    </div>
+    </View>
   );
 }
