@@ -1,7 +1,7 @@
 import { useI18n } from "../../hooks/useI18n";
 import type { DiffEntry } from "../../lib/diff";
 import type { SnapshotMeta } from "../../types";
-import { DiffTable } from "./SnapshotDiffRow";
+import { SnapshotDiffList } from "./SnapshotDiffList";
 
 interface SnapshotCompareProps {
   from: SnapshotMeta;
@@ -26,7 +26,7 @@ export function SnapshotCompare({ from, to, diff }: SnapshotCompareProps) {
       {diff.length === 0 ? (
         <p className="text-xs text-dim py-4 text-center">{t("snapshot_compare.no_diff")}</p>
       ) : (
-        <DiffTable diff={diff} />
+        <SnapshotDiffList diff={diff} />
       )}
     </div>
   );
