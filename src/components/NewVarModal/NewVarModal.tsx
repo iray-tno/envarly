@@ -1,3 +1,4 @@
+import { Paragraph, View } from "@hozo/core";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useI18n } from "../../hooks/useI18n";
 import { cn } from "../../lib/cn";
@@ -58,7 +59,7 @@ export function NewVarModal({
 
   return (
     <form onSubmit={handleSubmit} className="px-6 py-5 flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
+      <View className="flex flex-col shrink gap-1">
         <label
           className="text-xs font-semibold text-muted uppercase tracking-wide"
           htmlFor="newvar-name"
@@ -84,18 +85,18 @@ export function NewVarModal({
           )}
         />
         {alreadyExists && (
-          <p id="newvar-name-error" className="text-xs text-danger">
+          <Paragraph nativeID="newvar-name-error" className="text-xs text-danger">
             {t("new_var.exists", { name, scope })}
-          </p>
+          </Paragraph>
         )}
         {!alreadyExists && inputError === "invalid_name" && (
-          <p id="newvar-name-error" className="text-xs text-danger">
+          <Paragraph nativeID="newvar-name-error" className="text-xs text-danger">
             {t("validation.invalid_name")}
-          </p>
+          </Paragraph>
         )}
-      </div>
+      </View>
 
-      <div className="flex flex-col gap-1">
+      <View className="flex flex-col shrink gap-1">
         <label
           className="text-xs font-semibold text-muted uppercase tracking-wide"
           htmlFor="newvar-value-kind"
@@ -121,12 +122,12 @@ export function NewVarModal({
           containerClassName="w-full"
           className="w-full px-2 py-2 bg-surface border border-rim text-sm text-fg"
         />
-      </div>
+      </View>
 
-      <div className="flex flex-col gap-1">
-        <p className="text-xs font-semibold text-muted uppercase tracking-wide">
+      <View className="flex flex-col shrink gap-1">
+        <Paragraph className="text-xs font-semibold text-muted uppercase tracking-wide">
           {t("new_var.scope")}
-        </p>
+        </Paragraph>
         <SegmentedControl
           aria-label="Variable scope"
           options={[
@@ -143,9 +144,9 @@ export function NewVarModal({
           value={scope}
           onChange={setScope}
         />
-      </div>
+      </View>
 
-      <div className="flex flex-col gap-1">
+      <View className="flex flex-col shrink gap-1">
         <label
           className="text-xs font-semibold text-muted uppercase tracking-wide"
           htmlFor="newvar-value"
@@ -167,20 +168,20 @@ export function NewVarModal({
           )}
         />
         {inputError === "invalid_value" && (
-          <p id="newvar-value-error" className="text-xs text-danger">
+          <Paragraph nativeID="newvar-value-error" className="text-xs text-danger">
             {t("validation.invalid_value")}
-          </p>
+          </Paragraph>
         )}
-      </div>
+      </View>
 
-      <div className="flex gap-2 justify-end pt-1">
+      <View className="flex flex-row shrink gap-2 justify-end pt-1">
         <Button variant="ghost" size="md" type="button" onClick={onClose}>
           {t("new_var.cancel")}
         </Button>
         <Button variant="primary" size="md" type="submit" disabled={!canSubmit}>
           {t("new_var.stage")}
         </Button>
-      </div>
+      </View>
     </form>
   );
 }

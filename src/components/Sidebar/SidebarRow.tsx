@@ -1,3 +1,4 @@
+import { Text } from "@hozo/core";
 import type { StagedChange } from "../../hooks/useStaged";
 import { cn } from "../../lib/cn";
 import type { SecretInfo } from "../../lib/secrets";
@@ -55,9 +56,9 @@ export function SidebarRow({
           "focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset",
         )}
       >
-        <span className={cn("flex-1 font-mono text-sm truncate", isDelete && "line-through")}>
+        <Text className={cn("flex-1 font-mono text-sm truncate", isDelete && "line-through")}>
           {v.name}
-        </span>
+        </Text>
         {secret && !isDelete && (
           <span
             title={secret.label}
@@ -66,9 +67,9 @@ export function SidebarRow({
             {secret.service}
           </span>
         )}
-        {isDelete && <span className="text-[9px] font-bold text-danger shrink-0">D</span>}
-        {isNew && <span className="text-[9px] font-bold text-success shrink-0">A</span>}
-        {isSet && !isNew && <span className="text-[9px] font-bold text-warn shrink-0">M</span>}
+        {isDelete && <Text className="text-[9px] font-bold text-danger shrink-0">D</Text>}
+        {isNew && <Text className="text-[9px] font-bold text-success shrink-0">A</Text>}
+        {isSet && !isNew && <Text className="text-[9px] font-bold text-warn shrink-0">M</Text>}
       </button>
       <button
         type="button"
@@ -86,7 +87,7 @@ export function SidebarRow({
       >
         <Icon name={copiedKey === entryKey ? "check" : "copy"} size={12} />
       </button>
-      <span
+      <Text
         className={cn(
           "text-[10px] font-semibold w-4 h-4 rounded flex items-center justify-center shrink-0 mr-4",
           v.scope === "User" && "bg-accent/15 text-accent",
@@ -95,7 +96,7 @@ export function SidebarRow({
         )}
       >
         {v.scope[0]}
-      </span>
+      </Text>
     </li>
   );
 }

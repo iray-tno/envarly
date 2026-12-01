@@ -1,3 +1,4 @@
+import { Aside, List, Paragraph, Text, View } from "@hozo/core";
 import { useCallback, useId, useMemo, useRef, useState } from "react";
 import { useI18n } from "../../hooks/useI18n";
 import { useResizableWidth } from "../../hooks/useResizableWidth";
@@ -142,12 +143,12 @@ export function Sidebar({
   );
 
   return (
-    <aside
-      id={asideId}
+    <Aside
+      nativeID={asideId}
       style={{ width }}
       className="relative shrink-0 flex flex-col bg-panel border-r border-rim overflow-hidden"
     >
-      <div className="px-3 pt-3 pb-2">
+      <View className="block shrink px-3 pt-3 pb-2">
         <TextInput
           label="Search"
           labelHidden
@@ -157,9 +158,9 @@ export function Sidebar({
           onChange={(e) => setSearch(e.target.value)}
           className="w-full"
         />
-      </div>
+      </View>
 
-      <div className="px-3 pb-2">
+      <View className="block shrink px-3 pb-2">
         <SegmentedControl
           aria-label="Filter by scope"
           options={scopeOptions}
@@ -168,9 +169,9 @@ export function Sidebar({
           stretch
           className="w-full"
         />
-      </div>
+      </View>
 
-      <div className="px-3 pb-2 flex items-center justify-between">
+      <View className="px-3 pb-2 flex flex-row shrink items-center justify-between">
         {secretCount > 0 ? (
           <button
             type="button"
@@ -184,11 +185,11 @@ export function Sidebar({
             )}
           >
             <Icon name="warning" size={12} />
-            <span>{t("sidebar.secret", { count: secretCount })}</span>
+            <Text>{t("sidebar.secret", { count: secretCount })}</Text>
             {secretsOnly && <Icon name="x" size={12} className="opacity-60" />}
           </button>
         ) : (
-          <span />
+          <Text />
         )}
         <Select
           aria-label="Sort order"
@@ -198,16 +199,20 @@ export function Sidebar({
           density="compact"
           className="text-[10px]"
         />
-      </div>
+      </View>
 
       {/* mr-2 keeps the scrollbar clear of the resize handle's hit area at the right edge */}
-      <div className="flex-1 overflow-y-auto py-1 mr-2">
-        {loading && <p className="text-center text-dim text-sm py-8">{t("sidebar.loading")}</p>}
+      <View className="block flex-1 overflow-y-auto py-1 mr-2">
+        {loading && (
+          <Paragraph className="text-center text-dim text-sm py-8">
+            {t("sidebar.loading")}
+          </Paragraph>
+        )}
         {!loading && sorted.length === 0 && (
-          <p className="text-center text-dim text-sm py-8">{t("sidebar.empty")}</p>
+          <Paragraph className="text-center text-dim text-sm py-8">{t("sidebar.empty")}</Paragraph>
         )}
         {sorted.length > 0 && (
-          <ul aria-label="Environment variables">
+          <List aria-label="Environment variables" className="block shrink">
             {sorted.map((v) => {
               const key = stagedKey(v.name, v.scope);
               const isSelected = selected?.name === v.name && selected?.scope === v.scope;
@@ -231,12 +236,12 @@ export function Sidebar({
                 />
               );
             })}
-          </ul>
+          </List>
         )}
-      </div>
+      </View>
 
       {/* Footer: new variable */}
-      <div className="px-3 py-2 border-t border-rim shrink-0">
+      <View className="block px-3 py-2 border-t border-rim shrink-0">
         <button
           type="button"
           onClick={onCreateNew}
@@ -245,7 +250,7 @@ export function Sidebar({
           <Icon name="plus" size={12} />
           {t("sidebar.new_var")}
         </button>
-      </div>
+      </View>
 
       <ResizeHandle
         edge="right"
@@ -253,6 +258,6 @@ export function Sidebar({
         aria-label={t("sidebar.resize")}
         splitterProps={splitterProps}
       />
-    </aside>
+    </Aside>
   );
 }
