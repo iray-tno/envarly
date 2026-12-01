@@ -139,7 +139,6 @@
     "changed": "~{{count}} 변경됨",
     "view_delta": "차이만",
     "view_full": "전체",
-    "order_changed": "순서가 변경되었습니다 ({{count}}개 항목)",
     "take_snapshot": "적용하기 전에 스냅샷 생성 (권장)",
     "cancel": "취소",
     "apply_one": "변경 사항 {{count}}건을 레지스트리에 적용",
@@ -462,5 +461,9 @@
     "COHERE_API_KEY": "Cohere Command, Embed, Rerank API용 API 키입니다.",
     "LANGCHAIN_API_KEY": "LangChain, LangSmith 추적 및 에이전트 가시성을 위한 API 키입니다.",
     "LANGCHAIN_TRACING_V2": "LLM 파이프라인 및 체인의 LangSmith V2 실행 추적을 활성화하려면 \"true\"로 설정합니다."
+  },
+  "value_diff": {
+    "unchanged_entries_one": "변경 없음 {{count}}개 항목",
+    "unchanged_entries_other": "변경 없음 {{count}}개 항목"
   }
 }

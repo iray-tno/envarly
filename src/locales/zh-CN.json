@@ -139,7 +139,6 @@
     "changed": "~{{count}} 更改",
     "view_delta": "差异",
     "view_full": "完整",
-    "order_changed": "顺序已更改（{{count}} 个条目）",
     "take_snapshot": "应用前先创建快照（推荐）",
     "cancel": "取消",
     "apply_one": "将 {{count}} 项更改应用到注册表",
@@ -462,5 +461,9 @@
     "COHERE_API_KEY": "用于 Cohere Command、Embed 和 Rerank API 的 API 密钥。",
     "LANGCHAIN_API_KEY": "用于 LangChain、LangSmith 跟踪以及智能体可观测性的 API 密钥。",
     "LANGCHAIN_TRACING_V2": "设置为 \"true\" 以启用 LLM 管道与调用链的 LangSmith V2 执行跟踪。"
+  },
+  "value_diff": {
+    "unchanged_entries_one": "{{count}} 个条目未更改",
+    "unchanged_entries_other": "{{count}} 个条目未更改"
   }
 }

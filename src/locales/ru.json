@@ -153,7 +153,6 @@
     "changed": "~{{count}} изменено",
     "view_delta": "разница",
     "view_full": "всё",
-    "order_changed": "Порядок изменён ({{count}} записей)",
     "take_snapshot": "Создать снимок перед применением (рекомендуется)",
     "cancel": "Отмена",
     "apply_one": "Применить {{count}} изменение к реестру",
@@ -494,5 +493,11 @@
     "COHERE_API_KEY": "API-ключ для API Cohere Command, Embed и Rerank.",
     "LANGCHAIN_API_KEY": "API-ключ для LangChain, трассировки LangSmith и мониторинга агентов.",
     "LANGCHAIN_TRACING_V2": "Установите в \"true\", чтобы включить трассировку выполнения LangSmith V2 для конвейеров и цепочек LLM."
+  },
+  "value_diff": {
+    "unchanged_entries_one": "{{count}} запись без изменений",
+    "unchanged_entries_few": "{{count}} записи без изменений",
+    "unchanged_entries_many": "{{count}} записей без изменений",
+    "unchanged_entries_other": "{{count}} записей без изменений"
   }
 }

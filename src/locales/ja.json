@@ -139,7 +139,6 @@
     "changed": "~{{count}} 件変更",
     "view_delta": "差分",
     "view_full": "全体",
-    "order_changed": "順序が変更されました ({{count}} エントリ)",
     "take_snapshot": "適用前にスナップショットを作成する (推奨)",
     "cancel": "キャンセル",
     "apply_one": "{{count}} 件の変更をレジストリに適用",
@@ -462,5 +461,9 @@
     "COHERE_API_KEY": "Cohere Command、Embed、Rerank API 用の API キー。",
     "LANGCHAIN_API_KEY": "LangChain、LangSmith トレース、およびエージェントの可観測性のための API キー。",
     "LANGCHAIN_TRACING_V2": "LLM パイプラインおよびチェーンの LangSmith V2 実行トレースを有効にするフラグ（\"true\" を設定）。"
+  },
+  "value_diff": {
+    "unchanged_entries_one": "変更のない {{count}} エントリ",
+    "unchanged_entries_other": "変更のない {{count}} エントリ"
   }
 }
