@@ -75,6 +75,7 @@
   "overrides": {
     "@allurereport/web-commons": {
       "dompurify": "^3.4.17"
-    }
+    },
+    "tar": "^8.0.5"
   }
 }
