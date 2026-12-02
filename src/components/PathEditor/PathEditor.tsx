@@ -8,6 +8,22 @@ import { SortableListEditor } from "../ListEditor/SortableListEditor";
 
 export type PathEntry = ListEntry;
 
+/**
+ * Marks entries with the existence results for `paths`, matching by value.
+ * The list can change while a check is in flight (applying a change briefly
+ * shows the old value, then the reloaded one), so matching by position would
+ * pin a result on the wrong row. Entries the check did not cover stay
+ * unchecked and get checked next.
+ */
+export function applyValidation(
+  entries: ListEntry[],
+  paths: string[],
+  results: boolean[],
+): ListEntry[] {
+  const byPath = new Map(paths.map((path, i) => [path, results[i] ?? null]));
+  return entries.map((e) => (byPath.has(e.value) ? { ...e, exists: byPath.get(e.value) } : e));
+}
+
 interface Props {
   rawValue: string;
   onChange: (newValue: string) => void;
@@ -70,12 +86,11 @@ export function PathEditor({
     if (skipPathValidation || entries.length === 0) return;
     if (entries.every((e) => e.exists !== null && e.exists !== undefined)) return;
     let cancelled = false;
+    const paths = entries.map((e) => e.value);
     api
-      .validatePaths(entries.map((e) => e.value))
+      .validatePaths(paths)
       .then((results) => {
-        if (!cancelled) {
-          setEntries((prev) => prev.map((e, i) => ({ ...e, exists: results[i] ?? null })));
-        }
+        if (!cancelled) setEntries((prev) => applyValidation(prev, paths, results));
       })
       .catch(() => {});
     return () => {
