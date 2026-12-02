@@ -18,6 +18,7 @@ src/                    React frontend (TypeScript)
     useTheme.ts         Dark/light theme persistence
   lib/
     diff.ts             Pure snapshot diff — no side effects
+    listDiff.ts         Ordered (LCS) entry diff for ;-separated values, with context folding
     lint.ts             %VAR% reference lint; Windows built-in allowlist
     secrets.ts          Name-based + value-pattern secret detection (35+ formats)
   components/
@@ -27,9 +28,10 @@ src/                    React frontend (TypeScript)
     PathEditor/         Drag-and-drop path list + per-entry validation + %VAR% lint
     ListEditor/         Generic sortable list editor (semicolon or comma separator)
     PathBanner/         Banner shown on launch when Envarly is not yet in User/System PATH
-    StagedModal/        Apply confirmation: Delta/Full diff view for semicolon-separated values
+    StagedModal/        Apply confirmation: changes-only / full diff per variable
     NewVarModal/        New variable creation dialog
-    DiffPanel/          Unified diff view (external-change detection)
+    DiffPanel/          External-change review: accept or revert per variable
+    ValueDiff/          Shared value diff used by StagedModal, DiffPanel, and SnapshotPanel
     SnapshotPanel/      Snapshot list (rendered in right sidebar)
     ImportExportPanel/  Import/Export wizard (rendered in modal)
     LicensesPanel/      Envarly MIT license + third-party OSS listing (rendered in modal)
@@ -76,6 +78,24 @@ DetailPanel maintains a second, independent undo stack (`localHistory` ref) for 
 - **Structural ops** (drag reorder, add, remove) — undo the operation itself, one step at a time
 
 Pre-op and post-op values are both pushed as checkpoints when a structural change is confirmed (in `handleValueChange`, triggered after `onBeforeReorder`). This gives independent undo for interleaved text-then-drag sequences. The local stack is cleared whenever the selected variable changes or a change is staged.
+
+### External change detection
+
+A baseline `EnvSnapshot` is captured on mount. Each refresh re-reads the registry and `computeDiff()` (`src/lib/diff.ts`) compares it with the baseline, returning `DiffEntry[]` (added / removed / changed, per scope). A non-empty diff opens the external-changes panel.
+
+### Diff display
+
+All three diff views (apply confirmation, external changes, snapshot preview/compare) render values through `ValueDiff`. A `;`-separated value is split into entries and diffed in order with `diffList()` (`src/lib/listDiff.ts`), so a moved entry shows as removed where it was and added where it is now; order is what PATH resolves by. Unchanged runs are folded to two lines of context in the changes-only view. Other values show old and new text, wrapped. The external-change and snapshot views mask secrets until revealed; the apply confirmation shows your own staged values as typed.
+
+### Apply progress and rollback
+
+`apply_changes_with` (Rust) takes a per-change progress callback; the `apply_env_changes` command emits an `apply-progress` event per variable. The frontend subscribes via `api.onApplyProgress` before calling `applyEnvChanges`, so a fast apply cannot emit events before the listener attaches.
+
+If a batch fails, only the mutations already completed are restored, in reverse order. Each restoration first checks the current value and registry type, so a change another process made in the meantime is kept and reported as unresolved. This is best-effort rollback, not a registry transaction: process termination can interrupt it, and another writer can race a restoration.
+
+### Test isolation
+
+`env_store.rs` defines the `EnvBackend` trait. The production `WinregBackend` (`env_backend.rs`) is compiled only on Windows. Tests use `MemBackend`, an in-memory map defined alongside the trait, so `cargo test` never touches the registry and runs on Linux in CI.
 
 ---
 

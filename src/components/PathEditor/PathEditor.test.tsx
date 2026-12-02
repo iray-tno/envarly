@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../../api";
 import type { EnvVar } from "../../types";
-import { PathEditor } from "./PathEditor";
+import { applyValidation, PathEditor } from "./PathEditor";
 
 vi.mock("../../api", () => ({
   api: {
@@ -196,5 +196,23 @@ describe("PathEditor", () => {
     vi.mocked(api.validatePaths).mockResolvedValue([true]);
     render(<PathEditor rawValue="%SystemRoot%\\system32" onChange={vi.fn()} allVars={knownVars} />);
     expect(screen.queryByText(/unresolvable/i)).not.toBeInTheDocument();
+  });
+});
+
+describe("applyValidation", () => {
+  const entry = (value: string, exists: boolean | null = null) => ({ id: value, value, exists });
+
+  it("matches results by path, not position, when the list changed during the check", () => {
+    // Checked while the list still held the removed /missing entry; the list
+    // has since lost it, so position 1 now holds /b.
+    const checked = ["/a", "/missing", "/b", "/c"];
+    const results = [true, false, true, true];
+    const now = [entry("/a", true), entry("/b"), entry("/c")];
+    expect(applyValidation(now, checked, results).map((e) => e.exists)).toEqual([true, true, true]);
+  });
+
+  it("leaves entries the check did not cover unchecked", () => {
+    const next = applyValidation([entry("/a"), entry("/new")], ["/a"], [false]);
+    expect(next.map((e) => e.exists)).toEqual([false, null]);
   });
 });
