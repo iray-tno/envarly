@@ -107,7 +107,7 @@ export function AppHeader({
           {t("header.snapshots")}
         </Button>
 
-        <View className="shrink hidden @5xl:flex items-center gap-1">
+        <View className="shrink hidden @5xl:flex flex-row items-center gap-1">
           <Button variant="ghost" size="sm" onClick={onImportExport}>
             {t("header.import_export")}
           </Button>
@@ -151,7 +151,7 @@ export function AppHeader({
             {t("header.update_available", { version: updateInfo.version })}
           </Button>
         )}
-        <View className="shrink hidden @5xl:flex items-center gap-2">
+        <View className="shrink hidden @5xl:flex flex-row items-center gap-2">
           {selectableAccounts.length > 0 && (
             <Select
               aria-label={t("account_picker.aria_label")}
