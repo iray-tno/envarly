@@ -88,6 +88,25 @@ jobs:
           "manifestDir=$($localeFile.DirectoryName)" >> $env:GITHUB_OUTPUT
         id: patch
 
+      - name: Sync the winget-pkgs fork with upstream
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.WINGET_TOKEN }}
+        run: |
+          # wingetcreate syncs the token owner's winget-pkgs fork before
+          # opening the PR, but gives up when the fork is far behind
+          # ("The forked repository could not be synced with the upstream
+          # commits"), which happens between infrequent releases. A
+          # fast-forward through the merge-upstream API handles any gap.
+          $owner = gh api user -q .login
+          gh repo sync "$owner/winget-pkgs"
+          if ($LASTEXITCODE -ne 0) {
+            # Not fatal: wingetcreate still attempts its own sync, and the
+            # warning says what to run by hand if that fails too.
+            "::warning::Could not sync $owner/winget-pkgs; if submit fails, run: gh repo sync $owner/winget-pkgs"
+            exit 0
+          }
+
       - name: Submit the patched manifest
         shell: pwsh
         run: |
