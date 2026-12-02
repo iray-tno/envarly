@@ -48,34 +48,60 @@ chore: update tauri to 2.x
 - [ ] No direct registry writes added outside `commands/env.rs` / `apply_env_changes`
 - [ ] New UI is keyboard-navigable and has appropriate ARIA roles
 
-## Incremental Hozo Migration
+## Hozo
 
-The LP header/footer and the desktop `Badge` use Hozo 0.3.0. Desktop Vite and Vitest
-share `hozo.config.mjs`; Storybook inherits the Vite integration. Keep Hozo before
-the React transform and use `src/index.css` as the token source.
+The app and the landing page render with [Hozo](https://iray-tno.github.io/hozo/) (`@hozo/core`, `@hozo/form`, `@hozo/patterns`, compiled by `@hozo/vite`). Desktop Vite, Vitest, and Storybook share `hozo.config.mjs`; `src/index.css` is the token source.
 
-Tailwind remains responsible for dynamic utilities, including `cn()` calls and
-caller class overrides. Hozo's candidate scan and preflight are disabled to
-avoid introducing duplicate global CSS during the pilot. The compiler's
-`DYNAMIC_CLASS_NAME_NOT_RESOLVED` warning for `Badge` is expected: those classes
-are intentionally passed through to Tailwind. Static Hozo classes still compile.
+- Layout and text use Hozo primitives (`View`, `Text`, `Paragraph`, `Heading`, `List`, …). `View` defaults to a non-shrinking column flex box, so a plain `div` becomes `View` with `block` / `flex-row` / `shrink` as needed to keep its layout.
+- Tailwind still owns dynamic utilities, including `cn()` calls and caller class overrides; Hozo's candidate scan and preflight are disabled. `DYNAMIC_CLASS_NAME_NOT_RESOLVED` warnings for those classes are expected.
+- Some interactive elements (rows with refs, checkboxes, `title` tooltips, `data-*` hooks) are still native while Hozo gains what they need.
+- When migrating, compare the Storybook stories in both themes and keep the interaction tests passing. Generated `*.hozo.css` files are ignored build artifacts.
 
-Before migrating another component, check its DOM semantics, class overrides,
-both themes, and interaction tests in Storybook. Generated `*.hozo.css` files are
-ignored build artifacts. Interactive components keep their current DOM APIs
-until their event, focus, ref, and accessibility contracts can be preserved.
+## Commands
+
+```sh
+npm run dev                      # app with Tauri + Vite hot reload
+npm run dev:web                  # frontend only; no Windows environment data
+npm test                         # Vitest (watch); npx vitest run for a single run
+npm run test:storybook -- --run  # Storybook interaction + a11y tests
+npm run coverage                 # V8 coverage report
+cd src-tauri && cargo test       # Rust tests (MemBackend; also runs on Linux/macOS)
+npm run storybook                # http://localhost:6006
+npm run lint                     # Biome (lint:fix / format to fix)
+npm run check-version            # package.json / tauri.conf.json / Cargo.toml / LP versions match
+npm run tauri build              # installers in src-tauri/target/release/bundle/
+```
+
+If mise is not activated in the shell, prefix commands with `mise exec --`.
+
+## Releasing
+
+Artifact policy and installer checks are in [docs/distribution.md](docs/distribution.md).
+
+1. On a `chore/release-X.Y.Z` branch, run `npm version minor --no-git-tag-version` (or `patch` / `major`). This syncs `tauri.conf.json`, `Cargo.toml`, `Cargo.lock`, and `lp/src/lib/lpContent.ts`.
+2. Regenerate the bundled license list: `npm run gen-licenses`.
+3. Open the release PR and merge it.
+4. Tag the merge commit and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`. The Release workflow builds the NSIS installer, MSI, and portable ZIP into a draft GitHub Release.
+5. Write the notes and publish the draft; publishing triggers the WinGet submission.
+
+## CI
+
+| Workflow | Trigger | Jobs |
+|---|---|---|
+| `test.yml` | Every push / PR | Frontend (Vitest + Storybook) + Rust (cargo test) + version consistency & lint |
+| `release.yml` | Tag push `v*` or manual | Windows build (NSIS, MSI, portable ZIP) → draft GitHub Release |
+| `pages.yml` | Push to `main` | Landing page, Storybook, and Allure report to GitHub Pages |
+| `winget.yml` | GitHub Release published or manual | WinGet manifest update and submission |
+| `security.yml` | Weekly (Mon 09:00 UTC) or manual | npm audit + cargo audit |
 
 ## Adding or updating translations
 
-Envarly supports multiple languages using `react-i18next`. Translation resources live under `src/locales/`:
-
-- `src/locales/<lang>/translation.json` — UI labels, tooltips, dialogs, and messages
-- `src/locales/<lang>/descriptions.json` — Explanations for ~140 standard Windows environment variables
+Envarly uses `react-i18next`. Each language is one file, `src/locales/<lang>.json`, holding the UI strings and, under `env_desc`, the descriptions of common Windows environment variables. `en.json` is the reference; every key there should exist in the other files.
 
 When adding a new language:
-1. Create `src/locales/<lang>/` with `translation.json` and `descriptions.json`.
-2. Register the language resource in `src/i18n.ts`.
-3. Add the language option to the header language switcher in `src/components/AppHeader/LanguageMenu.tsx`.
+1. Add `src/locales/<lang>.json` with the same keys as `en.json`.
+2. Import it and add it to `SUPPORTED_LANGUAGES` and the resources in `src/i18n.ts`, and to the `Language` type in `src/hooks/useI18n.ts`.
+3. Add it to the language options in `src/components/AppHeader/AppHeader.tsx`.
 
 ## Setting up branch protection
 
