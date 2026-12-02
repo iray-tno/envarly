@@ -104,3 +104,32 @@ export const Narrow: Story = {
     await expect(args.onImportExport).toHaveBeenCalledOnce();
   },
 };
+
+/** Wide enough (≥ the @5xl container breakpoint) that every action sits in the
+ * header itself: the groups that only appear here must lay out in one row. */
+export const Wide: Story = {
+  args: {
+    accounts: [{ sid: "S-1-5-21-2", username: "bob", hasProfile: true, currentlyLoggedIn: false }],
+    updateInfo: { version: "1.3.0", url: "https://github.com/iray-tno/envarly/releases" },
+  },
+  decorators: [
+    (Story) => (
+      <div className="w-[1280px]">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    expect(canvas.queryByTestId("header-more-trigger")).not.toBeVisible();
+    // Every visible header button, in whatever locale the browser runs.
+    const row = [...canvasElement.querySelectorAll("header button")]
+      .filter((button) => (button as HTMLElement).offsetParent !== null)
+      .map((button) => button.getBoundingClientRect());
+    expect(row.length).toBeGreaterThanOrEqual(7);
+    const middle = (r: DOMRect) => r.top + r.height / 2;
+    for (const rect of row) {
+      expect(Math.abs(middle(rect) - middle(row[0]))).toBeLessThanOrEqual(2);
+    }
+  },
+};
