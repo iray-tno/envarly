@@ -37,6 +37,10 @@ export interface EnvarlyApi {
   renameSnapshot: (id: string, label: string) => Promise<SnapshotMeta>;
   deleteSnapshot: (id: string) => Promise<void>;
   validatePaths: (paths: string[]) => Promise<boolean[]>;
+  /** Expands %VAR% references in each path the way the existence check does. */
+  expandPaths: (paths: string[]) => Promise<string[]>;
+  /** Opens an existing folder in File Explorer; the path may contain %VAR%. */
+  openFolder: (path: string) => Promise<void>;
   getRegistrySnapshot: () => Promise<EnvSnapshot>;
   isElevated: () => Promise<boolean>;
   restartAsAdmin: () => Promise<void>;
@@ -85,6 +89,8 @@ const normalApi: EnvarlyApi = {
   renameSnapshot: (id, label) => invoke<SnapshotMeta>("rename_snapshot", { id, label }),
   deleteSnapshot: (id) => invoke<void>("delete_snapshot", { id }),
   validatePaths: (paths) => invoke<boolean[]>("validate_paths", { paths }),
+  expandPaths: (paths) => invoke<string[]>("expand_paths", { paths }),
+  openFolder: (path) => invoke<void>("open_folder", { path }),
   getRegistrySnapshot: () => invoke<EnvSnapshot>("get_registry_snapshot"),
   isElevated: () => invoke<boolean>("is_elevated"),
   restartAsAdmin: () => invoke<void>("restart_as_admin"),
@@ -159,6 +165,8 @@ export const api: EnvarlyApi = {
   renameSnapshot: async (id, label) => (await getApi()).renameSnapshot(id, label),
   deleteSnapshot: async (id) => (await getApi()).deleteSnapshot(id),
   validatePaths: async (paths) => (await getApi()).validatePaths(paths),
+  expandPaths: async (paths) => (await getApi()).expandPaths(paths),
+  openFolder: async (path) => (await getApi()).openFolder(path),
   getRegistrySnapshot: async () => (await getApi()).getRegistrySnapshot(),
   isElevated: async () => (await getApi()).isElevated(),
   restartAsAdmin: async () => (await getApi()).restartAsAdmin(),

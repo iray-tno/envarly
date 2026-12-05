@@ -9,6 +9,8 @@ import { applyValidation, PathEditor } from "./PathEditor";
 vi.mock("../../api", () => ({
   api: {
     validatePaths: vi.fn(),
+    expandPaths: vi.fn(async (paths: string[]) => paths),
+    openFolder: vi.fn(async () => {}),
   },
 }));
 
@@ -214,5 +216,67 @@ describe("applyValidation", () => {
   it("leaves entries the check did not cover unchecked", () => {
     const next = applyValidation([entry("/a"), entry("/new")], ["/a"], [false]);
     expect(next.map((e) => e.exists)).toEqual([false, null]);
+  });
+});
+
+describe("PathEditor expansion and Explorer", () => {
+  const javaHome: EnvVar = {
+    name: "JAVA_HOME",
+    scope: "User",
+    value: "C:\\jdk-21",
+    listSeparator: null,
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(api.expandPaths).mockImplementation(async (paths) =>
+      paths.map((p) => p.replace("%USERPROFILE%", "C:\\Users\\me")),
+    );
+  });
+
+  it("shows where %VAR% entries point, using the shown variables before Windows", async () => {
+    vi.mocked(api.validatePaths).mockResolvedValue([true, true, true]);
+    render(
+      <PathEditor
+        rawValue={"%JAVA_HOME%\\bin;%USERPROFILE%\\.cargo\\bin;C:\\Tools"}
+        onChange={vi.fn()}
+        allVars={[javaHome]}
+      />,
+    );
+
+    expect(await screen.findByText("→ C:\\jdk-21\\bin")).toBeInTheDocument();
+    expect(await screen.findByText("→ C:\\Users\\me\\.cargo\\bin")).toBeInTheDocument();
+    // Only what the shown variables could not resolve goes to Windows.
+    expect(api.expandPaths).toHaveBeenCalledWith(["%USERPROFILE%\\.cargo\\bin"]);
+    expect(screen.queryByText(/→ C:\\Tools/)).not.toBeInTheDocument();
+  });
+
+  it("offers Explorer only for entries that exist, and opens the expanded path", async () => {
+    const user = userEvent.setup();
+    vi.mocked(api.validatePaths).mockResolvedValue([true, false]);
+    render(
+      <PathEditor
+        rawValue={"%JAVA_HOME%\\bin;C:\\missing"}
+        onChange={vi.fn()}
+        allVars={[javaHome]}
+      />,
+    );
+
+    const open = await screen.findByRole("button", {
+      name: "Open %JAVA_HOME%\\bin in File Explorer",
+    });
+    expect(
+      screen.queryByRole("button", { name: "Open C:\\missing in File Explorer" }),
+    ).not.toBeInTheDocument();
+    await user.click(open);
+    expect(api.openFolder).toHaveBeenCalledWith("C:\\jdk-21\\bin");
+  });
+
+  it("has no Explorer button or expansion for lists that are not folders", async () => {
+    vi.mocked(api.validatePaths).mockResolvedValue([true]);
+    render(<PathEditor rawValue=".EXE;%X%" onChange={vi.fn()} skipPathValidation />);
+    await screen.findByDisplayValue(".EXE");
+    expect(screen.queryByRole("button", { name: /File Explorer/ })).not.toBeInTheDocument();
+    expect(api.expandPaths).not.toHaveBeenCalled();
   });
 });
