@@ -248,7 +248,13 @@
     "need_two": "至少需要 2 个快照才能比较",
     "matches_current": "“{{label}}” 与当前状态一致 — 无需暂存。",
     "staged_one": "“{{label}}” 已暂存（{{count}} 项更改）。使用“应用已暂存的更改”以提交。",
-    "staged_other": "“{{label}}” 已暂存（{{count}} 项更改）。使用“应用已暂存的更改”以提交。"
+    "staged_other": "“{{label}}” 已暂存（{{count}} 项更改）。使用“应用已暂存的更改”以提交。",
+    "duplicate_of": "与“{{label}}”（{{date}}）内容相同",
+    "duplicates_found_other": "有 {{count}} 个快照与其他快照内容相同。",
+    "clean_duplicates": "清理重复",
+    "confirm_clean_other": "删除以下 {{count}} 个重复快照？每组内容相同的快照各保留一个。",
+    "cleaned_other": "已删除 {{count}} 个重复快照。",
+    "error_clean": "删除重复快照时出错：{{error}}"
   },
   "snapshot_preview": {
     "title": "快照预览",

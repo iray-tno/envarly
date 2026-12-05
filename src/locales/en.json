@@ -248,7 +248,16 @@
     "need_two": "Need at least 2 snapshots to compare",
     "matches_current": "\"{{label}}\" matches current state — nothing to stage.",
     "staged_one": "\"{{label}}\" staged ({{count}} change). Use \"Apply staged\" to commit.",
-    "staged_other": "\"{{label}}\" staged ({{count}} changes). Use \"Apply staged\" to commit."
+    "staged_other": "\"{{label}}\" staged ({{count}} changes). Use \"Apply staged\" to commit.",
+    "duplicate_of": "Same contents as \"{{label}}\" ({{date}})",
+    "duplicates_found_one": "{{count}} snapshot has the same contents as another.",
+    "duplicates_found_other": "{{count}} snapshots have the same contents as others.",
+    "clean_duplicates": "Remove duplicates",
+    "confirm_clean_one": "Delete this duplicate? The snapshot with the same contents is kept.",
+    "confirm_clean_other": "Delete these {{count}} duplicates? One snapshot of each identical set is kept.",
+    "cleaned_one": "Deleted {{count}} duplicate snapshot.",
+    "cleaned_other": "Deleted {{count}} duplicate snapshots.",
+    "error_clean": "Error deleting duplicates: {{error}}"
   },
   "snapshot_preview": {
     "title": "Snapshot preview",

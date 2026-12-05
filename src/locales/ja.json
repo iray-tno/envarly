@@ -248,7 +248,13 @@
     "need_two": "比較には2つ以上のスナップショットが必要です",
     "matches_current": "\"{{label}}\" は現在の状態と同じです — ステージするものはありません。",
     "staged_one": "\"{{label}}\" をステージしました ({{count}} 件の変更)。コミットするには「ステージを適用」を使用してください。",
-    "staged_other": "\"{{label}}\" をステージしました ({{count}} 件の変更)。コミットするには「ステージを適用」を使用してください。"
+    "staged_other": "\"{{label}}\" をステージしました ({{count}} 件の変更)。コミットするには「ステージを適用」を使用してください。",
+    "duplicate_of": "「{{label}}」({{date}}) と同じ内容",
+    "duplicates_found_other": "同じ内容のスナップショットが {{count}} 件あります。",
+    "clean_duplicates": "重複を整理",
+    "confirm_clean_other": "次の {{count}} 件を削除しますか？同じ内容のものは 1 件ずつ残します。",
+    "cleaned_other": "重複したスナップショットを {{count}} 件削除しました。",
+    "error_clean": "重複の削除エラー: {{error}}"
   },
   "snapshot_preview": {
     "title": "スナップショットのプレビュー",

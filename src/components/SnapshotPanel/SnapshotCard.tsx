@@ -8,6 +8,8 @@ import { IconButton } from "../ui/IconButton";
 
 interface Props {
   snap: SnapshotMeta;
+  /** The identical snapshot that is kept when duplicates are cleaned up. */
+  duplicateOf?: SnapshotMeta;
   isComparingSource: boolean;
   comparingFrom: SnapshotMeta | null;
   confirmDeleteId: string | null;
@@ -31,6 +33,7 @@ interface Props {
 
 export function SnapshotCard({
   snap,
+  duplicateOf,
   isComparingSource,
   comparingFrom,
   confirmDeleteId,
@@ -108,6 +111,14 @@ export function SnapshotCard({
 
       <View className="block shrink">
         <Paragraph className="text-[11px] text-dim">{formatDate(snap.createdAt)}</Paragraph>
+        {duplicateOf && (
+          <Paragraph className="text-[11px] text-warn">
+            {t("snapshot.duplicate_of", {
+              label: duplicateOf.label,
+              date: formatDate(duplicateOf.createdAt),
+            })}
+          </Paragraph>
+        )}
       </View>
 
       {!isEditing && (

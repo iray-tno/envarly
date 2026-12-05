@@ -248,7 +248,13 @@
     "need_two": "비교하려면 스냅샷이 2개 이상 필요합니다",
     "matches_current": "\"{{label}}\"이(가) 현재 상태와 일치합니다 — 스테이징할 항목이 없습니다.",
     "staged_one": "\"{{label}}\"이(가) 스테이징되었습니다 ({{count}}건 변경). 커밋하려면 \"스테이징 적용\"을 사용하세요.",
-    "staged_other": "\"{{label}}\"이(가) 스테이징되었습니다 ({{count}}건 변경). 커밋하려면 \"스테이징 적용\"을 사용하세요."
+    "staged_other": "\"{{label}}\"이(가) 스테이징되었습니다 ({{count}}건 변경). 커밋하려면 \"스테이징 적용\"을 사용하세요.",
+    "duplicate_of": "\"{{label}}\"({{date}})과(와) 같은 내용",
+    "duplicates_found_other": "다른 스냅샷과 내용이 같은 스냅샷이 {{count}}개 있습니다.",
+    "clean_duplicates": "중복 정리",
+    "confirm_clean_other": "다음 {{count}}개를 삭제할까요? 내용이 같은 스냅샷은 하나씩 남깁니다.",
+    "cleaned_other": "중복 스냅샷 {{count}}개를 삭제했습니다.",
+    "error_clean": "중복 삭제 오류: {{error}}"
   },
   "snapshot_preview": {
     "title": "스냅샷 미리 보기",

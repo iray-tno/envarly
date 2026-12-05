@@ -196,3 +196,29 @@ export const WidePreviewDiff: Story = {
     }
   },
 };
+
+const duplicateSnapshots: SnapshotMeta[] = [
+  {
+    ...storySnapshots[1],
+    id: "snapshot-auto-copy",
+    createdAt: "2026-07-14T08:00:00.000Z",
+    label: "auto: before apply",
+  },
+  ...storySnapshots,
+];
+
+export const WithDuplicates: Story = {
+  parameters: { snapshotFixtures: duplicateSnapshots },
+  play: async ({ canvasElement }) => {
+    const notice = await waitFor(() => {
+      const element = canvasElement.querySelector<HTMLElement>(
+        '[data-testid="snapshot-duplicates"]',
+      );
+      expect(element).not.toBeNull();
+      return element as HTMLElement;
+    });
+    notice.querySelector("button")?.click();
+    await waitFor(() => expect(notice.querySelectorAll("li")).toHaveLength(1));
+    expect(notice.querySelector("li")?.textContent).toContain("auto: before apply");
+  },
+};
