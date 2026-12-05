@@ -249,7 +249,13 @@
     "need_two": "Cần ít nhất 2 ảnh chụp nhanh để so sánh",
     "matches_current": "\"{{label}}\" khớp với trạng thái hiện tại — không có gì để xếp hàng.",
     "staged_one": "\"{{label}}\" đã được xếp hàng ({{count}} thay đổi). Dùng \"Áp dụng thay đổi đang chờ\" để lưu.",
-    "staged_other": "\"{{label}}\" đã được xếp hàng ({{count}} thay đổi). Dùng \"Áp dụng thay đổi đang chờ\" để lưu."
+    "staged_other": "\"{{label}}\" đã được xếp hàng ({{count}} thay đổi). Dùng \"Áp dụng thay đổi đang chờ\" để lưu.",
+    "duplicate_of": "Cùng nội dung với \"{{label}}\" ({{date}})",
+    "duplicates_found_other": "Có {{count}} ảnh chụp nhanh trùng nội dung với ảnh khác.",
+    "clean_duplicates": "Dọn bản trùng",
+    "confirm_clean_other": "Xóa {{count}} bản trùng này? Mỗi nhóm có cùng nội dung sẽ giữ lại một bản.",
+    "cleaned_other": "Đã xóa {{count}} ảnh chụp nhanh trùng.",
+    "error_clean": "Lỗi khi xóa bản trùng: {{error}}"
   },
   "snapshot_preview": {
     "title": "Xem trước ảnh chụp nhanh",

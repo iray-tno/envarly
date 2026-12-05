@@ -1,8 +1,9 @@
-import { type FormEvent, useCallback, useEffect, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../../api";
 import { useI18n } from "../../hooks/useI18n";
 import type { DiffEntry } from "../../lib/diff";
 import { computeDiff } from "../../lib/diff";
+import { findDuplicateSnapshots } from "../../lib/snapshotDuplicates";
 import type { EnvSnapshot, SnapshotMeta } from "../../types";
 
 interface CompareResult {
@@ -31,6 +32,9 @@ export function useSnapshotPanel(onStageSnapshot: (snap: EnvSnapshot) => void) {
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [comparingFrom, setComparingFrom] = useState<SnapshotMeta | null>(null);
   const [compareResult, setCompareResult] = useState<CompareResult | null>(null);
+  const [confirmingCleanup, setConfirmingCleanup] = useState(false);
+  const [cleaning, setCleaning] = useState(false);
+  const duplicates = useMemo(() => findDuplicateSnapshots(snapshots), [snapshots]);
 
   const load = useCallback(async () => {
     try {
@@ -109,6 +113,30 @@ export function useSnapshotPanel(onStageSnapshot: (snap: EnvSnapshot) => void) {
     }
   };
 
+  /** Deletes every duplicate the user just confirmed, keeping one of each identical set. */
+  const handleCleanDuplicates = async () => {
+    const ids = [...duplicates.keys()];
+    setCleaning(true);
+    setStatus(null);
+    let deleted = 0;
+    try {
+      for (const id of ids) {
+        await api.deleteSnapshot(id);
+        deleted++;
+      }
+      setStatus({ kind: "success", message: t("snapshot.cleaned", { count: deleted }) });
+    } catch (e) {
+      setStatus({ kind: "error", message: t("snapshot.error_clean", { error: e }) });
+    } finally {
+      if (previewing && ids.includes(previewing.id)) closePreview();
+      setComparingFrom(null);
+      setCompareResult(null);
+      setConfirmingCleanup(false);
+      setCleaning(false);
+      await load();
+    }
+  };
+
   const handleStartRename = (snap: SnapshotMeta) => {
     setConfirmDeleteId(null);
     setEditingId(snap.id);
@@ -176,6 +204,11 @@ export function useSnapshotPanel(onStageSnapshot: (snap: EnvSnapshot) => void) {
     renamingId,
     comparingFrom,
     compareResult,
+    duplicates,
+    confirmingCleanup,
+    setConfirmingCleanup,
+    cleaning,
+    handleCleanDuplicates,
     handleCreate,
     handlePreview,
     closePreview,

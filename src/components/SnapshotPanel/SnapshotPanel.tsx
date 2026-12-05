@@ -1,4 +1,4 @@
-import { Heading, Paragraph, Text, View } from "@hozo/core";
+import { Heading, List, ListItem, Paragraph, Text, View } from "@hozo/core";
 import { useI18n } from "../../hooks/useI18n";
 import { cn } from "../../lib/cn";
 import type { EnvSnapshot } from "../../types";
@@ -42,6 +42,11 @@ export function SnapshotPanel({ onStageSnapshot }: Props) {
     renamingId,
     comparingFrom,
     compareResult,
+    duplicates,
+    confirmingCleanup,
+    setConfirmingCleanup,
+    cleaning,
+    handleCleanDuplicates,
     handleCreate,
     handlePreview,
     closePreview,
@@ -111,6 +116,61 @@ export function SnapshotPanel({ onStageSnapshot }: Props) {
               </Button>
             </View>
           )}
+          {duplicates.size > 0 && !comparingFrom && (
+            <View
+              testID="snapshot-duplicates"
+              className="shrink flex flex-col gap-2 px-3 py-2 rounded border border-warn/30 bg-warn/5 text-xs"
+            >
+              {confirmingCleanup ? (
+                <>
+                  <Paragraph className="text-fg">
+                    {t("snapshot.confirm_clean", { count: duplicates.size })}
+                  </Paragraph>
+                  <List className="block shrink flex flex-col gap-1 text-muted">
+                    {snapshots
+                      .filter((snap) => duplicates.has(snap.id))
+                      .map((snap) => (
+                        <ListItem key={snap.id} className="list-item shrink break-words">
+                          {snap.label} ({formatDate(snap.createdAt)})
+                        </ListItem>
+                      ))}
+                  </List>
+                  <View className="flex-row shrink flex justify-end gap-1">
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      onClick={() => setConfirmingCleanup(false)}
+                      disabled={cleaning}
+                    >
+                      {t("snapshot.cancel")}
+                    </Button>
+                    <Button
+                      variant="danger"
+                      size="xs"
+                      onClick={() => void handleCleanDuplicates()}
+                      disabled={cleaning}
+                    >
+                      {t("snapshot.delete")}
+                    </Button>
+                  </View>
+                </>
+              ) : (
+                <View className="flex-row shrink flex items-center justify-between gap-2">
+                  <Text className="min-w-0 text-warn">
+                    {t("snapshot.duplicates_found", { count: duplicates.size })}
+                  </Text>
+                  <Button
+                    variant="secondary"
+                    size="xs"
+                    className="shrink-0"
+                    onClick={() => setConfirmingCleanup(true)}
+                  >
+                    {t("snapshot.clean_duplicates")}
+                  </Button>
+                </View>
+              )}
+            </View>
+          )}
           {snapshots.length === 0 && (
             <Paragraph className="text-center text-dim text-xs py-6">
               {t("snapshot.no_snapshots")}
@@ -120,6 +180,7 @@ export function SnapshotPanel({ onStageSnapshot }: Props) {
             <SnapshotCard
               key={s.id}
               snap={s}
+              duplicateOf={duplicates.get(s.id)}
               isComparingSource={comparingFrom?.id === s.id}
               comparingFrom={comparingFrom}
               confirmDeleteId={confirmDeleteId}

@@ -190,4 +190,40 @@ describe("SnapshotPanel", () => {
     expect(await screen.findByRole("dialog", { name: "Compare snapshots" })).toBeInTheDocument();
     expect(screen.getByText("After Node update")).toBeInTheDocument();
   });
+
+  it("deletes duplicates only after the user confirms, keeping one of each set", async () => {
+    const user = userEvent.setup();
+    const copy: SnapshotMeta = {
+      ...MOCK_SNAPSHOT,
+      id: "20240103T120000Z",
+      createdAt: "2024-01-03T12:00:00Z",
+      label: "auto: before apply",
+    };
+    vi.mocked(api.listSnapshots).mockResolvedValueOnce([copy, SECOND_SNAPSHOT, MOCK_SNAPSHOT]);
+    render(<SnapshotPanel onStageSnapshot={onStageSnapshot} />);
+
+    expect(await screen.findByText(/1 snapshot has the same contents/i)).toBeInTheDocument();
+    expect(screen.getByText(/Same contents as "Before Node update"/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Remove duplicates" }));
+    expect(api.deleteSnapshot).not.toHaveBeenCalled();
+    expect(screen.getByText(/Delete this duplicate?/)).toBeInTheDocument();
+
+    vi.mocked(api.listSnapshots).mockResolvedValueOnce([SECOND_SNAPSHOT, MOCK_SNAPSHOT]);
+    await user.click(screen.getByRole("button", { name: /^delete$/i }));
+
+    await waitFor(() =>
+      expect(screen.getByText("Deleted 1 duplicate snapshot.")).toBeInTheDocument(),
+    );
+    expect(api.deleteSnapshot).toHaveBeenCalledTimes(1);
+    expect(api.deleteSnapshot).toHaveBeenCalledWith(copy.id);
+    expect(screen.queryByTestId("snapshot-duplicates")).not.toBeInTheDocument();
+  });
+
+  it("shows no duplicate notice when every snapshot differs", async () => {
+    vi.mocked(api.listSnapshots).mockResolvedValueOnce([SECOND_SNAPSHOT, MOCK_SNAPSHOT]);
+    render(<SnapshotPanel onStageSnapshot={onStageSnapshot} />);
+    await screen.findByText("After Node update");
+    expect(screen.queryByTestId("snapshot-duplicates")).not.toBeInTheDocument();
+  });
 });
