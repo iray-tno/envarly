@@ -28,7 +28,7 @@ interface Props {
   stagedError: string | null;
   stagedProgress: { index: number; total: number } | null;
   stagedLog: ApplyProgressEvent[];
-  onApplyStaged: (takeSnapshot: boolean) => Promise<void>;
+  onApplyStaged: () => Promise<void>;
   onDiscardAll: () => void;
   diffEntries: DiffEntry[];
   applyBusy: boolean;

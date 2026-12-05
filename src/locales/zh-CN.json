@@ -139,7 +139,6 @@
     "changed": "~{{count}} 更改",
     "view_delta": "差异",
     "view_full": "完整",
-    "take_snapshot": "应用前先创建快照（推荐）",
     "cancel": "取消",
     "apply_one": "将 {{count}} 项更改应用到注册表",
     "apply_other": "将 {{count}} 项更改应用到注册表",

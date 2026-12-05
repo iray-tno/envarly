@@ -55,7 +55,7 @@ describe("useApplyStaged", () => {
     const params = makeParams({ staged: makeStaged([["User:A", change]]) });
     const { result } = renderHook(() => useApplyStaged(params));
     await act(async () => {
-      await result.current.handleApplyStaged(false);
+      await result.current.handleApplyStaged();
     });
     expect(api.applyEnvChanges).toHaveBeenCalledWith([
       {
@@ -80,7 +80,7 @@ describe("useApplyStaged", () => {
     const params = makeParams({ staged: makeStaged([["System:B", change]]) });
     const { result } = renderHook(() => useApplyStaged(params));
     await act(async () => {
-      await result.current.handleApplyStaged(false);
+      await result.current.handleApplyStaged();
     });
     expect(api.applyEnvChanges).toHaveBeenCalledWith([
       { changeType: "delete", name: "B", scope: "System" },
@@ -91,7 +91,7 @@ describe("useApplyStaged", () => {
     const params = makeParams();
     const { result } = renderHook(() => useApplyStaged(params));
     await act(async () => {
-      await result.current.handleApplyStaged(true);
+      await result.current.handleApplyStaged();
     });
     expect(api.createSnapshot).not.toHaveBeenCalled();
   });
@@ -100,7 +100,7 @@ describe("useApplyStaged", () => {
     const params = makeParams();
     const { result } = renderHook(() => useApplyStaged(params));
     await act(async () => {
-      await result.current.handleApplyStaged(false);
+      await result.current.handleApplyStaged();
     });
     expect(params.clearStaged).toHaveBeenCalledTimes(1);
     expect(params.setDialog).toHaveBeenCalledWith(null);
@@ -122,7 +122,7 @@ describe("useApplyStaged", () => {
     const { result } = renderHook(() => useApplyStaged(params));
 
     await act(async () => {
-      await result.current.handleApplyStaged(false);
+      await result.current.handleApplyStaged();
     });
 
     expect(callOrder).toEqual(["refresh", "refreshPathStatus", "setDialog"]);
@@ -134,7 +134,7 @@ describe("useApplyStaged", () => {
     const { result } = renderHook(() => useApplyStaged(params));
 
     await act(async () => {
-      await result.current.handleApplyStaged(false);
+      await result.current.handleApplyStaged();
     });
 
     expect(params.clearStaged).not.toHaveBeenCalled();
@@ -163,7 +163,7 @@ describe("useApplyStaged", () => {
 
     let applyPromise: Promise<void>;
     act(() => {
-      applyPromise = result.current.handleApplyStaged(false);
+      applyPromise = result.current.handleApplyStaged();
     });
     expect(result.current.busy).toBe(true);
 
@@ -194,7 +194,7 @@ describe("useApplyStaged", () => {
     const { result } = renderHook(() => useApplyStaged(params));
 
     await act(async () => {
-      const promise = result.current.handleApplyStaged(false);
+      const promise = result.current.handleApplyStaged();
       capturedCallback?.({
         index: 0,
         total: 1,

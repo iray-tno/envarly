@@ -139,7 +139,6 @@
     "changed": "~{{count}} 변경됨",
     "view_delta": "차이만",
     "view_full": "전체",
-    "take_snapshot": "적용하기 전에 스냅샷 생성 (권장)",
     "cancel": "취소",
     "apply_one": "변경 사항 {{count}}건을 레지스트리에 적용",
     "apply_other": "변경 사항 {{count}}건을 레지스트리에 적용",

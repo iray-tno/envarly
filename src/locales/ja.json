@@ -139,7 +139,6 @@
     "changed": "~{{count}} 件変更",
     "view_delta": "差分",
     "view_full": "全体",
-    "take_snapshot": "適用前にスナップショットを作成する (推奨)",
     "cancel": "キャンセル",
     "apply_one": "{{count}} 件の変更をレジストリに適用",
     "apply_other": "{{count}} 件の変更をレジストリに適用",
