@@ -166,6 +166,20 @@ export function createDemoApi(
           !normalized.toLowerCase().includes("oldtools")
         );
       }),
+    expandPaths: async (paths) => {
+      const lookup = new Map<string, string>();
+      for (const [name, entry] of Object.entries(current.system))
+        lookup.set(name.toUpperCase(), entry.value);
+      for (const [name, entry] of Object.entries(current.user))
+        lookup.set(name.toUpperCase(), entry.value);
+      return paths.map((path) =>
+        path
+          .trim()
+          .replace(/%([^%]+)%/g, (match, name: string) => lookup.get(name.toUpperCase()) ?? match),
+      );
+    },
+    // Demo mode never acts on the real machine.
+    openFolder: async () => {},
     getRegistrySnapshot: async () => {
       if (pendingBaseline) {
         const baseline = pendingBaseline;

@@ -5,12 +5,39 @@ use crate::path_manage;
 pub fn validate_paths(paths: Vec<String>) -> Vec<bool> {
     paths
         .iter()
-        .map(|p| {
-            let cleaned = p.trim_matches(|c: char| c.is_whitespace() || c == '\0');
-            let expanded = expand_env_vars(cleaned);
-            dir_exists(&expanded)
-        })
+        .map(|p| dir_exists(&expand_env_vars(clean_path(p))))
         .collect()
+}
+
+fn clean_path(p: &str) -> &str {
+    p.trim_matches(|c: char| c.is_whitespace() || c == '\0')
+}
+
+/// Expands `%VAR%` references in each path the way the existence check does,
+/// for showing where an entry such as `%USERPROFILE%\.cargo\bin` points.
+#[tauri::command]
+pub fn expand_paths(paths: Vec<String>) -> Vec<String> {
+    paths
+        .iter()
+        .map(|p| expand_env_vars(clean_path(p)))
+        .collect()
+}
+
+/// Opens a folder in File Explorer. The path is expanded and must be an
+/// existing directory; it is handed to the OS opener directly, never to a
+/// shell, so unusual PATH text cannot run anything.
+#[tauri::command]
+pub fn open_folder(app: tauri::AppHandle, path: String) -> Result<(), EnvarlyError> {
+    use tauri_plugin_opener::OpenerExt;
+    let expanded = expand_env_vars(clean_path(&path));
+    if expanded.is_empty() || !dir_exists(&expanded) {
+        return Err(EnvarlyError::InvalidInput(format!(
+            "Folder not found: {expanded}"
+        )));
+    }
+    app.opener()
+        .open_path(expanded, None::<&str>)
+        .map_err(|e| EnvarlyError::InvalidInput(format!("Cannot open folder: {e}")))
 }
 
 /// Check whether a directory path exists using GetFileAttributesW directly.
@@ -117,6 +144,17 @@ mod tests {
             expand_env_vars("C:\\Windows\\System32"),
             "C:\\Windows\\System32"
         );
+    }
+
+    #[test]
+    fn expand_paths_trims_and_expands_each_entry() {
+        std::env::set_var("_TEST_EXPAND_PATHS", "D:\\tools");
+        let result = expand_paths(vec![
+            "  %_TEST_EXPAND_PATHS%\\bin ".to_string(),
+            "%_TEST_NO_SUCH_VAR_%\\bin".to_string(),
+        ]);
+        std::env::remove_var("_TEST_EXPAND_PATHS");
+        assert_eq!(result, vec!["D:\\tools\\bin", "%_TEST_NO_SUCH_VAR_%\\bin"]);
     }
 
     #[test]

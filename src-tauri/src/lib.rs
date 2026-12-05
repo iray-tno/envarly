@@ -52,6 +52,8 @@ pub fn run() {
             commands::snapshot::rename_snapshot,
             commands::snapshot::delete_snapshot,
             commands::path::validate_paths,
+            commands::path::expand_paths,
+            commands::path::open_folder,
             commands::export::export_vars,
             commands::export::export_custom,
             commands::export::parse_import,

@@ -1,6 +1,7 @@
 import { open } from "@tauri-apps/plugin-dialog";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../api";
+import { expandWithVars } from "../../lib/expand";
 import { lintPathValue } from "../../lib/lint";
 import type { EnvVar } from "../../types";
 import type { ListEntry } from "../ListEditor/SortableListEditor";
@@ -98,6 +99,54 @@ export function PathEditor({
     };
   }, [skipPathValidation, entries]);
 
+  // Where each %VAR% entry points: first through the variables shown here
+  // (so staged edits count), then through Windows for what is left, such as
+  // %USERPROFILE% or %SystemRoot%.
+  const preExpanded = useMemo(() => {
+    const vars = allVars ?? [];
+    return new Map(
+      entries
+        .filter((e) => !skipPathValidation && e.value.includes("%"))
+        .map((e) => [e.value, expandWithVars(e.value.trim(), vars)] as const),
+    );
+  }, [entries, allVars, skipPathValidation]);
+  const [windowsExpanded, setWindowsExpanded] = useState<Map<string, string>>(new Map());
+
+  useEffect(() => {
+    const pending = [...new Set(preExpanded.values())].filter(
+      (path) => path.includes("%") && !windowsExpanded.has(path),
+    );
+    if (pending.length === 0) return;
+    let cancelled = false;
+    api
+      .expandPaths(pending)
+      .then((results) => {
+        if (cancelled) return;
+        setWindowsExpanded(
+          (prev) => new Map([...prev, ...pending.map((path, i) => [path, results[i]] as const)]),
+        );
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [preExpanded, windowsExpanded]);
+
+  const viewEntries = useMemo(
+    () =>
+      entries.map((e) => {
+        const pre = preExpanded.get(e.value);
+        return { ...e, expanded: pre === undefined ? null : (windowsExpanded.get(pre) ?? pre) };
+      }),
+    [entries, preExpanded, windowsExpanded],
+  );
+
+  const handleOpenEntry = (entry: ListEntry) => {
+    api
+      .openFolder(expandWithVars(entry.value.trim(), allVars ?? []))
+      .catch((e) => console.error("Failed to open folder", e));
+  };
+
   const handleEntriesChange = (next: ListEntry[]) => {
     setEntries(next);
     onChange(next.map((e) => e.value).join(";"));
@@ -175,11 +224,12 @@ export function PathEditor({
       )}
       <SortableListEditor
         separator=";"
-        entries={entries}
+        entries={viewEntries}
         onEntriesChange={handleEntriesChange}
         onBeforeChange={onBeforeReorder}
         onBrowseEntry={readOnly || !allowFolderBrowse ? undefined : handleBrowseEntry}
         onBrowseNewEntry={readOnly || !allowFolderBrowse ? undefined : handleBrowseNewEntry}
+        onOpenEntry={skipPathValidation || !allowFolderBrowse ? undefined : handleOpenEntry}
         readOnly={readOnly}
         addPlaceholder="Add new path…"
       />

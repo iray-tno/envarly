@@ -25,6 +25,8 @@ export interface ListEntry {
   value: string;
   /** Optional: true = exists on disk, false = missing, null/undefined = unchecked */
   exists?: boolean | null;
+  /** Optional: the entry with %VAR% references expanded, when that differs from the value. */
+  expanded?: string | null;
 }
 
 interface RowProps {
@@ -37,6 +39,8 @@ interface RowProps {
   onRemove: () => void;
   onEdit: (val: string) => void;
   onBrowse?: () => void;
+  /** Opens the entry's folder; the button shows only for entries that exist. */
+  onOpen?: () => void;
   onFocusEntry: (index: number) => void;
   onMoveUp: () => void;
   onMoveDown: () => void;
@@ -53,6 +57,7 @@ function SortableRow({
   onRemove,
   onEdit,
   onBrowse,
+  onOpen,
   onFocusEntry,
   onMoveUp,
   onMoveDown,
@@ -110,7 +115,7 @@ function SortableRow({
         <Icon name="grip" size={16} />
       </button>
 
-      <View className="block flex-1 py-2 pr-2">
+      <View className="block flex-1 min-w-0 py-2 pr-2">
         <input
           ref={inputRef}
           aria-label={`Entry: ${entry.value}`}
@@ -145,6 +150,14 @@ function SortableRow({
             readOnly && "cursor-default",
           )}
         />
+        {entry.expanded && entry.expanded !== entry.value && (
+          <Text
+            className="block truncate font-mono text-[10px] text-dim"
+            accessibilityLabel={`Expands to ${entry.expanded}`}
+          >
+            → {entry.expanded}
+          </Text>
+        )}
       </View>
 
       {entry.exists !== undefined && (
@@ -158,6 +171,19 @@ function SortableRow({
             <span title="Exists">
               <Icon name="check" size={14} className="text-success" />
             </span>
+          )}
+        </View>
+      )}
+
+      {onOpen && (
+        <View className="w-7 flex flex-row items-center justify-center shrink-0">
+          {entry.exists === true && (
+            <IconButton
+              icon="external-link"
+              aria-label={`Open ${entry.value} in File Explorer`}
+              title="Open in File Explorer"
+              onClick={onOpen}
+            />
           )}
         </View>
       )}
@@ -194,6 +220,8 @@ interface Props {
   /** Called before structural changes (drag, remove, add) so callers can snapshot state. */
   onBeforeChange?: () => void;
   onBrowseEntry?: (entry: ListEntry) => Promise<string | null>;
+  /** Opens an existing entry's folder in File Explorer. */
+  onOpenEntry?: (entry: ListEntry) => void;
   onBrowseNewEntry?: (currentValue: string) => Promise<string | null>;
   readOnly?: boolean;
   addPlaceholder?: string;
@@ -205,6 +233,7 @@ export function SortableListEditor({
   onEntriesChange,
   onBeforeChange,
   onBrowseEntry,
+  onOpenEntry,
   onBrowseNewEntry,
   readOnly = false,
   addPlaceholder = "Add entry…",
@@ -278,6 +307,7 @@ export function SortableListEditor({
                 onRemove={() => removeEntry(entry.id)}
                 onEdit={(val) => editEntry(entry.id, val)}
                 onBrowse={onBrowseEntry ? () => void browseEntry(entry) : undefined}
+                onOpen={onOpenEntry ? () => onOpenEntry(entry) : undefined}
                 onFocusEntry={focusEntry}
                 onMoveUp={() => moveEntry(entry.id, -1)}
                 onMoveDown={() => moveEntry(entry.id, 1)}
