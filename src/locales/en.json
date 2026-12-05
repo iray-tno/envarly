@@ -90,7 +90,8 @@
     "meta_entries": "Entries",
     "meta_expanded": "Expanded",
     "meta_original": "Original",
-    "confirm_delete": "Stage \"{{name}}\" for deletion from {{scope}} environment?"
+    "confirm_delete": "Stage \"{{name}}\" for deletion from {{scope}} environment?",
+    "meta_referenced_by": "Used by"
   },
   "account_picker": {
     "aria_label": "Account",
@@ -146,7 +147,13 @@
     "apply_progress_count": "{{current}} / {{total}}",
     "kind_added": "ADDED",
     "kind_removed": "REMOVED",
-    "kind_changed": "CHANGED"
+    "kind_changed": "CHANGED",
+    "references_title_one": "{{count}} deleted variable is still referenced",
+    "references_title_other": "{{count}} deleted variables are still referenced",
+    "references_item": "{{name}} ({{scope}}) is used by {{referrers}}.",
+    "references_fallback_scope": "After this, they use {{name}} from {{scope}}.",
+    "references_fallback_windows": "After this, they use the {{name}} that Windows provides.",
+    "references_unresolved": "After this, %{{name}}% is left unexpanded."
   },
   "modal": {
     "import_export": "Import / Export",

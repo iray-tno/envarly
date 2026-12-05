@@ -90,7 +90,8 @@
     "meta_entries": "Số mục",
     "meta_expanded": "Sau khi mở rộng",
     "meta_original": "Giá trị gốc",
-    "confirm_delete": "Xếp hàng xóa \"{{name}}\" khỏi môi trường {{scope}}?"
+    "confirm_delete": "Xếp hàng xóa \"{{name}}\" khỏi môi trường {{scope}}?",
+    "meta_referenced_by": "Dùng bởi"
   },
   "account_picker": {
     "aria_label": "Tài khoản",
@@ -146,7 +147,12 @@
     "apply_progress_count": "{{current}} / {{total}}",
     "kind_added": "ĐÃ THÊM",
     "kind_removed": "ĐÃ XÓA",
-    "kind_changed": "ĐÃ ĐỔI"
+    "kind_changed": "ĐÃ ĐỔI",
+    "references_title_other": "{{count}} biến sẽ xóa vẫn đang được tham chiếu",
+    "references_item": "{{name}} ({{scope}}) được dùng bởi {{referrers}}.",
+    "references_fallback_scope": "Sau khi xóa, chúng sẽ dùng {{name}} trong {{scope}}.",
+    "references_fallback_windows": "Sau khi xóa, chúng sẽ dùng {{name}} do Windows cung cấp.",
+    "references_unresolved": "Sau khi xóa, %{{name}}% sẽ không được mở rộng."
   },
   "modal": {
     "import_export": "Nhập / Xuất",

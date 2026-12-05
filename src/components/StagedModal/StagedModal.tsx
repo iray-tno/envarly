@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useI18n } from "../../hooks/useI18n";
 import { cn } from "../../lib/cn";
 import type { DiffEntry } from "../../lib/diff";
+import type { DeletedReference } from "../../lib/references";
 import type { ApplyProgressEvent } from "../../types";
 import { Button } from "../ui/Button";
 import { Icon } from "../ui/Icon";
@@ -22,6 +23,8 @@ interface StagedModalProps {
   onApply: () => void;
   onDiscardAll: () => void;
   onClose: () => void;
+  /** Deleted variables that other variables still refer to with %NAME%. */
+  deletedReferences?: DeletedReference[];
 }
 
 export function StagedModal({
@@ -33,6 +36,7 @@ export function StagedModal({
   onApply,
   onDiscardAll,
   onClose,
+  deletedReferences = [],
 }: StagedModalProps) {
   const { t } = useI18n();
   const [viewMode, setViewMode] = useState<ViewMode>("delta");
@@ -61,6 +65,37 @@ export function StagedModal({
                 vars: criticalChanges.map((e) => e.name).join(", "),
               })}
             </Paragraph>
+          </View>
+        </View>
+      )}
+
+      {deletedReferences.length > 0 && (
+        <View
+          testID="staged-deleted-references"
+          className="flex-row flex gap-2 px-6 py-3 bg-warn/10 border-b border-warn/30 shrink-0 text-warn"
+        >
+          <Icon name="warning" size={16} className="mt-0.5" />
+          <View className="block shrink">
+            <Paragraph className="text-xs font-semibold mb-1">
+              {t("staged.references_title", { count: deletedReferences.length })}
+            </Paragraph>
+            {deletedReferences.map((ref) => (
+              <Paragraph key={`${ref.scope}:${ref.name}`} className="text-xs">
+                {t("staged.references_item", {
+                  name: ref.name,
+                  scope: ref.scope,
+                  referrers: ref.referrers.map((v) => `${v.name} (${v.scope})`).join(", "),
+                })}{" "}
+                {ref.fallback.kind === "scope"
+                  ? t("staged.references_fallback_scope", {
+                      name: ref.name,
+                      scope: ref.fallback.scope,
+                    })
+                  : ref.fallback.kind === "windows"
+                    ? t("staged.references_fallback_windows", { name: ref.name })
+                    : t("staged.references_unresolved", { name: ref.name })}
+              </Paragraph>
+            ))}
           </View>
         </View>
       )}

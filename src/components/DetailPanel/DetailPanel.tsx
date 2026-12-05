@@ -6,6 +6,7 @@ import type { StagedChange } from "../../hooks/useStaged";
 import { stagedKey } from "../../hooks/useStaged";
 import { lookupEnvDescription } from "../../lib/envDescriptions";
 import { resolveEnvValueKind } from "../../lib/envValueKind";
+import { findReferrers } from "../../lib/references";
 import type { EnvValueKindSelection, EnvVar, VarScope } from "../../types";
 import { Button } from "../ui/Button";
 import { Icon } from "../ui/Icon";
@@ -32,11 +33,13 @@ interface Props {
   onStageAddToPath: (scope: "User" | "System") => void;
   /** Called with a discard fn when dirty, null when clean. Lets App wire Ctrl+Z. */
   onRegisterLocalUndo?: (fn: (() => void) | null) => void;
+  /** Opens another variable, e.g. one that refers to this one. */
+  onSelectVar?: (variable: EnvVar) => void;
 }
 
 export function DetailPanel({
   variable,
-  allVars,
+  allVars = [],
   elevated,
   userPathInEnv,
   systemPathInEnv,
@@ -46,6 +49,7 @@ export function DetailPanel({
   onUnstage,
   onStageAddToPath,
   onRegisterLocalUndo,
+  onSelectVar,
 }: Props) {
   const { t } = useI18n();
   const [overrideSeparator, setOverrideSeparator] = useState<";" | "," | "plain" | null>(null);
@@ -104,6 +108,11 @@ export function DetailPanel({
     );
     return expanded !== value ? expanded : null;
   }, [value, allVars]);
+
+  const referrers = useMemo(
+    () => (variableName ? findReferrers(allVars, variableName) : []),
+    [allVars, variableName],
+  );
 
   if (!variable) {
     return (
@@ -339,6 +348,8 @@ export function DetailPanel({
             originalValue={
               isStagedSet && stagedChange.originalValue !== null ? stagedChange.originalValue : null
             }
+            referrers={referrers}
+            onSelectVar={onSelectVar}
           />
         </View>
       )}

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn } from "storybook/test";
+import { expect, fn } from "storybook/test";
 import type { StagedChange } from "../../hooks/useStaged";
 import { DetailPanel } from "./DetailPanel";
 
@@ -75,6 +75,41 @@ export const SimpleVariable: Story = {
       valueKind: "String",
       listSeparator: null,
     },
+  },
+};
+
+const javaHome = {
+  name: "JAVA_HOME",
+  value: "C:\\Program Files\\Java\\jdk-21",
+  scope: "User" as const,
+  valueKind: "String" as const,
+  listSeparator: null,
+};
+
+export const ReferencedByOthers: Story = {
+  args: {
+    variable: javaHome,
+    allVars: [
+      javaHome,
+      {
+        name: "PATH",
+        value: "%JAVA_HOME%\\bin;C:\\Tools",
+        scope: "User",
+        valueKind: "ExpandString",
+        listSeparator: ";",
+      },
+      {
+        name: "MAVEN_OPTS",
+        value: "-Djava.home=%JAVA_HOME%",
+        scope: "System",
+        valueKind: "ExpandString",
+        listSeparator: null,
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const row = canvasElement.querySelector('[data-testid="detail-referenced-by"]');
+    await expect(row?.querySelectorAll("button")).toHaveLength(2);
   },
 };
 

@@ -25,6 +25,7 @@ import { useStagingHandlers } from "./hooks/useStagingHandlers";
 import { useTheme } from "./hooks/useTheme";
 import { useUpdateCheck } from "./hooks/useUpdateCheck";
 import type { DiagnosticAction, EnvironmentDiagnostic } from "./lib/environmentDiagnostics";
+import { findDeletedReferences } from "./lib/references";
 import { stagedToDiff } from "./lib/stagedToDiff";
 import type { EnvVar, VarScope } from "./types";
 
@@ -158,6 +159,14 @@ export default function App() {
   }, [selected, effectiveVars]);
 
   const stagedDiff = useMemo(() => stagedToDiff(staged), [staged]);
+  const deletedReferences = useMemo(
+    () =>
+      findDeletedReferences(
+        effectiveVars,
+        [...staged.values()].filter((change) => change.kind === "delete"),
+      ),
+    [effectiveVars, staged],
+  );
 
   const handleDiagnosticAction = (diagnostic: EnvironmentDiagnostic, action: DiagnosticAction) => {
     const variable = vars.find(
@@ -260,6 +269,7 @@ export default function App() {
               onUnstage={handleUnstage}
               onStageAddToPath={handleStageAddToPath}
               onRegisterLocalUndo={handleRegisterLocalUndo}
+              onSelectVar={setSelected}
             />
           </View>
 
@@ -275,6 +285,7 @@ export default function App() {
           setDialog={setDialog}
           staged={staged}
           stagedDiff={stagedDiff}
+          deletedReferences={deletedReferences}
           stagedBusy={stagedBusy}
           stagedError={stagedError}
           stagedProgress={stagedProgress}

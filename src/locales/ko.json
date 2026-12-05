@@ -90,7 +90,8 @@
     "meta_entries": "항목 수",
     "meta_expanded": "확장된 값",
     "meta_original": "원래 값",
-    "confirm_delete": "\"{{name}}\"을(를) {{scope}} 환경에서 삭제하도록 스테이징하시겠습니까?"
+    "confirm_delete": "\"{{name}}\"을(를) {{scope}} 환경에서 삭제하도록 스테이징하시겠습니까?",
+    "meta_referenced_by": "참조 위치"
   },
   "account_picker": {
     "aria_label": "계정",
@@ -146,7 +147,12 @@
     "apply_progress_count": "{{current}} / {{total}}",
     "kind_added": "추가됨",
     "kind_removed": "삭제됨",
-    "kind_changed": "변경됨"
+    "kind_changed": "변경됨",
+    "references_title_other": "삭제할 변수 중 {{count}}개가 아직 참조되고 있습니다",
+    "references_item": "{{name}} ({{scope}})은(는) {{referrers}}에서 참조합니다.",
+    "references_fallback_scope": "삭제 후에는 {{scope}}의 {{name}}이(가) 사용됩니다.",
+    "references_fallback_windows": "삭제 후에는 Windows가 제공하는 {{name}}이(가) 사용됩니다.",
+    "references_unresolved": "삭제 후에는 %{{name}}%이(가) 확장되지 않은 채 남습니다."
   },
   "modal": {
     "import_export": "가져오기 / 내보내기",

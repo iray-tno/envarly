@@ -222,4 +222,27 @@ describe("DetailPanel", () => {
     expect(screen.getByText(/staged for deletion/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /unstage/i })).toBeInTheDocument();
   });
+
+  it("lists the variables that refer to this one and opens them on click", async () => {
+    const user = userEvent.setup();
+    const onSelectVar = vi.fn();
+    const referrer: EnvVar = { ...pathVar, value: "%JAVA_HOME%\\bin;C:\\Windows" };
+    render(
+      <DetailPanel
+        variable={simpleVar}
+        allVars={[simpleVar, referrer]}
+        elevated
+        userPathInEnv
+        systemPathInEnv
+        staged={noStaged}
+        onStage={onStage}
+        onStageDelete={onStageDelete}
+        onUnstage={onUnstage}
+        onSelectVar={onSelectVar}
+      />,
+    );
+    expect(screen.getByTestId("detail-referenced-by")).toHaveTextContent("PATH");
+    await user.click(screen.getByRole("button", { name: /^PATH User$/ }));
+    expect(onSelectVar).toHaveBeenCalledWith(referrer);
+  });
 });
