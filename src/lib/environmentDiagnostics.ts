@@ -29,7 +29,8 @@ export interface EnvironmentDiagnostic {
 
 const REFERENCE_PATTERN = /%([^%]+)%/g;
 
-const WINDOWS_BUILTIN = new Set([
+/** Variables Windows provides itself, so a reference to them resolves without a registry value. */
+export const WINDOWS_BUILTIN = new Set([
   "ALLUSERSPROFILE",
   "APPDATA",
   "COMPUTERNAME",

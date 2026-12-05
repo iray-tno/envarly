@@ -98,7 +98,8 @@
     "meta_entries": "Записей",
     "meta_expanded": "После раскрытия",
     "meta_original": "Исходное",
-    "confirm_delete": "Поставить «{{name}}» в очередь на удаление из области {{scope}}?"
+    "confirm_delete": "Поставить «{{name}}» в очередь на удаление из области {{scope}}?",
+    "meta_referenced_by": "Ссылки"
   },
   "account_picker": {
     "aria_label": "Учётная запись",
@@ -162,7 +163,15 @@
     "apply_progress_count": "{{current}} / {{total}}",
     "kind_added": "ДОБАВЛЕНО",
     "kind_removed": "УДАЛЕНО",
-    "kind_changed": "ИЗМЕНЕНО"
+    "kind_changed": "ИЗМЕНЕНО",
+    "references_title_one": "На {{count}} удаляемую переменную ещё есть ссылки",
+    "references_title_few": "На {{count}} удаляемые переменные ещё есть ссылки",
+    "references_title_many": "На {{count}} удаляемых переменных ещё есть ссылки",
+    "references_title_other": "На {{count}} удаляемой переменной ещё есть ссылки",
+    "references_item": "{{name}} ({{scope}}) используется в {{referrers}}.",
+    "references_fallback_scope": "После удаления будет использоваться {{name}} из {{scope}}.",
+    "references_fallback_windows": "После удаления будет использоваться {{name}}, который задаёт Windows.",
+    "references_unresolved": "После удаления %{{name}}% останется нераскрытым."
   },
   "modal": {
     "import_export": "Импорт / Экспорт",

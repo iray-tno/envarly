@@ -90,7 +90,8 @@
     "meta_entries": "条目数",
     "meta_expanded": "展开后",
     "meta_original": "原始值",
-    "confirm_delete": "确定要将 \"{{name}}\" 暂存为从 {{scope}} 环境中删除吗？"
+    "confirm_delete": "确定要将 \"{{name}}\" 暂存为从 {{scope}} 环境中删除吗？",
+    "meta_referenced_by": "被引用"
   },
   "account_picker": {
     "aria_label": "账户",
@@ -146,7 +147,12 @@
     "apply_progress_count": "{{current}} / {{total}}",
     "kind_added": "新增",
     "kind_removed": "删除",
-    "kind_changed": "更改"
+    "kind_changed": "更改",
+    "references_title_other": "要删除的变量中有 {{count}} 个仍被引用",
+    "references_item": "{{name}}（{{scope}}）被 {{referrers}} 引用。",
+    "references_fallback_scope": "删除后将使用 {{scope}} 中的 {{name}}。",
+    "references_fallback_windows": "删除后将使用 Windows 提供的 {{name}}。",
+    "references_unresolved": "删除后 %{{name}}% 将不会被展开。"
   },
   "modal": {
     "import_export": "导入/导出",

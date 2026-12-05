@@ -90,7 +90,8 @@
     "meta_entries": "エントリ数",
     "meta_expanded": "展開後",
     "meta_original": "元の値",
-    "confirm_delete": "{{scope}} 環境の \"{{name}}\" を削除としてステージしますか？"
+    "confirm_delete": "{{scope}} 環境の \"{{name}}\" を削除としてステージしますか？",
+    "meta_referenced_by": "参照元"
   },
   "account_picker": {
     "aria_label": "アカウント",
@@ -146,7 +147,12 @@
     "apply_progress_count": "{{current}} / {{total}}",
     "kind_added": "追加",
     "kind_removed": "削除",
-    "kind_changed": "変更"
+    "kind_changed": "変更",
+    "references_title_other": "削除する変数のうち {{count}} 件が、まだ参照されています",
+    "references_item": "{{name}} ({{scope}}) は {{referrers}} から参照されています。",
+    "references_fallback_scope": "削除後は {{scope}} の {{name}} が使われます。",
+    "references_fallback_windows": "削除後は Windows が用意する {{name}} が使われます。",
+    "references_unresolved": "削除後は %{{name}}% が展開されずに残ります。"
   },
   "modal": {
     "import_export": "インポート / エクスポート",

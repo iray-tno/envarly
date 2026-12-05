@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
 import type { DiffEntry } from "../../lib/diff";
 import { StagedModal } from "./StagedModal";
 
@@ -73,5 +74,44 @@ export const Busy: Story = {
         error: "registry verification failed",
       },
     ],
+  },
+};
+
+const javaHomeRemoved: DiffEntry = {
+  kind: "removed",
+  name: "JAVA_HOME",
+  scope: "User",
+  value: "C:\\Program Files\\Java\\jdk-21",
+};
+
+export const DeletedReferences: Story = {
+  args: {
+    diff: [javaHomeRemoved],
+    deletedReferences: [
+      {
+        name: "JAVA_HOME",
+        scope: "User",
+        referrers: [
+          {
+            name: "PATH",
+            scope: "User",
+            value: "%JAVA_HOME%\\bin;C:\\Tools",
+            listSeparator: ";",
+          },
+          {
+            name: "MAVEN_OPTS",
+            scope: "User",
+            value: "-Djava.home=%JAVA_HOME%",
+            listSeparator: null,
+          },
+        ],
+        fallback: { kind: "unresolved" },
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const banner = canvasElement.querySelector('[data-testid="staged-deleted-references"]');
+    await expect(banner?.textContent).toContain("PATH (User), MAVEN_OPTS (User)");
+    await expect(banner?.textContent).toContain("%JAVA_HOME%");
   },
 };

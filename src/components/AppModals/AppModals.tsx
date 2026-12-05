@@ -2,6 +2,7 @@ import { View } from "@hozo/core";
 import { useI18n } from "../../hooks/useI18n";
 import type { StagedChange } from "../../hooks/useStaged";
 import type { DiffEntry } from "../../lib/diff";
+import type { DeletedReference } from "../../lib/references";
 import type {
   ApplyProgressEvent,
   EnvValueKind,
@@ -24,6 +25,7 @@ interface Props {
   setDialog: (d: Dialog) => void;
   staged: Map<string, StagedChange>;
   stagedDiff: DiffEntry[];
+  deletedReferences: DeletedReference[];
   stagedBusy: boolean;
   stagedError: string | null;
   stagedProgress: { index: number; total: number } | null;
@@ -61,6 +63,7 @@ export function AppModals({
   setDialog,
   staged,
   stagedDiff,
+  deletedReferences,
   stagedBusy,
   stagedError,
   stagedProgress,
@@ -109,6 +112,7 @@ export function AppModals({
       >
         <StagedModal
           diff={stagedDiff}
+          deletedReferences={deletedReferences}
           busy={stagedBusy}
           error={stagedError}
           progress={stagedProgress}
