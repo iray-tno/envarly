@@ -135,6 +135,13 @@ Each `.snap` file is a DPAPI-encrypted blob (`CryptProtectData`, `CRYPTPROTECT_U
 
 Non-Windows builds (CI) use a passthrough (no encryption) so tests can run without the DPAPI subsystem.
 
+### Automatic snapshots
+
+`apply_env_changes` saves a snapshot labelled `auto: before apply` before writing anything, and aborts the apply if that save fails. The label marks the snapshot as automatic; renaming one makes it a manual snapshot.
+
+- If the newest snapshot already holds the same environment, no file is added. An automatic one has its `createdAt` moved to now; a manual one is left untouched.
+- Only the newest `AUTO_KEEP` (20) automatic snapshots are kept; older ones are deleted after a new one is saved. Manual snapshots are never deleted automatically. A failed prune does not stop the apply.
+
 ### Versioning
 
 The JSON payload contains a `version` field. Current version is **1**.

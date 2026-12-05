@@ -99,22 +99,18 @@ impl From<LegacySnapshotMeta> for SnapshotMeta {
     }
 }
 
+/// Label of the snapshot taken automatically before every apply. It also marks
+/// the snapshot as automatic: renaming one turns it into a kept, manual one.
+pub const AUTO_LABEL: &str = "auto: before apply";
+
+/// How many automatic snapshots to keep. Older ones are deleted; manual
+/// snapshots are never deleted automatically.
+pub const AUTO_KEEP: usize = 20;
+
 pub fn save_snapshot(snapshot: EnvSnapshot, label: &str) -> Result<SnapshotMeta, EnvarlyError> {
-    let now = Utc::now();
-    let id = now.format("%Y%m%dT%H%M%SZ").to_string();
-    let meta = SnapshotMeta {
-        version: SNAPSHOT_FORMAT_VERSION,
-        id: id.clone(),
-        created_at: now.to_rfc3339(),
-        label: label.to_string(),
-        snapshot,
-    };
-    let path = snapshots_dir()?.join(format!("{id}.snap"));
-    write_snap(&path, &meta)?;
-    Ok(meta)
+    save_snapshot_to(snapshot, label, &snapshots_dir()?)
 }
 
-#[cfg(test)]
 pub fn save_snapshot_to(
     snapshot: EnvSnapshot,
     label: &str,
@@ -134,6 +130,52 @@ pub fn save_snapshot_to(
     let path = dir.join(format!("{id}.snap"));
     write_snap(&path, &meta)?;
     Ok(meta)
+}
+
+/// Saves the automatic snapshot taken before an apply.
+///
+/// When the newest snapshot already holds the same environment, no new file
+/// is written: an automatic one has its date moved up to now (it still is
+/// "the state before the latest apply"), and a manual one is left exactly as
+/// the user saved it. After saving, only the newest [`AUTO_KEEP`] automatic
+/// snapshots are kept.
+pub fn save_auto_snapshot(snapshot: EnvSnapshot) -> Result<SnapshotMeta, EnvarlyError> {
+    save_auto_snapshot_to(snapshot, &snapshots_dir()?, AUTO_KEEP)
+}
+
+fn save_auto_snapshot_to(
+    snapshot: EnvSnapshot,
+    dir: &Path,
+    keep: usize,
+) -> Result<SnapshotMeta, EnvarlyError> {
+    fs::create_dir_all(dir)
+        .map_err(|e| EnvarlyError::Snapshot(format!("Cannot create dir: {e}")))?;
+    let existing = list_snapshots_from(dir)?;
+    if let Some(latest) = existing.first().filter(|m| m.snapshot == snapshot) {
+        if latest.label != AUTO_LABEL {
+            return Ok(latest.clone());
+        }
+        let mut bumped = latest.clone();
+        bumped.created_at = Utc::now().to_rfc3339();
+        write_snap(&dir.join(format!("{}.snap", bumped.id)), &bumped)?;
+        return Ok(bumped);
+    }
+
+    let saved = save_snapshot_to(snapshot, AUTO_LABEL, dir)?;
+    // Pruning is housekeeping: the backup itself is safely written, so a
+    // failure here must not stop the apply.
+    let _ = prune_auto_snapshots(dir, keep);
+    Ok(saved)
+}
+
+fn prune_auto_snapshots(dir: &Path, keep: usize) -> Result<(), EnvarlyError> {
+    let autos = list_snapshots_from(dir)?
+        .into_iter()
+        .filter(|m| m.label == AUTO_LABEL);
+    for meta in autos.skip(keep) {
+        let _ = fs::remove_file(dir.join(format!("{}.snap", meta.id)));
+    }
+    Ok(())
 }
 
 pub fn list_snapshots() -> Result<Vec<SnapshotMeta>, EnvarlyError> {
@@ -296,6 +338,133 @@ mod tests {
         let list = list_snapshots_from(&path).unwrap();
         assert_eq!(list[0].label, "second");
         assert_eq!(list[1].label, "first");
+    }
+
+    fn snapshot_with(value: &str) -> EnvSnapshot {
+        EnvSnapshot {
+            user: HashMap::from([(
+                "MY_VAR".to_string(),
+                crate::model::EnvValue::typed(
+                    value.to_string(),
+                    crate::model::EnvValueKind::String,
+                ),
+            )]),
+            system: HashMap::new(),
+            other_user: None,
+        }
+    }
+
+    /// Writes a snapshot with a chosen id and date, so tests can set up
+    /// several without waiting for the per-second ids to differ.
+    fn put(dir: &Path, id: &str, created_at: &str, label: &str, snapshot: EnvSnapshot) {
+        let meta = SnapshotMeta {
+            version: SNAPSHOT_FORMAT_VERSION,
+            id: id.to_string(),
+            created_at: created_at.to_string(),
+            label: label.to_string(),
+            snapshot,
+        };
+        write_snap(&dir.join(format!("{id}.snap")), &meta).unwrap();
+    }
+
+    #[test]
+    fn auto_snapshot_is_saved_when_the_environment_changed() {
+        let dir = tempfile::tempdir().unwrap();
+        put(
+            dir.path(),
+            "old",
+            "2026-01-01T00:00:00+00:00",
+            AUTO_LABEL,
+            snapshot_with("a"),
+        );
+
+        let saved = save_auto_snapshot_to(snapshot_with("b"), dir.path(), AUTO_KEEP).unwrap();
+
+        let list = list_snapshots_from(dir.path()).unwrap();
+        assert_eq!(list.len(), 2);
+        assert_eq!(list[0].id, saved.id);
+        assert_eq!(list[0].label, AUTO_LABEL);
+    }
+
+    #[test]
+    fn auto_snapshot_same_as_latest_auto_only_moves_its_date() {
+        let dir = tempfile::tempdir().unwrap();
+        put(
+            dir.path(),
+            "old",
+            "2026-01-01T00:00:00+00:00",
+            AUTO_LABEL,
+            snapshot_with("a"),
+        );
+
+        let saved = save_auto_snapshot_to(snapshot_with("a"), dir.path(), AUTO_KEEP).unwrap();
+
+        let list = list_snapshots_from(dir.path()).unwrap();
+        assert_eq!(list.len(), 1);
+        assert_eq!(list[0].id, "old");
+        assert_eq!(saved.id, "old");
+        assert!(list[0].created_at.as_str() > "2026-01-01T00:00:00+00:00");
+    }
+
+    #[test]
+    fn auto_snapshot_same_as_latest_manual_leaves_it_untouched() {
+        let dir = tempfile::tempdir().unwrap();
+        put(
+            dir.path(),
+            "mine",
+            "2026-01-01T00:00:00+00:00",
+            "my backup",
+            snapshot_with("a"),
+        );
+
+        save_auto_snapshot_to(snapshot_with("a"), dir.path(), AUTO_KEEP).unwrap();
+
+        let list = list_snapshots_from(dir.path()).unwrap();
+        assert_eq!(list.len(), 1);
+        assert_eq!(list[0].label, "my backup");
+        assert_eq!(list[0].created_at, "2026-01-01T00:00:00+00:00");
+    }
+
+    #[test]
+    fn only_the_newest_auto_snapshots_are_kept_and_manual_ones_never_pruned() {
+        let dir = tempfile::tempdir().unwrap();
+        put(
+            dir.path(),
+            "m",
+            "2026-01-01T00:00:00+00:00",
+            "my backup",
+            snapshot_with("m"),
+        );
+        put(
+            dir.path(),
+            "a1",
+            "2026-01-02T00:00:00+00:00",
+            AUTO_LABEL,
+            snapshot_with("1"),
+        );
+        put(
+            dir.path(),
+            "a2",
+            "2026-01-03T00:00:00+00:00",
+            AUTO_LABEL,
+            snapshot_with("2"),
+        );
+        put(
+            dir.path(),
+            "a3",
+            "2026-01-04T00:00:00+00:00",
+            AUTO_LABEL,
+            snapshot_with("3"),
+        );
+
+        let saved = save_auto_snapshot_to(snapshot_with("4"), dir.path(), 2).unwrap();
+
+        let ids: Vec<String> = list_snapshots_from(dir.path())
+            .unwrap()
+            .into_iter()
+            .map(|m| m.id)
+            .collect();
+        assert_eq!(ids, vec![saved.id, "a3".to_string(), "m".to_string()]);
     }
 
     #[test]

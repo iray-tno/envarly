@@ -31,65 +31,62 @@ export function useApplyStaged({
   const [progress, setProgress] = useState<{ index: number; total: number } | null>(null);
   const [log, setLog] = useState<ApplyProgressEvent[]>([]);
 
-  const handleApplyStaged = useCallback(
-    async (_takeSnapshot: boolean) => {
-      setBusy(true);
-      setError(null);
-      setProgress(null);
-      setLog([]);
-      // Must resolve before applyEnvChanges is called, or a fast apply can
-      // emit all its progress events before this subscription exists to hear them.
-      const unsubscribe = await api.onApplyProgress((event) => {
-        setProgress({ index: event.index, total: event.total });
-        setLog((prev) => [...prev, event]);
-      });
-      try {
-        const changes: EnvChange[] = Array.from(staged.values(), (change) =>
-          change.kind === "delete"
-            ? {
-                changeType: "delete",
-                name: change.name,
-                scope: change.scope,
-              }
-            : {
-                changeType: "set",
-                name: change.name,
-                value: change.newValue,
-                valueKind: change.newValueKind,
-                scope: change.scope,
-              },
+  const handleApplyStaged = useCallback(async () => {
+    setBusy(true);
+    setError(null);
+    setProgress(null);
+    setLog([]);
+    // Must resolve before applyEnvChanges is called, or a fast apply can
+    // emit all its progress events before this subscription exists to hear them.
+    const unsubscribe = await api.onApplyProgress((event) => {
+      setProgress({ index: event.index, total: event.total });
+      setLog((prev) => [...prev, event]);
+    });
+    try {
+      const changes: EnvChange[] = Array.from(staged.values(), (change) =>
+        change.kind === "delete"
+          ? {
+              changeType: "delete",
+              name: change.name,
+              scope: change.scope,
+            }
+          : {
+              changeType: "set",
+              name: change.name,
+              value: change.newValue,
+              valueKind: change.newValueKind,
+              scope: change.scope,
+            },
+      );
+      for (const change of changes) {
+        const inputError = validateEnvInput(
+          change.name,
+          change.changeType === "set" ? change.value : undefined,
         );
-        for (const change of changes) {
-          const inputError = validateEnvInput(
-            change.name,
-            change.changeType === "set" ? change.value : undefined,
+        if (inputError)
+          throw new Error(
+            t("validation.variable_error", {
+              name: change.name,
+              error: t(`validation.${inputError}`),
+            }),
           );
-          if (inputError)
-            throw new Error(
-              t("validation.variable_error", {
-                name: change.name,
-                error: t(`validation.${inputError}`),
-              }),
-            );
-        }
-        await api.applyEnvChanges(changes);
-        clearStaged();
-        await refresh();
-        try {
-          baselineRef.current = await api.getRegistrySnapshot();
-        } catch {}
-        await refreshPathStatus();
-        setDialog(null);
-      } catch (err) {
-        console.error("Failed to apply staged changes", err);
-        setError(String(err));
-      } finally {
-        unsubscribe();
-        setBusy(false);
       }
-    },
-    [staged, clearStaged, refresh, refreshPathStatus, baselineRef, setDialog, t],
-  );
+      await api.applyEnvChanges(changes);
+      clearStaged();
+      await refresh();
+      try {
+        baselineRef.current = await api.getRegistrySnapshot();
+      } catch {}
+      await refreshPathStatus();
+      setDialog(null);
+    } catch (err) {
+      console.error("Failed to apply staged changes", err);
+      setError(String(err));
+    } finally {
+      unsubscribe();
+      setBusy(false);
+    }
+  }, [staged, clearStaged, refresh, refreshPathStatus, baselineRef, setDialog, t]);
 
   return { handleApplyStaged, busy, error, progress, log };
 }

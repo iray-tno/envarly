@@ -47,7 +47,7 @@ pub struct EnvVar {
     pub list_separator: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct EnvSnapshot {
     pub user: HashMap<String, EnvValue>,

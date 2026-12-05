@@ -139,7 +139,6 @@
     "changed": "~{{count}} changed",
     "view_delta": "delta",
     "view_full": "full",
-    "take_snapshot": "Take a snapshot before applying (recommended)",
     "cancel": "Cancel",
     "apply_one": "Apply {{count}} change to registry",
     "apply_other": "Apply {{count}} changes to registry",

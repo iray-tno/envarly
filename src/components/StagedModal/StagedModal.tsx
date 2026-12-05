@@ -19,7 +19,7 @@ interface StagedModalProps {
   error?: string | null;
   progress: { index: number; total: number } | null;
   log: ApplyProgressEvent[];
-  onApply: (takeSnapshot: boolean) => void;
+  onApply: () => void;
   onDiscardAll: () => void;
   onClose: () => void;
 }
@@ -159,7 +159,7 @@ export function StagedModal({
             <Button variant="ghost" size="md" onClick={onClose} disabled={busy}>
               {t("staged.cancel")}
             </Button>
-            <Button variant="primary" size="md" onClick={() => onApply(true)} disabled={busy}>
+            <Button variant="primary" size="md" onClick={onApply} disabled={busy}>
               {busy ? t("staged.applying") : t("staged.apply", { count: diff.length })}
             </Button>
           </View>
