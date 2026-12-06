@@ -51,6 +51,8 @@ envarly import backup.json --strategy replace --apply
 envarly import .env --format dotenv --scope user  # .env has no scopes: pick one
 envarly set JAVA_HOME C:\jdk21 --scope user --apply
 envarly delete OLD_VAR --scope user --apply
+envarly doctor                                   # the GUI's diagnostics; exits 2 if any need attention
+envarly doctor --format json
 envarly --demo                                   # GUI with fixture data; nothing is written
 ```
 
