@@ -177,6 +177,14 @@ const WINDOWS_GENERATED: &[&str] = &[
     "USERDOMAIN",
 ];
 
+/// Windows itself writes System `USERNAME=SYSTEM` (the account services run
+/// as), so that value is not an override to remove.
+fn is_windows_default(var: &EnvVar) -> bool {
+    var.scope == VarScope::System
+        && upper(&var.name) == "USERNAME"
+        && var.value.eq_ignore_ascii_case("SYSTEM")
+}
+
 const CONCATENATED: &[&str] = &["PATH", "LIBPATH", "OS2LIBPATH"];
 
 /// setx and many installers cut values at 1,024 or 2,047 characters.
@@ -669,7 +677,7 @@ pub fn diagnose(
             );
         }
 
-        if WINDOWS_GENERATED.contains(&upper_name.as_str()) {
+        if WINDOWS_GENERATED.contains(&upper_name.as_str()) && !is_windows_default(var) {
             diagnostics.push(
                 Diagnostic::new(
                     DiagnosticKind::WindowsGeneratedOverride,
@@ -988,6 +996,14 @@ mod tests {
             DiagnosticKind::WindowsGeneratedOverride,
         );
         assert_eq!(found[0].action, Some(DiagnosticAction::Delete));
+    }
+
+    #[test]
+    fn windows_default_system_username_is_not_an_override() {
+        let kind = DiagnosticKind::WindowsGeneratedOverride;
+        assert_eq!(of_kind(&[system("USERNAME", "SYSTEM")], kind), vec![]);
+        assert_eq!(of_kind(&[user("USERNAME", "SYSTEM")], kind).len(), 1);
+        assert_eq!(of_kind(&[system("USERNAME", "me")], kind).len(), 1);
     }
 
     #[test]
