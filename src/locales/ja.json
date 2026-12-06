@@ -25,7 +25,14 @@
       "windows-generated-override": "通常は Windows が生成しますが、Environment レジストリキーで上書きされています。",
       "missing-path-entry": "存在しない PATH エントリが含まれています: {{detail}}",
       "duplicate-path-entry": "重複した PATH エントリが含まれています: {{detail}}",
-      "system-references-user-variable": "システム変数からユーザー変数 %{{detail}}% を参照しています。"
+      "system-references-user-variable": "システム変数からユーザー変数 %{{detail}}% を参照しています。",
+      "circular-reference": "{{detail}} と自分自身を参照しているため、正しく展開されません。",
+      "path-too-long": "長さが {{detail}} 文字あります。setx や一部のインストーラーは 1,024 文字または 2,047 文字で値を切り詰めます。",
+      "effective-path-too-long": "System の PATH と合わせて展開すると {{detail}} 文字になります。古いプログラムの中には先頭 4,095 文字しか読まないものがあります。",
+      "environment-block-too-large": "合計 {{detail}} 文字の環境の中で最も大きい変数です。プロセスの上限 32,767 文字に近づいています。",
+      "malformed-path-quote": "引用符の位置がおかしい PATH エントリが含まれています: {{detail}}",
+      "empty-path-segment": "空の PATH エントリが含まれています（先頭・末尾・連続したセミコロン）。",
+      "cross-scope-duplicate-path-entry": "System の PATH と同じエントリが含まれており、こちらは検索されません: {{detail}}"
     },
     "action": {
       "set-type": "型変更をステージ",
