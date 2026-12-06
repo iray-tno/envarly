@@ -243,6 +243,7 @@ export default function App() {
         <DiagnosticsPanel
           diagnostics={diagnostics}
           elevated={elevated}
+          personalScopeLabel={selectedAccount?.username}
           onStageAction={handleDiagnosticAction}
         />
 

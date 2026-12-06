@@ -45,3 +45,18 @@ describe("DiagnosticsPanel", () => {
     expect(screen.queryByText("Stage deletion")).not.toBeInTheDocument();
   });
 });
+
+describe("DiagnosticsPanel scope badge", () => {
+  it("labels another account's variable with its name, not as System", () => {
+    render(
+      <DiagnosticsPanel
+        diagnostics={[{ ...diagnostic, scope: "OtherUser" }]}
+        elevated
+        personalScopeLabel="alice"
+        onStageAction={vi.fn()}
+      />,
+    );
+    expect(screen.getByText("alice")).toBeInTheDocument();
+    expect(screen.queryByText("System")).not.toBeInTheDocument();
+  });
+});
