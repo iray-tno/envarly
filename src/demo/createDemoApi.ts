@@ -111,6 +111,14 @@ export function createDemoApi(
   let pendingBaseline = fixture.baseline ? clone(fixture.baseline) : null;
 
   const snapshot = () => clone(current);
+  const pathExists = (path: string) => {
+    const normalized = path.trim();
+    if (normalized in fixture.pathExists) return fixture.pathExists[normalized];
+    return (
+      !normalized.toLowerCase().includes("missing") &&
+      !normalized.toLowerCase().includes("oldtools")
+    );
+  };
 
   return {
     getLaunchOptions: async () => options,
@@ -157,15 +165,20 @@ export function createDemoApi(
     deleteSnapshot: async (id) => {
       snapshots = snapshots.filter((snap) => snap.id !== id);
     },
-    validatePaths: async (paths) =>
-      paths.map((path) => {
-        const normalized = path.trim();
-        if (normalized in fixture.pathExists) return fixture.pathExists[normalized];
-        return (
-          !normalized.toLowerCase().includes("missing") &&
-          !normalized.toLowerCase().includes("oldtools")
-        );
-      }),
+    validatePaths: async (paths) => paths.map(pathExists),
+    // The real diagnostics, with the fixture deciding which paths exist.
+    diagnoseEnvironment: async (vars, unsupported) => {
+      const candidates = vars.flatMap((variable) => {
+        const upper = variable.name.toUpperCase();
+        if (upper === "PATH") return variable.value.split(";");
+        if (upper === "TEMP" || upper === "TMP") return [variable.value];
+        return [];
+      });
+      const known = Object.fromEntries(
+        candidates.map((path) => [path.trim(), pathExists(path)] as const),
+      );
+      return fallbackApi.diagnoseEnvironment(vars, unsupported, known);
+    },
     expandPaths: async (paths) => {
       const lookup = new Map<string, string>();
       for (const [name, entry] of Object.entries(current.system))

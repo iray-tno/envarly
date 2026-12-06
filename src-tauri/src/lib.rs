@@ -4,6 +4,7 @@ mod cli;
 mod commands;
 #[cfg(windows)]
 mod crypto;
+mod diagnostics;
 #[cfg(windows)]
 mod env_backend;
 mod env_store;
@@ -52,6 +53,7 @@ pub fn run() {
             commands::snapshot::rename_snapshot,
             commands::snapshot::delete_snapshot,
             commands::path::validate_paths,
+            commands::diagnostics::diagnose_environment,
             commands::path::expand_paths,
             commands::path::open_folder,
             commands::export::export_vars,

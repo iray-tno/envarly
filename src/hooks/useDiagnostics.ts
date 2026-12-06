@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
-import { diagnoseEnvironment, type EnvironmentDiagnostic } from "../lib/environmentDiagnostics";
+import type { EnvironmentDiagnostic } from "../lib/environmentDiagnostics";
 import type { EnvVar } from "../types";
 
 export function useDiagnostics(vars: EnvVar[]) {
@@ -11,7 +11,7 @@ export function useDiagnostics(vars: EnvVar[]) {
 
     void api
       .getUnsupportedEnvValues()
-      .then((unsupported) => diagnoseEnvironment(vars, unsupported, api.validatePaths))
+      .then((unsupported) => api.diagnoseEnvironment(vars, unsupported))
       .then((result) => {
         if (!cancelled) setDiagnostics(result);
       })
