@@ -25,7 +25,14 @@
       "windows-generated-override": "일반적으로 Windows가 자동 생성하지만 Environment 레지스트리 키에서 재정의되어 있습니다.",
       "missing-path-entry": "존재하지 않는 PATH 항목이 포함되어 있습니다: {{detail}}",
       "duplicate-path-entry": "중복된 PATH 항목이 포함되어 있습니다: {{detail}}",
-      "system-references-user-variable": "시스템 범위에서 사용자 변수 %{{detail}}%를 참조하고 있습니다."
+      "system-references-user-variable": "시스템 범위에서 사용자 변수 %{{detail}}%를 참조하고 있습니다.",
+      "circular-reference": "{{detail}}(으)로 자기 자신을 참조하므로 제대로 확장되지 않습니다.",
+      "path-too-long": "길이가 {{detail}}자입니다. setx와 일부 설치 프로그램은 1,024자 또는 2,047자에서 값을 자릅니다.",
+      "effective-path-too-long": "System PATH와 합쳐 확장하면 {{detail}}자입니다. 일부 오래된 프로그램은 처음 4,095자만 읽습니다.",
+      "environment-block-too-large": "총 {{detail}}자인 환경에서 가장 큰 변수입니다. 프로세스 한도인 32,767자에 가깝습니다.",
+      "malformed-path-quote": "따옴표 위치가 잘못된 PATH 항목이 있습니다: {{detail}}",
+      "empty-path-segment": "빈 PATH 항목이 있습니다(앞, 뒤 또는 연속된 세미콜론).",
+      "cross-scope-duplicate-path-entry": "System PATH에 이미 있는 항목이 있어 이 항목은 검색되지 않습니다: {{detail}}"
     },
     "action": {
       "set-type": "형식 변경 스테이징",

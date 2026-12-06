@@ -128,3 +128,111 @@ describe("diagnoseEnvironment", () => {
     );
   });
 });
+
+describe("diagnoseEnvironment — references and PATH shape", () => {
+  const allExist = vi.fn(async (paths: string[]) => paths.map(() => true));
+  const kinds = async (vars: EnvVar[], kind: string) =>
+    (await diagnoseEnvironment(vars, [], allExist)).filter((d) => d.kind === kind);
+
+  it("reports each variable on a reference cycle", async () => {
+    const found = await kinds(
+      [env("A", "%B%\\x", "User", "ExpandString"), env("B", "%A%", "User", "ExpandString")],
+      "circular-reference",
+    );
+    expect(found.map((d) => [d.name, d.detail])).toEqual([
+      ["A", "A → B → A"],
+      ["B", "B → A → B"],
+    ]);
+  });
+
+  it("reports a variable that refers to itself", async () => {
+    const found = await kinds(
+      [env("FOO", "%FOO%;bar", "System", "ExpandString")],
+      "circular-reference",
+    );
+    expect(found).toHaveLength(1);
+  });
+
+  it("does not report a user PATH that extends System PATH with %PATH%", async () => {
+    const found = await kinds(
+      [
+        env("PATH", "%PATH%;C:\\mine", "User", "ExpandString"),
+        env("PATH", "C:\\Windows", "System", "ExpandString"),
+      ],
+      "circular-reference",
+    );
+    expect(found).toEqual([]);
+  });
+
+  it("flags stray quotes and a backslash before the closing quote, and stages the unquoted entry", async () => {
+    const found = await kinds(
+      [env("PATH", 'C:\\ok;"C:\\Program Files\\Tool\\";"C:\\fine";C:\\half"', "User")],
+      "malformed-path-quote",
+    );
+    expect(found.map((d) => d.detail)).toEqual(['"C:\\Program Files\\Tool\\"', 'C:\\half"']);
+    expect(found[0].action).toEqual({
+      kind: "set-value",
+      value: 'C:\\ok;C:\\Program Files\\Tool\\;"C:\\fine";C:\\half"',
+    });
+  });
+
+  it("reports empty segments once and stages the list without them", async () => {
+    const found = await kinds([env("PATH", ";C:\\a;; ;C:\\b;", "User")], "empty-path-segment");
+    expect(found).toHaveLength(1);
+    expect(found[0].action).toEqual({ kind: "set-value", value: "C:\\a;C:\\b" });
+  });
+
+  it("reports user PATH entries System PATH already has, removing only that entry", async () => {
+    const found = await kinds(
+      [
+        env("Path", "C:\\Tools\\;C:\\Mine;c:\\other", "User"),
+        env("Path", "C:\\tools;C:\\Other", "System"),
+      ],
+      "cross-scope-duplicate-path-entry",
+    );
+    expect(found.map((d) => [d.scope, d.detail])).toEqual([
+      ["User", "C:\\Tools\\"],
+      ["User", "c:\\other"],
+    ]);
+    expect(found[0].action).toEqual({ kind: "set-value", value: "C:\\Mine;c:\\other" });
+  });
+});
+
+describe("diagnoseEnvironment — size limits", () => {
+  const allExist = vi.fn(async (paths: string[]) => paths.map(() => true));
+  const kinds = async (vars: EnvVar[], kind: string) =>
+    (await diagnoseEnvironment(vars, [], allExist)).filter((d) => d.kind === kind);
+  const longPath = (count: number, prefix: string) =>
+    Array.from({ length: count }, (_, i) => `C:\\${prefix}${String(i).padStart(4, "0")}`).join(";");
+
+  it("reports a PATH value over 2,047 characters, counting its expansion", async () => {
+    const found = await kinds(
+      [env("PATH", "%BIG%", "User", "ExpandString"), env("BIG", "x".repeat(2100), "User")],
+      "path-too-long",
+    );
+    expect(found).toEqual([expect.objectContaining({ name: "PATH", detail: "2100" })]);
+  });
+
+  it("reports System and user PATH that together expand past 4,095 characters", async () => {
+    const system = longPath(250, "s"); // 250 entries × 9 chars
+    const user = longPath(250, "u");
+    const found = await kinds(
+      [env("PATH", system, "System"), env("PATH", user, "User")],
+      "effective-path-too-long",
+    );
+    expect(found).toEqual([
+      expect.objectContaining({
+        scope: "User",
+        detail: String(system.length + 1 + user.length),
+      }),
+    ]);
+  });
+
+  it("warns when the whole environment nears 32,767 characters, naming the largest variable", async () => {
+    const found = await kinds(
+      [env("HUGE", "x".repeat(30000), "User"), env("SMALL", "y", "System")],
+      "environment-block-too-large",
+    );
+    expect(found).toEqual([expect.objectContaining({ name: "HUGE", severity: "attention" })]);
+  });
+});

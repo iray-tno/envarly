@@ -35,3 +35,61 @@ export default meta;
 type Story = StoryObj<typeof DiagnosticsPanel>;
 
 export const Default: Story = {};
+
+/** The reference, PATH-shape and size checks. */
+export const PathAndSizeChecks: Story = {
+  args: {
+    diagnostics: [
+      {
+        id: "circular:User:A",
+        kind: "circular-reference",
+        severity: "attention",
+        name: "SDK_ROOT",
+        scope: "User",
+        detail: "SDK_ROOT → SDK_BIN → SDK_ROOT",
+      },
+      {
+        id: "quote:User:Path",
+        kind: "malformed-path-quote",
+        severity: "attention",
+        name: "Path",
+        scope: "User",
+        detail: '"C:\\Program Files\\Tool\\"',
+        action: { kind: "set-value", value: "C:\\Program Files\\Tool\\" },
+      },
+      {
+        id: "empty:User:Path",
+        kind: "empty-path-segment",
+        severity: "info",
+        name: "Path",
+        scope: "User",
+        action: { kind: "set-value", value: "C:\\a;C:\\b" },
+      },
+      {
+        id: "cross:User:Path",
+        kind: "cross-scope-duplicate-path-entry",
+        severity: "info",
+        name: "Path",
+        scope: "User",
+        detail: "C:\\Program Files\\Git\\cmd",
+        action: { kind: "set-value", value: "C:\\Users\\dev\\.cargo\\bin" },
+      },
+      {
+        id: "long:System:Path",
+        kind: "path-too-long",
+        severity: "info",
+        name: "Path",
+        scope: "System",
+        detail: "2310",
+      },
+      {
+        id: "effective:User:Path",
+        kind: "effective-path-too-long",
+        severity: "info",
+        name: "Path",
+        scope: "User",
+        detail: "4388",
+      },
+    ],
+  },
+};

@@ -25,7 +25,14 @@
       "windows-generated-override": "thường được Windows tự động tạo nhưng đã bị ghi đè trong khóa registry Environment.",
       "missing-path-entry": "chứa một mục PATH không tồn tại: {{detail}}",
       "duplicate-path-entry": "chứa một mục PATH bị trùng lặp: {{detail}}",
-      "system-references-user-variable": "tham chiếu đến biến người dùng %{{detail}}% từ phạm vi hệ thống."
+      "system-references-user-variable": "tham chiếu đến biến người dùng %{{detail}}% từ phạm vi hệ thống.",
+      "circular-reference": "tự tham chiếu đến chính nó qua {{detail}}, nên không bao giờ được mở rộng đúng.",
+      "path-too-long": "dài {{detail}} ký tự; setx và một số trình cài đặt cắt giá trị ở 1.024 hoặc 2.047 ký tự.",
+      "effective-path-too-long": "khi gộp với PATH của System sẽ mở rộng thành {{detail}} ký tự; một số chương trình cũ chỉ đọc 4.095 ký tự đầu.",
+      "environment-block-too-large": "là biến lớn nhất trong môi trường có tổng {{detail}} ký tự, gần giới hạn 32.767 ký tự của một tiến trình.",
+      "malformed-path-quote": "có mục PATH đặt dấu ngoặc kép sai: {{detail}}",
+      "empty-path-segment": "có mục PATH rỗng (dấu chấm phẩy ở đầu, ở cuối hoặc lặp lại).",
+      "cross-scope-duplicate-path-entry": "lặp lại một mục mà PATH của System đã có, nên bản này không bao giờ được tìm tới: {{detail}}"
     },
     "action": {
       "set-type": "Xếp hàng đổi kiểu",
