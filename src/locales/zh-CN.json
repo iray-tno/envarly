@@ -528,5 +528,22 @@
   "value_diff": {
     "unchanged_entries_one": "{{count}} 个条目未更改",
     "unchanged_entries_other": "{{count}} 个条目未更改"
+  },
+  "palette": {
+    "open": "命令面板 (Ctrl+K)",
+    "label": "命令面板",
+    "placeholder": "输入命令或变量名…",
+    "empty": "无结果",
+    "one_result": "1 个结果",
+    "results": "{{n}} 个结果",
+    "group_actions": "操作",
+    "group_variables": "变量 — {{scope}}",
+    "new_variable": "新建变量",
+    "discard_staged": "放弃所有暂存的更改",
+    "show_snapshots": "显示快照",
+    "hide_snapshots": "隐藏快照",
+    "switch_account": "切换到 {{name}}",
+    "var_staged": "{{name}}（已暂存）",
+    "var_staged_delete": "{{name}}（已暂存：删除）"
   }
 }

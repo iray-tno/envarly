@@ -528,5 +528,22 @@
   "value_diff": {
     "unchanged_entries_one": "변경 없음 {{count}}개 항목",
     "unchanged_entries_other": "변경 없음 {{count}}개 항목"
+  },
+  "palette": {
+    "open": "명령 팔레트 (Ctrl+K)",
+    "label": "명령 팔레트",
+    "placeholder": "명령이나 변수 이름 입력…",
+    "empty": "결과 없음",
+    "one_result": "결과 1개",
+    "results": "결과 {{n}}개",
+    "group_actions": "작업",
+    "group_variables": "변수 — {{scope}}",
+    "new_variable": "새 변수",
+    "discard_staged": "스테이징된 변경 모두 취소",
+    "show_snapshots": "스냅샷 표시",
+    "hide_snapshots": "스냅샷 숨기기",
+    "switch_account": "{{name}}(으)로 전환",
+    "var_staged": "{{name}} (스테이징됨)",
+    "var_staged_delete": "{{name}} (삭제 스테이징됨)"
   }
 }

@@ -1,8 +1,10 @@
-import { Main, View } from "@hozo/core";
+import { Main, useCommandShortcut, View } from "@hozo/core";
 import { useMemo, useState } from "react";
+import { api } from "./api";
 import { AppHeader } from "./components/AppHeader/AppHeader";
 import { AppLoading } from "./components/AppLoading/AppLoading";
 import { AppModals } from "./components/AppModals/AppModals";
+import { CommandPalette } from "./components/CommandPalette/CommandPalette";
 import { DetailPanel } from "./components/DetailPanel/DetailPanel";
 import { DiagnosticsPanel } from "./components/DiagnosticsPanel/DiagnosticsPanel";
 import { PathBanner } from "./components/PathBanner/PathBanner";
@@ -25,6 +27,7 @@ import { useStagingHandlers } from "./hooks/useStagingHandlers";
 import { useTheme } from "./hooks/useTheme";
 import { useUpdateCheck } from "./hooks/useUpdateCheck";
 import type { DiagnosticAction, EnvironmentDiagnostic } from "./lib/environmentDiagnostics";
+import { buildPaletteCommands } from "./lib/paletteCommands";
 import { findDeletedReferences } from "./lib/references";
 import { stagedToDiff } from "./lib/stagedToDiff";
 import type { TransferMode } from "./lib/varTransfer";
@@ -49,6 +52,7 @@ export default function App() {
   const [dialog, setDialog] = useState<Dialog>(null);
   const [snapshotsOpen, setSnapshotsOpen] = useState(false);
   const [transfer, setTransfer] = useState<{ source: EnvVar; mode: TransferMode } | null>(null);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const diagnostics = useDiagnostics(vars);
 
   const {
@@ -121,6 +125,10 @@ export default function App() {
         : null;
 
   useKeyboardShortcuts(undo, redo, localUndoRef);
+  // Ctrl+K opens the palette; not over another dialog, which owns the keyboard.
+  useCommandShortcut(() => setPaletteOpen(true), {
+    enabled: !initializing && dialog === null && transfer === null,
+  });
 
   const updateInfo = useUpdateCheck();
 
@@ -194,6 +202,36 @@ export default function App() {
     }
   };
 
+  const paletteCommands = paletteOpen
+    ? buildPaletteCommands(
+        {
+          vars: effectiveVars,
+          staged,
+          diffCount: diffEntries.length,
+          elevated,
+          snapshotsOpen,
+          theme,
+          accounts,
+          selectedAccount,
+          onNewVar: () => setDialog("newvar"),
+          onApplyStaged: () => setDialog("staged"),
+          onDiscardStaged: handleClearStaged,
+          onRefresh: handleRefresh,
+          onShowChanges: () => setDialog("changes"),
+          onImportExport: () => setDialog("importexport"),
+          onCheckCommand: () => setDialog("checkcommand"),
+          onEffectiveEnv: () => setDialog("effective"),
+          onToggleSnapshots: () => setSnapshotsOpen((o) => !o),
+          onToggleTheme: toggleTheme,
+          onLicenses: () => setDialog("licenses"),
+          onRestartAsAdmin: () => api.restartAsAdmin(),
+          onSelectAccount: handleSelectAccount,
+          onSelectVar: setSelected,
+        },
+        t,
+      )
+    : [];
+
   if (initializing) {
     return (
       <ThemeContext.Provider value={theme}>
@@ -221,6 +259,7 @@ export default function App() {
           onToggleSnapshots={() => setSnapshotsOpen((o) => !o)}
           onToggleTheme={toggleTheme}
           onLicenses={() => setDialog("licenses")}
+          onOpenPalette={() => setPaletteOpen(true)}
           updateInfo={updateInfo}
           accounts={accounts}
           selectedAccount={selectedAccount}
@@ -331,6 +370,12 @@ export default function App() {
             setSelected(v);
             setDialog(null);
           }}
+        />
+
+        <CommandPalette
+          open={paletteOpen}
+          onOpenChange={setPaletteOpen}
+          commands={paletteCommands}
         />
       </View>
     </ThemeContext.Provider>

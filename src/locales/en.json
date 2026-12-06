@@ -532,5 +532,22 @@
   "value_diff": {
     "unchanged_entries_one": "{{count}} unchanged entry",
     "unchanged_entries_other": "{{count}} unchanged entries"
+  },
+  "palette": {
+    "open": "Command palette (Ctrl+K)",
+    "label": "Command palette",
+    "placeholder": "Type a command or a variable name…",
+    "empty": "No results",
+    "one_result": "1 result",
+    "results": "{{n}} results",
+    "group_actions": "Actions",
+    "group_variables": "Variables — {{scope}}",
+    "new_variable": "New variable",
+    "discard_staged": "Discard all staged changes",
+    "show_snapshots": "Show snapshots",
+    "hide_snapshots": "Hide snapshots",
+    "switch_account": "Switch to {{name}}",
+    "var_staged": "{{name}} (staged)",
+    "var_staged_delete": "{{name}} (staged: delete)"
   }
 }
