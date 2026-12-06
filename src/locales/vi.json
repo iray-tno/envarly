@@ -31,7 +31,7 @@
       "effective-path-too-long": "khi gộp với PATH của System sẽ mở rộng thành {{detail}} ký tự; một số chương trình cũ chỉ đọc 4.095 ký tự đầu.",
       "environment-block-too-large": "là biến lớn nhất trong môi trường có tổng {{detail}} ký tự, gần giới hạn 32.767 ký tự của một tiến trình.",
       "malformed-path-quote": "có mục PATH đặt dấu ngoặc kép sai: {{detail}}",
-      "empty-path-segment": "có mục PATH rỗng (dấu chấm phẩy ở đầu, ở cuối hoặc lặp lại).",
+      "empty-path-segment": "có mục PATH rỗng (dấu chấm phẩy ở đầu hoặc lặp lại).",
       "cross-scope-duplicate-path-entry": "lặp lại một mục mà PATH của System đã có, nên bản này không bao giờ được tìm tới: {{detail}}"
     },
     "action": {
