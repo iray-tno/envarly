@@ -1,6 +1,7 @@
 import { Text } from "@hozo/core";
 import type { StagedChange } from "../../hooks/useStaged";
 import { cn } from "../../lib/cn";
+import type { ScopeOverride } from "../../lib/effectiveEnv";
 import type { SecretInfo } from "../../lib/secrets";
 import type { EnvVar } from "../../types";
 import { Icon } from "../ui/Icon";
@@ -13,6 +14,9 @@ interface Props {
   secret: SecretInfo | null;
   stagedChange: StagedChange | undefined;
   copiedKey: string | null;
+  /** Set when a same-named variable in the other scope hides this one, or is hidden by it. */
+  override?: ScopeOverride | null;
+  overrideLabel?: string;
   onSelect: () => void;
   onKeyDown: (e: React.KeyboardEvent) => void;
   onCopy: () => void;
@@ -27,6 +31,8 @@ export function SidebarRow({
   secret,
   stagedChange,
   copiedKey,
+  override = null,
+  overrideLabel,
   onSelect,
   onKeyDown,
   onCopy,
@@ -56,9 +62,25 @@ export function SidebarRow({
           "focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset",
         )}
       >
-        <Text className={cn("flex-1 font-mono text-sm truncate", isDelete && "line-through")}>
+        <Text
+          className={cn(
+            "flex-1 font-mono text-sm truncate",
+            isDelete && "line-through",
+            override?.kind === "overridden" && !isSelected && "text-dim",
+          )}
+        >
           {v.name}
         </Text>
+        {override && (
+          <span
+            data-testid={`sidebar-override-${override.kind}`}
+            title={overrideLabel}
+            className="text-[10px] leading-none text-dim shrink-0"
+          >
+            <span aria-hidden="true">{override.kind === "overrides" ? "↑" : "↓"}</span>
+            <span className="sr-only">{overrideLabel}</span>
+          </span>
+        )}
         {secret && !isDelete && (
           <span
             title={secret.label}

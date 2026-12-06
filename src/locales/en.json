@@ -53,7 +53,8 @@
     "update_available_title": "A new version of Envarly is available. Click to view the release.",
     "more_options": "More options",
     "light_mode": "Switch to light mode",
-    "dark_mode": "Switch to dark mode"
+    "dark_mode": "Switch to dark mode",
+    "effective_env": "Effective env"
   },
   "path_banner": {
     "prefix": "Envarly is not in your {{scope}} PATH — add it to run",
@@ -91,7 +92,11 @@
     "meta_expanded": "Expanded",
     "meta_original": "Original",
     "confirm_delete": "Stage \"{{name}}\" for deletion from {{scope}} environment?",
-    "meta_referenced_by": "Used by"
+    "meta_referenced_by": "Used by",
+    "meta_overrides": "Overrides",
+    "meta_overridden_by": "Hidden by",
+    "override_hidden_value": "Hidden value: {{value}}",
+    "override_not_used": "Not used by new processes"
   },
   "account_picker": {
     "aria_label": "Account",
@@ -109,7 +114,9 @@
     "loading": "Loading…",
     "empty": "No variables found",
     "new_var": "New variable",
-    "resize": "Resize sidebar"
+    "resize": "Resize sidebar",
+    "overrides": "Overrides the {{scope}} variable",
+    "overridden": "Overridden by the {{scope}} variable"
   },
   "new_var": {
     "name": "Name",
@@ -164,7 +171,8 @@
     "external_changes": "External changes detected ({{count}})",
     "new_var": "New variable",
     "licenses": "Open Source Licenses",
-    "check_command": "Check Command"
+    "check_command": "Check Command",
+    "effective_env": "Effective environment"
   },
   "diff": {
     "title": "External changes detected",
@@ -291,6 +299,18 @@
     "full_path_active": "This exact file is the one that runs.",
     "full_path_shadowed": "This file exists but is shadowed by {{directory}}\\{{file}}.",
     "full_path_not_on_path": "This file's directory isn't on the effective PATH — {{directory}}\\{{file}} runs instead when you type \"{{name}}\"."
+  },
+  "effective": {
+    "intro": "What a newly started program receives: personal variables replace System ones of the same name, and PATH is System PATH followed by the personal PATH. Staged edits are included. Read-only — click a row to edit the variable it comes from.",
+    "view": "View",
+    "tab_vars": "Variables",
+    "tab_path": "PATH order",
+    "filter": "Filter",
+    "merged": "Merged",
+    "no_path": "PATH is not set.",
+    "overrides": "Overrides {{scope}}: {{value}}",
+    "open_path": "Open the {{scope}} PATH",
+    "duplicate_of": "Duplicate of #{{position}}, never reached"
   },
   "env_desc": {
     "categories": {

@@ -4,6 +4,7 @@ import { useI18n } from "../../hooks/useI18n";
 import { useLocalHistory } from "../../hooks/useLocalHistory";
 import type { StagedChange } from "../../hooks/useStaged";
 import { stagedKey } from "../../hooks/useStaged";
+import { findOverride } from "../../lib/effectiveEnv";
 import { lookupEnvDescription } from "../../lib/envDescriptions";
 import { resolveEnvValueKind } from "../../lib/envValueKind";
 import { findReferrers } from "../../lib/references";
@@ -112,6 +113,11 @@ export function DetailPanel({
   const referrers = useMemo(
     () => (variableName ? findReferrers(allVars, variableName) : []),
     [allVars, variableName],
+  );
+
+  const override = useMemo(
+    () => (variable ? findOverride(allVars, variable) : null),
+    [allVars, variable],
   );
 
   if (!variable) {
@@ -349,6 +355,7 @@ export function DetailPanel({
               isStagedSet && stagedChange.originalValue !== null ? stagedChange.originalValue : null
             }
             referrers={referrers}
+            override={override}
             onSelectVar={onSelectVar}
           />
         </View>

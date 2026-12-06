@@ -211,4 +211,25 @@ describe("Sidebar", () => {
     expect(screen.getByRole("radio", { name: /alice/i })).toBeInTheDocument();
     expect(screen.queryByRole("radio", { name: /^user/i })).not.toBeInTheDocument();
   });
+
+  it("marks a name set in both scopes, but not PATH", () => {
+    render(
+      <Sidebar
+        vars={[...vars, makeVar("JAVA_HOME", "System"), makeVar("PATH", "System")]}
+        selected={null}
+        onSelect={vi.fn()}
+        onCreateNew={vi.fn()}
+        loading={false}
+        staged={noStaged}
+        personalScope="User"
+      />,
+    );
+    expect(screen.getByTestId("sidebar-override-overrides")).toHaveTextContent(
+      "Overrides the System variable",
+    );
+    expect(screen.getByTestId("sidebar-override-overridden")).toHaveTextContent(
+      "Overridden by the User variable",
+    );
+    expect(screen.getAllByTestId(/sidebar-override-/)).toHaveLength(2);
+  });
 });

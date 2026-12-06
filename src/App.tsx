@@ -29,7 +29,15 @@ import { findDeletedReferences } from "./lib/references";
 import { stagedToDiff } from "./lib/stagedToDiff";
 import type { EnvVar, VarScope } from "./types";
 
-type Dialog = "importexport" | "changes" | "staged" | "licenses" | "newvar" | "checkcommand" | null;
+type Dialog =
+  | "importexport"
+  | "changes"
+  | "staged"
+  | "licenses"
+  | "newvar"
+  | "checkcommand"
+  | "effective"
+  | null;
 
 export default function App() {
   const { t } = useI18n();
@@ -204,6 +212,7 @@ export default function App() {
           onShowChanges={() => setDialog("changes")}
           onImportExport={() => setDialog("importexport")}
           onCheckCommand={() => setDialog("checkcommand")}
+          onEffectiveEnv={() => setDialog("effective")}
           onToggleSnapshots={() => setSnapshotsOpen((o) => !o)}
           onToggleTheme={toggleTheme}
           onLicenses={() => setDialog("licenses")}
@@ -303,6 +312,10 @@ export default function App() {
           personalScope={personalScope}
           personalScopeLabel={selectedAccount?.username}
           onNewVarStage={handleNewVarStage}
+          onSelectVar={(v) => {
+            setSelected(v);
+            setDialog(null);
+          }}
         />
       </View>
     </ThemeContext.Provider>

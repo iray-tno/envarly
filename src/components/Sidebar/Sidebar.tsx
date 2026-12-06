@@ -5,6 +5,7 @@ import { useResizableWidth } from "../../hooks/useResizableWidth";
 import type { StagedChange } from "../../hooks/useStaged";
 import { stagedKey } from "../../hooks/useStaged";
 import { cn } from "../../lib/cn";
+import { findOverride } from "../../lib/effectiveEnv";
 import { resolveSecret } from "../../lib/secrets";
 import type { EnvVar, VarScope } from "../../types";
 import { Icon } from "../ui/Icon";
@@ -101,6 +102,20 @@ export function Sidebar({
         });
     }
   }, [filtered, sortBy, staged]);
+
+  const overrides = useMemo(
+    () => new Map(vars.map((v) => [stagedKey(v.name, v.scope), findOverride(vars, v)] as const)),
+    [vars],
+  );
+  const overrideLabel = (override: ReturnType<typeof findOverride> | undefined) =>
+    override
+      ? t(override.kind === "overrides" ? "sidebar.overrides" : "sidebar.overridden", {
+          scope:
+            override.other.scope === "OtherUser"
+              ? (personalScopeLabel ?? "OtherUser")
+              : override.other.scope,
+        })
+      : undefined;
 
   const countFor = (scope: VarScope) => vars.filter((v) => v.scope === scope).length;
   const secretCount = vars.filter((v) => resolveSecret(v.name, v.value) !== null).length;
@@ -226,6 +241,8 @@ export function Sidebar({
                   secret={resolveSecret(v.name, v.value)}
                   stagedChange={staged.get(key)}
                   copiedKey={copiedKey}
+                  override={overrides.get(key)}
+                  overrideLabel={overrideLabel(overrides.get(key))}
                   onSelect={() => onSelect(v)}
                   onKeyDown={handleKeyDown}
                   onCopy={() => handleCopy(v.value, key)}

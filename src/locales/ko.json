@@ -53,7 +53,8 @@
     "update_available_title": "새 버전의 Envarly를 사용할 수 있습니다. 클릭하면 릴리스를 확인할 수 있습니다.",
     "more_options": "더 보기",
     "light_mode": "라이트 모드로 전환",
-    "dark_mode": "다크 모드로 전환"
+    "dark_mode": "다크 모드로 전환",
+    "effective_env": "유효 환경"
   },
   "path_banner": {
     "prefix": "Envarly가 {{scope}} PATH에 없습니다 — 터미널에서",
@@ -91,7 +92,11 @@
     "meta_expanded": "확장된 값",
     "meta_original": "원래 값",
     "confirm_delete": "\"{{name}}\"을(를) {{scope}} 환경에서 삭제하도록 스테이징하시겠습니까?",
-    "meta_referenced_by": "참조 위치"
+    "meta_referenced_by": "참조 위치",
+    "meta_overrides": "덮어씀",
+    "meta_overridden_by": "가려짐",
+    "override_hidden_value": "가려진 값: {{value}}",
+    "override_not_used": "새 프로세스에서 사용되지 않음"
   },
   "account_picker": {
     "aria_label": "계정",
@@ -109,7 +114,9 @@
     "loading": "불러오는 중…",
     "empty": "변수를 찾을 수 없습니다",
     "new_var": "새 변수",
-    "resize": "사이드바 너비 조절"
+    "resize": "사이드바 너비 조절",
+    "overrides": "{{scope}} 변수를 덮어씁니다",
+    "overridden": "{{scope}} 변수에 의해 덮어써졌습니다"
   },
   "new_var": {
     "name": "이름",
@@ -163,7 +170,8 @@
     "external_changes": "외부 변경 감지됨 ({{count}}건)",
     "new_var": "새 변수",
     "licenses": "오픈소스 라이선스",
-    "check_command": "명령어 확인"
+    "check_command": "명령어 확인",
+    "effective_env": "유효 환경"
   },
   "diff": {
     "title": "외부 변경 감지됨",
@@ -287,6 +295,18 @@
     "full_path_active": "바로 이 파일이 실행됩니다.",
     "full_path_shadowed": "이 파일은 존재하지만 {{directory}}\\{{file}}에 가려져 있습니다.",
     "full_path_not_on_path": "이 파일의 디렉터리는 유효 PATH에 없습니다 — \"{{name}}\"을(를) 입력하면 대신 {{directory}}\\{{file}}이(가) 실행됩니다."
+  },
+  "effective": {
+    "intro": "새로 시작한 프로그램이 받는 환경입니다. 이름이 같으면 개인 변수가 System 변수를 대체하고, PATH는 System PATH 뒤에 개인 PATH가 이어집니다. 스테이징된 변경도 포함됩니다. 읽기 전용이며, 행을 클릭하면 원래 변수를 엽니다.",
+    "view": "보기",
+    "tab_vars": "변수",
+    "tab_path": "PATH 순서",
+    "filter": "필터",
+    "merged": "병합",
+    "no_path": "PATH가 설정되어 있지 않습니다.",
+    "overrides": "{{scope}} 덮어씀: {{value}}",
+    "open_path": "{{scope}} PATH 열기",
+    "duplicate_of": "#{{position}}와 중복, 검색되지 않음"
   },
   "env_desc": {
     "categories": {
