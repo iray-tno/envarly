@@ -1,17 +1,31 @@
 import { Details, Paragraph, Summary, Text, View } from "@hozo/core";
 import { useI18n } from "../../hooks/useI18n";
 import type { DiagnosticAction, EnvironmentDiagnostic } from "../../lib/environmentDiagnostics";
+import type { VarScope } from "../../types";
 import { Badge } from "../ui/Badge";
 import { Button } from "../ui/Button";
 import { Icon } from "../ui/Icon";
 
+const BADGE_VARIANT = {
+  User: "user",
+  System: "system",
+  OtherUser: "otherUser",
+} as const satisfies Record<VarScope, string>;
+
 interface Props {
   diagnostics: EnvironmentDiagnostic[];
   elevated: boolean;
+  /** Label for the OtherUser scope (the selected account's name). */
+  personalScopeLabel?: string;
   onStageAction: (diagnostic: EnvironmentDiagnostic, action: DiagnosticAction) => void;
 }
 
-export function DiagnosticsPanel({ diagnostics, elevated, onStageAction }: Props) {
+export function DiagnosticsPanel({
+  diagnostics,
+  elevated,
+  personalScopeLabel,
+  onStageAction,
+}: Props) {
   const { t } = useI18n();
   if (diagnostics.length === 0) return null;
 
@@ -41,8 +55,10 @@ export function DiagnosticsPanel({ diagnostics, elevated, onStageAction }: Props
               key={diagnostic.id}
               className="flex flex-row items-start gap-3 px-4 py-2 border-b border-rim-subtle last:border-0"
             >
-              <Badge variant={diagnostic.scope === "User" ? "user" : "system"}>
-                {diagnostic.scope}
+              <Badge variant={BADGE_VARIANT[diagnostic.scope]}>
+                {diagnostic.scope === "OtherUser"
+                  ? (personalScopeLabel ?? diagnostic.scope)
+                  : diagnostic.scope}
               </Badge>
               <View className="block min-w-0 flex-1">
                 <Paragraph className="text-xs text-fg">

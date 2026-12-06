@@ -3,11 +3,12 @@ import type { EnvVar, VarScope } from "../types";
 /**
  * How Windows combines User and System variables for a newly started process:
  * a personal variable (User, or OtherUser in account-switch mode) replaces the
- * System one of the same name, except PATH, which is System PATH followed by
- * the personal PATH. Names compare case-insensitively.
+ * System one of the same name, except PATH, LIBPATH and OS2LIBPATH, which are
+ * the System value followed by the personal one. Names compare
+ * case-insensitively.
  */
 
-const CONCATENATED = new Set(["PATH"]);
+const CONCATENATED = new Set(["PATH", "LIBPATH", "OS2LIBPATH"]);
 
 const isPersonal = (scope: VarScope) => scope !== "System";
 const upper = (name: string) => name.toUpperCase();
@@ -24,7 +25,8 @@ export interface ScopeOverride {
 }
 
 /** Whether `variable` overrides, or is overridden by, a same-named variable
- * in the other scope. PATH is combined rather than overridden, so never. */
+ * in the other scope. PATH, LIBPATH and OS2LIBPATH are combined rather than
+ * overridden, so never. */
 export function findOverride(vars: EnvVar[], variable: EnvVar): ScopeOverride | null {
   if (isConcatenated(variable.name)) return null;
   const name = upper(variable.name);
@@ -37,7 +39,8 @@ export function findOverride(vars: EnvVar[], variable: EnvVar): ScopeOverride | 
 export interface EffectiveVar {
   name: string;
   value: string;
-  /** Where the value comes from; "Merged" for PATH set in both scopes. */
+  /** Where the value comes from; "Merged" for a combined variable (such
+   * as PATH) set in both scopes. */
   source: VarScope | "Merged";
   /** The variables that make up the value, System first. */
   from: EnvVar[];
@@ -111,7 +114,7 @@ function folderKey(entry: string): string {
 /** PATH in the order folders are searched: System PATH, then personal PATH.
  * Empty entries are left out. */
 export function effectivePath(vars: EnvVar[]): EffectivePathEntry[] {
-  const paths = vars.filter((v) => isConcatenated(v.name));
+  const paths = vars.filter((v) => upper(v.name) === "PATH");
   const ordered = [
     ...paths.filter((v) => v.scope === "System"),
     ...paths.filter((v) => isPersonal(v.scope)),

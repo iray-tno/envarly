@@ -97,3 +97,26 @@ describe("effectivePath", () => {
     expect(entries.map((e) => e.duplicateOf)).toEqual([null, null, 1, null, 2]);
   });
 });
+
+describe("LIBPATH and OS2LIBPATH", () => {
+  const vars = [
+    v("LIBPATH", "System", "C:\\syslib"),
+    v("libpath", "User", "C:\\mylib"),
+    v("OS2LIBPATH", "System", "C:\\os2"),
+    v("OS2LIBPATH", "User", "C:\\myos2"),
+    v("PATH", "System", "C:\\Windows"),
+  ];
+
+  it("combines them like PATH instead of overriding", () => {
+    expect(findOverride(vars, vars[1])).toBeNull();
+    const merged = effectiveEnvironment(vars).filter((e) => e.source === "Merged");
+    expect(merged.map((e) => [e.name, e.value])).toEqual([
+      ["LIBPATH", "C:\\syslib;C:\\mylib"],
+      ["OS2LIBPATH", "C:\\os2;C:\\myos2"],
+    ]);
+  });
+
+  it("keeps them out of the PATH search order", () => {
+    expect(effectivePath(vars).map((e) => e.value)).toEqual(["C:\\Windows"]);
+  });
+});
