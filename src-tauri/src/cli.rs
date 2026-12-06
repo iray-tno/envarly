@@ -1,6 +1,6 @@
 //! CLI subcommands. No subcommand → the caller launches the GUI instead.
 //!
-//! `get`/`list`/`export` are read-only. `import`/`set`/`delete` can write to
+//! `get`/`list`/`export`/`doctor` are read-only. `import`/`set`/`delete` can write to
 //! the registry, but are dry-run by default and only do so when `--apply` is
 //! passed.
 
@@ -88,6 +88,13 @@ enum Command {
         /// only prints what would change.
         #[arg(long)]
         apply: bool,
+    },
+    /// Report problems in User and System variables, the same ones the GUI
+    /// shows (read-only). Exits with 2 when any needs attention, so scripts
+    /// and CI can fail on it.
+    Doctor {
+        #[arg(long, value_enum, default_value_t = ListFormat::Text)]
+        format: ListFormat,
     },
     /// Internal: remove Envarly install directory from PATH. Called by the uninstaller.
     #[command(name = "path-cleanup", hide = true)]
@@ -226,6 +233,25 @@ fn execute(command: Command) -> Result<(), crate::error::EnvarlyError> {
                         println!("[{}] {}={}", tag, v.name, v.value);
                     }
                 }
+            }
+        }
+
+        Command::Doctor { format } => {
+            use crate::diagnostics::{self, Severity};
+
+            let vars = env_store::read_all()?;
+            let unsupported = env_store::read_unsupported_values()?;
+            let found = diagnostics::diagnose(
+                &vars,
+                &unsupported,
+                &crate::commands::diagnostics::SystemHost,
+            );
+            match format {
+                ListFormat::Json => println!("{}", serde_json::to_string_pretty(&found)?),
+                ListFormat::Text => print!("{}", diagnostics::format_text(&found)),
+            }
+            if found.iter().any(|d| d.severity == Severity::Attention) {
+                std::process::exit(2);
             }
         }
 
