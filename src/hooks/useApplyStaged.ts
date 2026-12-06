@@ -72,8 +72,10 @@ export function useApplyStaged({
           );
       }
       await api.applyEnvChanges(changes);
-      clearStaged();
+      // Reload first: clearing the staged edits while the old values are
+      // still loaded would show those old values for a moment.
       await refresh();
+      clearStaged();
       try {
         baselineRef.current = await api.getRegistrySnapshot();
       } catch {}

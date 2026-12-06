@@ -137,31 +137,32 @@ Non-Windows builds (CI) use a passthrough (no encryption) so tests can run witho
 
 ### Automatic snapshots
 
-`apply_env_changes` saves a snapshot labelled `auto: before apply` before writing anything, and aborts the apply if that save fails. The label marks the snapshot as automatic; renaming one makes it a manual snapshot.
+`apply_env_changes` (and the CLI's `--apply`) saves a snapshot labelled `auto: before apply` before writing anything, and aborts the apply if that save fails. The label marks the snapshot as automatic; renaming one makes it a manual snapshot.
 
 - If the newest snapshot already holds the same environment, no file is added. An automatic one has its `createdAt` moved to now; a manual one is left untouched.
 - Only the newest `AUTO_KEEP` (20) automatic snapshots are kept; older ones are deleted after a new one is saved. Manual snapshots are never deleted automatically. A failed prune does not stop the apply.
 
 ### Versioning
 
-The JSON payload contains a `version` field. Current version is **1**.
+The JSON payload contains a `version` field. Current version is **2**.
 
 | Version | Format | Notes |
 |---------|--------|-------|
 | 0 | Plaintext `.json` | Pre-encryption era; `.snap` filter ignores these files |
-| 1 | DPAPI-encrypted `.snap` | Current |
+| 1 | DPAPI-encrypted `.snap` | Values are plain strings; read through `LegacySnapshotMeta` as kind `String` |
+| 2 | DPAPI-encrypted `.snap` | Each value is `{ value, kind }` (`String` / `ExpandString`); current |
 
 **Migration policy:**
 
-- Reading: check `meta.version` in `read_snap`. If `version == 0`, the file has the old extension (`.json`) and will never be listed since `list_snapshots_from` filters for `.snap`. No active migration needed.
-- Writing: always write `SNAPSHOT_FORMAT_VERSION` (currently 1).
+- Reading: `read_snap` parses the current shape and falls back to `LegacySnapshotMeta` for version 1 (string values). If `version == 0`, the file has the old extension (`.json`) and will never be listed since `list_snapshots_from` filters for `.snap`. No active migration needed.
+- Writing: always write `SNAPSHOT_FORMAT_VERSION` (currently 2).
 - On format change: increment `SNAPSHOT_FORMAT_VERSION`, add a migration branch in `read_snap` that converts the old shape to the current struct before returning it. Keep the constant and the version history table above up to date.
 
-### Struct shape (v1)
+### Struct shape (v2)
 
 ```json
 {
-  "version": 1,
+  "version": 2,
   "id": "20240615T120000Z",
   "createdAt": "2024-06-15T12:00:00Z",
   "label": "before npm install",
