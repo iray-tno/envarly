@@ -213,7 +213,8 @@
     "result_one": "{{count}} variable staged{{extra}}. Use \"Apply staged\" to commit.",
     "result_other": "{{count}} variables staged{{extra}}. Use \"Apply staged\" to commit.",
     "result_extra_one": " (+{{count}} deletion staged)",
-    "result_extra_other": " (+{{count}} deletions staged)"
+    "result_extra_other": " (+{{count}} deletions staged)",
+    "dotenv_scope": "Import into"
   },
   "export": {
     "scope_label": "Scope",

@@ -212,7 +212,8 @@
     "result_one": "Đã xếp hàng {{count}} biến{{extra}}. Dùng \"Áp dụng thay đổi đang chờ\" để lưu.",
     "result_other": "Đã xếp hàng {{count}} biến{{extra}}. Dùng \"Áp dụng thay đổi đang chờ\" để lưu.",
     "result_extra_one": " (kèm {{count}} lượt xóa)",
-    "result_extra_other": " (kèm {{count}} lượt xóa)"
+    "result_extra_other": " (kèm {{count}} lượt xóa)",
+    "dotenv_scope": "Nhập vào"
   },
   "export": {
     "scope_label": "Phạm vi",

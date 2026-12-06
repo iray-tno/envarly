@@ -2,12 +2,14 @@ use crate::error::EnvarlyError;
 use crate::model::{EnvSnapshot, EnvValueKind};
 
 mod ansible;
+mod dotenv;
 mod dsc;
 mod json;
 mod powershell;
 mod reg;
 
 pub use ansible::to_ansible;
+pub use dotenv::{parse_dotenv, to_dotenv};
 pub use dsc::{to_dsc_v2, to_dsc_v3};
 pub use json::{parse_json, to_json};
 pub use powershell::to_ps1;
@@ -79,6 +81,7 @@ pub fn resolve_export(
             "-ansible",
             "Ansible Playbook",
         ),
+        "dotenv" => (to_dotenv(snapshot, scope), "env", "", "dotenv files"),
         _ => (to_json(snapshot, scope), "json", "", "JSON files"),
     };
     FormatSpec {

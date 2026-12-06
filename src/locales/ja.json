@@ -212,7 +212,8 @@
     "result_one": "{{count}} 件の変数をステージしました{{extra}}。コミットするには「ステージを適用」を使用してください。",
     "result_other": "{{count}} 件の変数をステージしました{{extra}}。コミットするには「ステージを適用」を使用してください。",
     "result_extra_one": " (削除 {{count}} 件を含む)",
-    "result_extra_other": " (削除 {{count}} 件を含む)"
+    "result_extra_other": " (削除 {{count}} 件を含む)",
+    "dotenv_scope": "取り込み先"
   },
   "export": {
     "scope_label": "スコープ",

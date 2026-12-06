@@ -241,7 +241,8 @@
     "result_extra_one": " (+{{count}} удаление в очереди)",
     "result_extra_few": " (+{{count}} удаления в очереди)",
     "result_extra_many": " (+{{count}} удалений в очереди)",
-    "result_extra_other": " (+{{count}} удалений в очереди)"
+    "result_extra_other": " (+{{count}} удалений в очереди)",
+    "dotenv_scope": "Импортировать в"
   },
   "export": {
     "scope_label": "Область",

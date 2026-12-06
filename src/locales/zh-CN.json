@@ -212,7 +212,8 @@
     "result_one": "已暂存 {{count}} 个变量{{extra}}。使用“应用已暂存的更改”以提交。",
     "result_other": "已暂存 {{count}} 个变量{{extra}}。使用“应用已暂存的更改”以提交。",
     "result_extra_one": "（另暂存 {{count}} 项删除）",
-    "result_extra_other": "（另暂存 {{count}} 项删除）"
+    "result_extra_other": "（另暂存 {{count}} 项删除）",
+    "dotenv_scope": "导入到"
   },
   "export": {
     "scope_label": "作用域",

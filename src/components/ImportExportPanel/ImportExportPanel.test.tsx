@@ -282,3 +282,29 @@ describe("ImportExportPanel — Import tab", () => {
     await waitFor(() => expect(screen.getByText(/sensitive data/i)).toBeInTheDocument());
   });
 });
+
+describe("ImportExportPanel — .env import", () => {
+  it("imports a .env file into the scope picked for it", async () => {
+    vi.mocked(api.parseImport).mockResolvedValueOnce({
+      user: { GREETING: { value: "hi", kind: null } },
+      system: {},
+    });
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    const onStage = vi.fn();
+    const user = userEvent.setup();
+    render(<ImportExportPanel onStage={onStage} />);
+    await user.click(screen.getByRole("radio", { name: /^import$/i }));
+    await user.click(screen.getByRole("radio", { name: ".env" }));
+    await user.click(screen.getByRole("radio", { name: "System" }));
+    fireEvent.change(screen.getByPlaceholderText(/paste file contents/i), {
+      target: { value: "GREETING=hi" },
+    });
+    await user.click(screen.getByRole("button", { name: /^parse$/i }));
+    expect(api.parseImport).toHaveBeenCalledWith("GREETING=hi", "dotenv");
+    await user.click(await screen.findByRole("button", { name: /stage 1 variable/i }));
+    expect(onStage).toHaveBeenCalledWith(
+      [{ name: "GREETING", scope: "System", value: "hi", valueKind: null }],
+      [],
+    );
+  });
+});
