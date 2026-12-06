@@ -241,7 +241,8 @@
     "result_extra_one": " (+{{count}} удаление в очереди)",
     "result_extra_few": " (+{{count}} удаления в очереди)",
     "result_extra_many": " (+{{count}} удалений в очереди)",
-    "result_extra_other": " (+{{count}} удалений в очереди)"
+    "result_extra_other": " (+{{count}} удалений в очереди)",
+    "dotenv_scope": "Импортировать в"
   },
   "export": {
     "scope_label": "Область",
@@ -574,5 +575,22 @@
     "unchanged_entries_few": "{{count}} записи без изменений",
     "unchanged_entries_many": "{{count}} записей без изменений",
     "unchanged_entries_other": "{{count}} записей без изменений"
+  },
+  "palette": {
+    "open": "Палитра команд (Ctrl+K)",
+    "label": "Палитра команд",
+    "placeholder": "Введите команду или имя переменной…",
+    "empty": "Ничего не найдено",
+    "one_result": "1 результат",
+    "results": "Результатов: {{n}}",
+    "group_actions": "Действия",
+    "group_variables": "Переменные — {{scope}}",
+    "new_variable": "Новая переменная",
+    "discard_staged": "Отменить все подготовленные изменения",
+    "show_snapshots": "Показать снимки",
+    "hide_snapshots": "Скрыть снимки",
+    "switch_account": "Переключиться на {{name}}",
+    "var_staged": "{{name}} (подготовлено)",
+    "var_staged_delete": "{{name}} (подготовлено удаление)"
   }
 }

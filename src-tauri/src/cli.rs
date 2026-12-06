@@ -48,7 +48,7 @@ enum Command {
     /// by default — nothing is written to the registry unless --apply is
     /// passed.
     Import {
-        /// Path to a previously exported .json or .reg file
+        /// Path to a previously exported .json, .reg or .env file
         file: std::path::PathBuf,
         #[arg(long, value_enum, default_value_t = ImportFormat::Json)]
         format: ImportFormat,
@@ -122,6 +122,9 @@ enum ExportFormat {
     DscV2,
     DscV3,
     Ansible,
+    /// .env (KEY=VALUE); also accepted as `env`
+    #[value(alias = "env")]
+    Dotenv,
 }
 
 #[derive(Clone, ValueEnum, Default)]
@@ -129,6 +132,10 @@ enum ImportFormat {
     #[default]
     Json,
     Reg,
+    /// .env (KEY=VALUE); also accepted as `env`. Has no scopes: imported
+    /// into User, or System with --scope system.
+    #[value(alias = "env")]
+    Dotenv,
 }
 
 #[derive(Clone, ValueEnum, Default)]
@@ -244,6 +251,7 @@ fn execute(command: Command) -> Result<(), crate::error::EnvarlyError> {
                 ExportFormat::DscV2 => export::to_dsc_v2(&snapshot, export_scope),
                 ExportFormat::DscV3 => export::to_dsc_v3(&snapshot, export_scope),
                 ExportFormat::Ansible => export::to_ansible(&snapshot, export_scope),
+                ExportFormat::Dotenv => export::to_dotenv(&snapshot, export_scope),
             };
             match output {
                 Some(path) => std::fs::write(&path, content.as_bytes())
@@ -266,6 +274,18 @@ fn execute(command: Command) -> Result<(), crate::error::EnvarlyError> {
             let imported = match format {
                 ImportFormat::Json => export::parse_json(&content)?,
                 ImportFormat::Reg => export::parse_reg(&content)?,
+                ImportFormat::Dotenv => {
+                    let vars = export::parse_dotenv(&content)?;
+                    let (user, system) = match scope {
+                        ScopeArg::System => (std::collections::HashMap::new(), vars),
+                        _ => (vars, std::collections::HashMap::new()),
+                    };
+                    EnvSnapshot {
+                        user,
+                        system,
+                        other_user: None,
+                    }
+                }
             };
             let current = env_store::read_snapshot()?;
             let scopes: Vec<VarScope> = match scope {

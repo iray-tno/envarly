@@ -24,6 +24,7 @@ interface AppHeaderProps {
   onToggleSnapshots: () => void;
   onToggleTheme: () => void;
   onLicenses: () => void;
+  onOpenPalette: () => void;
   updateInfo: UpdateInfo | null;
   accounts: LocalAccount[];
   selectedAccount: LocalAccount | null;
@@ -47,6 +48,7 @@ export function AppHeader({
   onToggleSnapshots,
   onToggleTheme,
   onLicenses,
+  onOpenPalette,
   updateInfo,
   accounts,
   selectedAccount,
@@ -128,6 +130,16 @@ export function AppHeader({
         className="ml-auto flex flex-row shrink items-center gap-2"
         style={{ WebkitAppRegion: "no-drag" } as React.CSSProperties}
       >
+        <Button
+          variant="ghost"
+          size="xs"
+          onClick={onOpenPalette}
+          aria-label={t("palette.open")}
+          title={t("palette.open")}
+          className="font-mono text-dim"
+        >
+          Ctrl+K
+        </Button>
         {!elevated && (
           <Button
             variant="warn"

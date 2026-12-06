@@ -212,7 +212,8 @@
     "result_one": "{{count}} 件の変数をステージしました{{extra}}。コミットするには「ステージを適用」を使用してください。",
     "result_other": "{{count}} 件の変数をステージしました{{extra}}。コミットするには「ステージを適用」を使用してください。",
     "result_extra_one": " (削除 {{count}} 件を含む)",
-    "result_extra_other": " (削除 {{count}} 件を含む)"
+    "result_extra_other": " (削除 {{count}} 件を含む)",
+    "dotenv_scope": "取り込み先"
   },
   "export": {
     "scope_label": "スコープ",
@@ -528,5 +529,22 @@
   "value_diff": {
     "unchanged_entries_one": "変更のない {{count}} エントリ",
     "unchanged_entries_other": "変更のない {{count}} エントリ"
+  },
+  "palette": {
+    "open": "コマンドパレット (Ctrl+K)",
+    "label": "コマンドパレット",
+    "placeholder": "コマンドや変数名を入力…",
+    "empty": "見つかりません",
+    "one_result": "1 件",
+    "results": "{{n}} 件",
+    "group_actions": "操作",
+    "group_variables": "変数 — {{scope}}",
+    "new_variable": "新しい変数",
+    "discard_staged": "ステージした変更をすべて破棄",
+    "show_snapshots": "スナップショットを表示",
+    "hide_snapshots": "スナップショットを隠す",
+    "switch_account": "{{name}} に切り替え",
+    "var_staged": "{{name}}（ステージ済み）",
+    "var_staged_delete": "{{name}}（削除をステージ済み）"
   }
 }

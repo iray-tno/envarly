@@ -13,6 +13,7 @@ import {
   type ExportFormat,
   type FlatVar,
   flattenSnapshot,
+  formatForFile,
   importFormatOptions,
   type MergeStrategy,
   strategyOptions,
@@ -37,6 +38,8 @@ export function ImportTab({ onStage, onStatus }: ImportTabProps) {
   const { t } = useI18n();
   const fileRef = useRef<HTMLInputElement>(null);
   const [format, setFormat] = useState<ExportFormat>("json");
+  // .env has no scopes; its variables go to the scope picked here.
+  const [dotenvScope, setDotenvScope] = useState<"User" | "System">("User");
   const [text, setText] = useState("");
   const [preview, setPreview] = useState<FlatVar[] | null>(null);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
@@ -47,8 +50,7 @@ export function ImportTab({ onStage, onStatus }: ImportTabProps) {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.name.endsWith(".reg")) setFormat("reg");
-    else setFormat("json");
+    setFormat(formatForFile(file.name));
     const reader = new FileReader();
     reader.onload = (ev) => setText((ev.target?.result as string) ?? "");
     reader.readAsText(file, "utf-8");
@@ -66,7 +68,9 @@ export function ImportTab({ onStage, onStatus }: ImportTabProps) {
     onStatus(null);
     try {
       const snap = await api.parseImport(content, format);
-      const vars = flattenSnapshot(snap);
+      const vars = flattenSnapshot(snap).map((v) =>
+        format === "dotenv" ? { ...v, scope: dotenvScope } : v,
+      );
       if (vars.length === 0) {
         onStatus(t("import.no_vars"));
         setPreview(null);
@@ -161,12 +165,32 @@ export function ImportTab({ onStage, onStatus }: ImportTabProps) {
           aria-label="Import format"
           options={importFormatOptions}
           value={format}
-          onChange={setFormat}
+          onChange={(value) => {
+            setFormat(value);
+            setPreview(null);
+          }}
         />
+        {format === "dotenv" && (
+          <View className="flex flex-row items-center gap-2">
+            <Text className="text-xs text-muted">{t("import.dotenv_scope")}</Text>
+            <SegmentedControl
+              aria-label={t("import.dotenv_scope")}
+              options={[
+                { value: "User", label: "User" },
+                { value: "System", label: "System" },
+              ]}
+              value={dotenvScope}
+              onChange={(value) => {
+                setDotenvScope(value);
+                setPreview(null);
+              }}
+            />
+          </View>
+        )}
         <input
           ref={fileRef}
           type="file"
-          accept=".json,.reg"
+          // No filter: .env files are often named .env.local or .env.production.
           className="hidden"
           onChange={handleFileChange}
           aria-label="Import file"

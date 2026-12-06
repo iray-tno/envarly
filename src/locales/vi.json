@@ -212,7 +212,8 @@
     "result_one": "Đã xếp hàng {{count}} biến{{extra}}. Dùng \"Áp dụng thay đổi đang chờ\" để lưu.",
     "result_other": "Đã xếp hàng {{count}} biến{{extra}}. Dùng \"Áp dụng thay đổi đang chờ\" để lưu.",
     "result_extra_one": " (kèm {{count}} lượt xóa)",
-    "result_extra_other": " (kèm {{count}} lượt xóa)"
+    "result_extra_other": " (kèm {{count}} lượt xóa)",
+    "dotenv_scope": "Nhập vào"
   },
   "export": {
     "scope_label": "Phạm vi",
@@ -528,5 +529,22 @@
   "value_diff": {
     "unchanged_entries_one": "{{count}} mục không đổi",
     "unchanged_entries_other": "{{count}} mục không đổi"
+  },
+  "palette": {
+    "open": "Bảng lệnh (Ctrl+K)",
+    "label": "Bảng lệnh",
+    "placeholder": "Nhập lệnh hoặc tên biến…",
+    "empty": "Không có kết quả",
+    "one_result": "1 kết quả",
+    "results": "{{n}} kết quả",
+    "group_actions": "Thao tác",
+    "group_variables": "Biến — {{scope}}",
+    "new_variable": "Biến mới",
+    "discard_staged": "Hủy mọi thay đổi đã chuẩn bị",
+    "show_snapshots": "Hiện ảnh chụp",
+    "hide_snapshots": "Ẩn ảnh chụp",
+    "switch_account": "Chuyển sang {{name}}",
+    "var_staged": "{{name}} (đã chuẩn bị)",
+    "var_staged_delete": "{{name}} (đã chuẩn bị xóa)"
   }
 }
