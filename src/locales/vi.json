@@ -308,6 +308,31 @@
     "open_path": "Mở PATH của {{scope}}",
     "duplicate_of": "Trùng với #{{position}}, không bao giờ được tìm tới"
   },
+  "transfer": {
+    "menu": "Thao tác khác",
+    "rename": "Đổi tên…",
+    "duplicate": "Nhân bản…",
+    "copy_to": "Sao chép sang {{scope}}…",
+    "move_to": "Chuyển sang {{scope}}…",
+    "needs_admin": "Khởi động lại với quyền quản trị để thay đổi biến System",
+    "title_rename": "Đổi tên {{name}}",
+    "title_duplicate": "Nhân bản {{name}}",
+    "title_copy": "Sao chép {{name}}",
+    "title_move": "Chuyển {{name}}",
+    "new_name": "Tên mới",
+    "target_scope": "Đến",
+    "problem_invalid_name": "Hãy nhập tên biến hợp lệ.",
+    "problem_same_name": "Hãy chọn tên khác (tên không phân biệt hoa thường).",
+    "problem_exists": "{{name}} đã có trong {{scope}}.",
+    "summary_rename": "Đưa {{newName}} vào hàng chờ với cùng giá trị và kiểu, và xóa {{name}}.",
+    "summary_duplicate": "Đưa {{newName}} vào hàng chờ với cùng giá trị và kiểu. {{name}} vẫn giữ nguyên.",
+    "summary_copy": "Đưa {{newName}} vào hàng chờ trong {{to}} với cùng giá trị và kiểu. Biến trong {{from}} vẫn giữ nguyên.",
+    "summary_move": "Đưa {{newName}} vào hàng chờ trong {{to}} với cùng giá trị và kiểu, và xóa khỏi {{from}}.",
+    "overwrite_warning": "{{name}} đã có trong {{scope}} và sẽ bị thay thế. Giá trị hiện tại:",
+    "cancel": "Hủy",
+    "stage": "Đưa vào hàng chờ",
+    "stage_overwrite": "Thay thế và đưa vào hàng chờ"
+  },
   "env_desc": {
     "categories": {
       "windows": "Windows",

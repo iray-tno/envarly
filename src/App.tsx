@@ -27,6 +27,7 @@ import { useUpdateCheck } from "./hooks/useUpdateCheck";
 import type { DiagnosticAction, EnvironmentDiagnostic } from "./lib/environmentDiagnostics";
 import { findDeletedReferences } from "./lib/references";
 import { stagedToDiff } from "./lib/stagedToDiff";
+import type { TransferMode } from "./lib/varTransfer";
 import type { EnvVar, VarScope } from "./types";
 
 type Dialog =
@@ -47,6 +48,7 @@ export default function App() {
   const [elevated, setElevated] = useState(false);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [snapshotsOpen, setSnapshotsOpen] = useState(false);
+  const [transfer, setTransfer] = useState<{ source: EnvVar; mode: TransferMode } | null>(null);
   const diagnostics = useDiagnostics(vars);
 
   const {
@@ -56,6 +58,7 @@ export default function App() {
     stageDelete,
     stageImport,
     stageSnapshot,
+    stageTransfer,
     unstage,
     clearStaged,
     restoreStaged,
@@ -129,12 +132,14 @@ export default function App() {
     handleStageImport,
     handleStageSnapshot,
     handleNewVarStage,
+    handleStageTransfer,
   } = useStagingHandlers({
     staged,
     stageSet,
     stageDelete,
     stageImport,
     stageSnapshot,
+    stageTransfer,
     unstage,
     clearStaged,
     restoreStaged,
@@ -279,6 +284,9 @@ export default function App() {
               onStageAddToPath={handleStageAddToPath}
               onRegisterLocalUndo={handleRegisterLocalUndo}
               onSelectVar={setSelected}
+              personalScope={personalScope}
+              personalScopeLabel={selectedAccount?.username}
+              onTransfer={(source, mode) => setTransfer({ source, mode })}
             />
           </View>
 
@@ -312,6 +320,12 @@ export default function App() {
           personalScope={personalScope}
           personalScopeLabel={selectedAccount?.username}
           onNewVarStage={handleNewVarStage}
+          transfer={transfer}
+          onTransferConfirm={(name, scope) => {
+            if (transfer) handleStageTransfer(transfer.source, transfer.mode, name, scope);
+            setTransfer(null);
+          }}
+          onTransferClose={() => setTransfer(null)}
           onSelectVar={(v) => {
             setSelected(v);
             setDialog(null);

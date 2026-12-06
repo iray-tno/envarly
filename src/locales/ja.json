@@ -308,6 +308,31 @@
     "open_path": "{{scope}} の PATH を開く",
     "duplicate_of": "#{{position}} と同じフォルダ（こちらは使われません）"
   },
+  "transfer": {
+    "menu": "その他の操作",
+    "rename": "名前を変更…",
+    "duplicate": "複製…",
+    "copy_to": "{{scope}} にコピー…",
+    "move_to": "{{scope}} に移動…",
+    "needs_admin": "System の変数を変更するには管理者として再起動してください",
+    "title_rename": "{{name}} の名前を変更",
+    "title_duplicate": "{{name}} を複製",
+    "title_copy": "{{name}} をコピー",
+    "title_move": "{{name}} を移動",
+    "new_name": "新しい名前",
+    "target_scope": "移動先",
+    "problem_invalid_name": "有効な変数名を入力してください。",
+    "problem_same_name": "別の名前にしてください（大文字小文字は区別されません）。",
+    "problem_exists": "{{name}} は {{scope}} にすでにあります。",
+    "summary_rename": "同じ値と型で {{newName}} をステージし、{{name}} を削除します。",
+    "summary_duplicate": "同じ値と型で {{newName}} をステージします。{{name}} はそのまま残ります。",
+    "summary_copy": "同じ値と型で {{to}} に {{newName}} をステージします。{{from}} の変数はそのまま残ります。",
+    "summary_move": "同じ値と型で {{to}} に {{newName}} をステージし、{{from}} からは削除します。",
+    "overwrite_warning": "{{name}} は {{scope}} にすでにあり、置き換えられます。現在の値:",
+    "cancel": "キャンセル",
+    "stage": "ステージ",
+    "stage_overwrite": "置き換えてステージ"
+  },
   "env_desc": {
     "categories": {
       "windows": "Windows",

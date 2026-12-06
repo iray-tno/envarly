@@ -308,6 +308,31 @@
     "open_path": "打开 {{scope}} 的 PATH",
     "duplicate_of": "与 #{{position}} 重复，永远不会被搜索到"
   },
+  "transfer": {
+    "menu": "更多操作",
+    "rename": "重命名…",
+    "duplicate": "复制为新变量…",
+    "copy_to": "复制到 {{scope}}…",
+    "move_to": "移动到 {{scope}}…",
+    "needs_admin": "以管理员身份重新启动才能更改 System 变量",
+    "title_rename": "重命名 {{name}}",
+    "title_duplicate": "复制 {{name}} 为新变量",
+    "title_copy": "复制 {{name}}",
+    "title_move": "移动 {{name}}",
+    "new_name": "新名称",
+    "target_scope": "目标",
+    "problem_invalid_name": "请输入有效的变量名。",
+    "problem_same_name": "请换一个名称（名称不区分大小写）。",
+    "problem_exists": "{{scope}} 中已存在 {{name}}。",
+    "summary_rename": "以相同的值和类型暂存 {{newName}}，并删除 {{name}}。",
+    "summary_duplicate": "以相同的值和类型暂存 {{newName}}。{{name}} 保持不变。",
+    "summary_copy": "以相同的值和类型在 {{to}} 中暂存 {{newName}}。{{from}} 中的变量保持不变。",
+    "summary_move": "以相同的值和类型在 {{to}} 中暂存 {{newName}}，并从 {{from}} 中删除。",
+    "overwrite_warning": "{{scope}} 中已存在 {{name}}，将被替换。当前值：",
+    "cancel": "取消",
+    "stage": "暂存",
+    "stage_overwrite": "替换并暂存"
+  },
   "env_desc": {
     "categories": {
       "windows": "Windows",

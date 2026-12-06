@@ -7,6 +7,7 @@ import {
   computeStageImport,
   computeStageSet,
   computeStageSnapshot,
+  computeStageTransfer,
   stagedKey,
 } from "./stagingLogic";
 
@@ -60,6 +61,17 @@ export function useStaged(registryVars: EnvVar[]) {
     [registryByKey],
   );
 
+  /** Stage a rename / duplicate / copy / move in one update. */
+  const stageTransfer = useCallback(
+    (
+      set: { name: string; scope: VarScope; value: string; valueKind: EnvValueKind },
+      removeFrom: { name: string; scope: VarScope } | null,
+    ) => {
+      setStaged((prev) => computeStageTransfer(registryByKey, prev, set, removeFrom));
+    },
+    [registryByKey],
+  );
+
   /** Stage all changes needed to make the registry match a snapshot. */
   const stageSnapshot = useCallback(
     (snap: EnvSnapshot) => {
@@ -98,6 +110,7 @@ export function useStaged(registryVars: EnvVar[]) {
     stageDelete,
     stageImport,
     stageSnapshot,
+    stageTransfer,
     unstage,
     clearStaged,
     restoreStaged,

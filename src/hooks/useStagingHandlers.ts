@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { resolveEnvValueKind } from "../lib/envValueKind";
+import { removesSource, type TransferMode } from "../lib/varTransfer";
 import type { EnvSnapshot, EnvValueKind, EnvValueKindSelection, EnvVar, VarScope } from "../types";
 import type { StagedChange } from "./useStaged";
 import type { Command } from "./useUndoStack";
@@ -25,6 +26,10 @@ interface Params {
     deletes: Array<{ name: string; scope: VarScope }>,
   ) => void;
   stageSnapshot: (snap: EnvSnapshot) => void;
+  stageTransfer: (
+    set: { name: string; scope: VarScope; value: string; valueKind: EnvValueKind },
+    removeFrom: { name: string; scope: VarScope } | null,
+  ) => void;
   unstage: (name: string, scope: VarScope) => void;
   clearStaged: () => void;
   restoreStaged: (map: Map<string, StagedChange>) => void;
@@ -40,6 +45,7 @@ export function useStagingHandlers({
   stageDelete,
   stageImport,
   stageSnapshot,
+  stageTransfer,
   unstage,
   clearStaged,
   restoreStaged,
@@ -172,6 +178,28 @@ export function useStagingHandlers({
     [stageSet, unstage, push, setSelected, setDialog],
   );
 
+  /** Rename / duplicate / copy / move as one undo step, then select the result. */
+  const handleStageTransfer = useCallback(
+    (source: EnvVar, mode: TransferMode, targetName: string, targetScope: VarScope) => {
+      const snapshot = new Map(staged);
+      const set = {
+        name: targetName,
+        scope: targetScope,
+        value: source.value,
+        valueKind: source.valueKind,
+      };
+      const removeFrom = removesSource(mode) ? { name: source.name, scope: source.scope } : null;
+      stageTransfer(set, removeFrom);
+      setSelected({ ...source, name: targetName, scope: targetScope });
+      push({
+        label: `${mode} ${source.name}`,
+        undo: () => restoreStaged(snapshot),
+        redo: () => stageTransfer(set, removeFrom),
+      });
+    },
+    [staged, stageTransfer, restoreStaged, push, setSelected],
+  );
+
   return {
     handleStage,
     handleStageDelete,
@@ -180,5 +208,6 @@ export function useStagingHandlers({
     handleStageImport,
     handleStageSnapshot,
     handleNewVarStage,
+    handleStageTransfer,
   };
 }

@@ -8,11 +8,12 @@ import { findOverride } from "../../lib/effectiveEnv";
 import { lookupEnvDescription } from "../../lib/envDescriptions";
 import { resolveEnvValueKind } from "../../lib/envValueKind";
 import { findReferrers } from "../../lib/references";
+import { otherScope, type TransferMode } from "../../lib/varTransfer";
 import type { EnvValueKindSelection, EnvVar, VarScope } from "../../types";
 import { Button } from "../ui/Button";
 import { Icon } from "../ui/Icon";
 import { Select } from "../ui/Select";
-import { DetailHeader } from "./DetailHeader";
+import { DetailHeader, type HeaderAction } from "./DetailHeader";
 import { DetailMetadata } from "./DetailMetadata";
 import { VariableEditor } from "./VariableEditor";
 
@@ -36,6 +37,11 @@ interface Props {
   onRegisterLocalUndo?: (fn: (() => void) | null) => void;
   /** Opens another variable, e.g. one that refers to this one. */
   onSelectVar?: (variable: EnvVar) => void;
+  /** "User" normally; "OtherUser" while another account is selected. */
+  personalScope?: VarScope;
+  personalScopeLabel?: string;
+  /** Starts a rename / duplicate / copy / move of the shown variable. */
+  onTransfer?: (variable: EnvVar, mode: TransferMode) => void;
 }
 
 export function DetailPanel({
@@ -51,6 +57,9 @@ export function DetailPanel({
   onStageAddToPath,
   onRegisterLocalUndo,
   onSelectVar,
+  personalScope = "User",
+  personalScopeLabel,
+  onTransfer,
 }: Props) {
   const { t } = useI18n();
   const [overrideSeparator, setOverrideSeparator] = useState<";" | "," | "plain" | null>(null);
@@ -189,6 +198,31 @@ export function DetailPanel({
     !isStagedDelete &&
     (variable.scope === "User" || (variable.scope === "System" && elevated));
 
+  const targetScope = otherScope(variable.scope, personalScope);
+  const targetLabel =
+    targetScope === "OtherUser" ? (personalScopeLabel ?? targetScope) : targetScope;
+  // Writing System needs elevation: on the source for rename / duplicate /
+  // move, on the target for copy / move.
+  const canWriteSource = variable.scope !== "System" || elevated;
+  const canWriteTarget = targetScope !== "System" || elevated;
+  const adminHint = t("transfer.needs_admin");
+  const transferActions: HeaderAction[] = onTransfer
+    ? (
+        [
+          ["rename", t("transfer.rename"), canWriteSource],
+          ["duplicate", t("transfer.duplicate"), canWriteSource],
+          ["copy", t("transfer.copy_to", { scope: targetLabel }), canWriteTarget],
+          ["move", t("transfer.move_to", { scope: targetLabel }), canWriteSource && canWriteTarget],
+        ] as const
+      ).map(([mode, label, allowed]) => ({
+        key: mode,
+        label,
+        disabled: !allowed,
+        hint: allowed ? undefined : adminHint,
+        onPress: () => onTransfer(variable, mode),
+      }))
+    : [];
+
   const editorLabel =
     effectiveSeparator === ";"
       ? t("detail.label_path")
@@ -214,6 +248,7 @@ export function DetailPanel({
         onDiscard={handleDiscard}
         onUnstage={handleUnstage}
         onDelete={handleDelete}
+        actions={transferActions}
       />
 
       {description && (

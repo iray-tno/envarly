@@ -352,6 +352,31 @@
     "open_path": "Открыть PATH ({{scope}})",
     "duplicate_of": "Дубликат #{{position}}, до него поиск не доходит"
   },
+  "transfer": {
+    "menu": "Другие действия",
+    "rename": "Переименовать…",
+    "duplicate": "Дублировать…",
+    "copy_to": "Копировать в {{scope}}…",
+    "move_to": "Переместить в {{scope}}…",
+    "needs_admin": "Перезапустите от имени администратора, чтобы менять системные переменные",
+    "title_rename": "Переименовать {{name}}",
+    "title_duplicate": "Дублировать {{name}}",
+    "title_copy": "Копировать {{name}}",
+    "title_move": "Переместить {{name}}",
+    "new_name": "Новое имя",
+    "target_scope": "Куда",
+    "problem_invalid_name": "Введите допустимое имя переменной.",
+    "problem_same_name": "Выберите другое имя (регистр не учитывается).",
+    "problem_exists": "{{name}} уже есть в {{scope}}.",
+    "summary_rename": "Подготавливает {{newName}} с тем же значением и типом и удаляет {{name}}.",
+    "summary_duplicate": "Подготавливает {{newName}} с тем же значением и типом. {{name}} остаётся.",
+    "summary_copy": "Подготавливает {{newName}} в {{to}} с тем же значением и типом. Переменная в {{from}} остаётся.",
+    "summary_move": "Подготавливает {{newName}} в {{to}} с тем же значением и типом и удаляет её из {{from}}.",
+    "overwrite_warning": "{{name}} уже есть в {{scope}} и будет заменена. Текущее значение:",
+    "cancel": "Отмена",
+    "stage": "Подготовить",
+    "stage_overwrite": "Подготовить с заменой"
+  },
   "env_desc": {
     "categories": {
       "windows": "Windows",

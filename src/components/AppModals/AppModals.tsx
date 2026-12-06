@@ -3,6 +3,7 @@ import { useI18n } from "../../hooks/useI18n";
 import type { StagedChange } from "../../hooks/useStaged";
 import type { DiffEntry } from "../../lib/diff";
 import type { DeletedReference } from "../../lib/references";
+import type { TransferMode } from "../../lib/varTransfer";
 import type {
   ApplyProgressEvent,
   EnvValueKind,
@@ -17,6 +18,7 @@ import { ImportExportPanel } from "../ImportExportPanel/ImportExportPanel";
 import { LicensesPanel } from "../LicensesPanel/LicensesPanel";
 import { NewVarModal } from "../NewVarModal/NewVarModal";
 import { StagedModal } from "../StagedModal/StagedModal";
+import { TransferVarModal } from "../TransferVarModal/TransferVarModal";
 import { Modal } from "../ui/Modal";
 
 type Dialog =
@@ -66,6 +68,9 @@ interface Props {
     valueKind: EnvValueKindSelection,
   ) => void;
   onSelectVar: (variable: EnvVar) => void;
+  transfer: { source: EnvVar; mode: TransferMode } | null;
+  onTransferConfirm: (targetName: string, targetScope: VarScope) => void;
+  onTransferClose: () => void;
 }
 
 export function AppModals({
@@ -92,6 +97,9 @@ export function AppModals({
   personalScopeLabel,
   onNewVarStage,
   onSelectVar,
+  transfer,
+  onTransferConfirm,
+  onTransferClose,
 }: Props) {
   const { t } = useI18n();
 
@@ -178,6 +186,26 @@ export function AppModals({
           onStage={onNewVarStage}
           onClose={() => setDialog(null)}
         />
+      </Modal>
+
+      <Modal
+        open={transfer !== null}
+        onClose={onTransferClose}
+        title={transfer ? t(`transfer.title_${transfer.mode}`, { name: transfer.source.name }) : ""}
+        size="md"
+      >
+        {transfer && (
+          <TransferVarModal
+            key={`${transfer.mode}:${transfer.source.scope}:${transfer.source.name}`}
+            source={transfer.source}
+            mode={transfer.mode}
+            vars={effectiveVars}
+            personalScope={personalScope}
+            personalScopeLabel={personalScopeLabel}
+            onConfirm={onTransferConfirm}
+            onClose={onTransferClose}
+          />
+        )}
       </Modal>
 
       <Modal

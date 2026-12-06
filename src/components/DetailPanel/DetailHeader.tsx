@@ -1,9 +1,19 @@
-import { Heading, Text, View } from "@hozo/core";
+import { Heading, Button as HozoButton, Text, View } from "@hozo/core";
 import { api } from "../../api";
 import { useI18n } from "../../hooks/useI18n";
 import type { VarScope } from "../../types";
 import { Badge } from "../ui/Badge";
 import { Button } from "../ui/Button";
+import { Dropdown } from "../ui/Dropdown";
+
+export interface HeaderAction {
+  key: string;
+  label: string;
+  disabled?: boolean;
+  /** Why the action is disabled, shown as its tooltip. */
+  hint?: string;
+  onPress: () => void;
+}
 
 interface Props {
   name: string;
@@ -17,6 +27,8 @@ interface Props {
   onDiscard: () => void;
   onUnstage: () => void;
   onDelete: () => void;
+  /** Rename / duplicate / copy / move, shown in a "more actions" menu. */
+  actions?: HeaderAction[];
 }
 
 export function DetailHeader({
@@ -31,6 +43,7 @@ export function DetailHeader({
   onDiscard,
   onUnstage,
   onDelete,
+  actions = [],
 }: Props) {
   const { t } = useI18n();
 
@@ -87,6 +100,28 @@ export function DetailHeader({
             {t("detail.delete")}
           </Button>
         ) : null}
+        {actions.length > 0 && !editorDirty && !isStagedDelete && (
+          <Dropdown
+            align="right"
+            aria-label={t("transfer.menu")}
+            triggerIcon="more"
+            triggerLabel={t("transfer.menu")}
+            triggerTitle={t("transfer.menu")}
+            triggerTestId="detail-more-actions"
+          >
+            {actions.map((action) => (
+              <HozoButton
+                key={action.key}
+                onPress={action.onPress}
+                disabled={action.disabled}
+                accessibilityHint={action.hint}
+                className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-muted"
+              >
+                <span title={action.hint}>{action.label}</span>
+              </HozoButton>
+            ))}
+          </Dropdown>
+        )}
       </View>
     </View>
   );
