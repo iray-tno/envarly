@@ -49,7 +49,7 @@ export interface EnvarlyApi {
     vars: { name: string; value: string; valueKind: EnvValueKind; scope: string }[],
     format: string,
   ) => Promise<string | null>;
-  parseImport: (content: string, format: "json" | "reg") => Promise<EnvSnapshot>;
+  parseImport: (content: string, format: "json" | "reg" | "dotenv") => Promise<EnvSnapshot>;
   getPathStatus: () => Promise<{
     installDir: string;
     userHasEntry: boolean;

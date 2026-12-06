@@ -29,7 +29,7 @@ Or download the installer, MSI, or portable ZIP from [Releases](https://github.c
 - **Snapshots** — save named, DPAPI-encrypted snapshots; compare them or restore one.
 - **External change detection** — notices registry changes made by other programs while Envarly is open and lets you accept or revert each one.
 - **Secret detection** — recognizes API keys and tokens (35+ formats) by name and value, masks them in snapshot and external-change diffs, and warns before exporting them.
-- **Import / export** — `.json` and `.reg`, plus PowerShell, DSC v2/v3, and Ansible exports.
+- **Import / export** — `.json`, `.reg` and `.env`, plus PowerShell, DSC v2/v3, and Ansible exports.
 - **System and other accounts** — restart elevated to edit System variables, or another local account's variables.
 - **CLI** — `get`, `list`, `export`, and dry-run-by-default `import`, `set`, `delete`.
 - **6 languages** — English, 日本語, 简体中文, Русский, 한국어, Tiếng Việt, including descriptions of ~160 common variables.
@@ -45,9 +45,10 @@ Run from an existing terminal. Write commands print the diff and change nothing 
 ```sh
 envarly get PATH --scope user
 envarly list --scope system --format json
-envarly export --format reg --output backup.reg   # also json, ps1, dsc-v2, dsc-v3, ansible
+envarly export --format reg --output backup.reg   # also json, dotenv, ps1, dsc-v2, dsc-v3, ansible
 envarly import backup.json                       # dry run: prints the diff
 envarly import backup.json --strategy replace --apply
+envarly import .env --format dotenv --scope user  # .env has no scopes: pick one
 envarly set JAVA_HOME C:\jdk21 --scope user --apply
 envarly delete OLD_VAR --scope user --apply
 envarly --demo                                   # GUI with fixture data; nothing is written

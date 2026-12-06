@@ -212,7 +212,8 @@
     "result_one": "변수 {{count}}개가 스테이징되었습니다{{extra}}. 커밋하려면 \"스테이징 적용\"을 사용하세요.",
     "result_other": "변수 {{count}}개가 스테이징되었습니다{{extra}}. 커밋하려면 \"스테이징 적용\"을 사용하세요.",
     "result_extra_one": " (삭제 {{count}}건 포함)",
-    "result_extra_other": " (삭제 {{count}}건 포함)"
+    "result_extra_other": " (삭제 {{count}}건 포함)",
+    "dotenv_scope": "가져올 위치"
   },
   "export": {
     "scope_label": "범위",

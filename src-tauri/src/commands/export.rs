@@ -53,10 +53,17 @@ pub async fn export_vars(
 }
 
 /// Parse an exported file and return its contents as a snapshot. Does NOT touch the registry.
+/// A .env file has no scopes: its variables come back as User, and the
+/// frontend moves them to the scope the user picks.
 #[tauri::command]
 pub fn parse_import(content: String, format: String) -> Result<EnvSnapshot, EnvarlyError> {
     match format.as_str() {
         "reg" => crate::export::parse_reg(&content),
+        "dotenv" => Ok(EnvSnapshot {
+            user: crate::export::parse_dotenv(&content)?,
+            system: HashMap::new(),
+            other_user: None,
+        }),
         _ => crate::export::parse_json(&content),
     }
 }
