@@ -53,7 +53,8 @@
     "update_available_title": "Đã có phiên bản mới của Envarly. Nhấp để xem bản phát hành.",
     "more_options": "Thêm tùy chọn",
     "light_mode": "Chuyển sang chế độ sáng",
-    "dark_mode": "Chuyển sang chế độ tối"
+    "dark_mode": "Chuyển sang chế độ tối",
+    "effective_env": "Môi trường hiệu lực"
   },
   "path_banner": {
     "prefix": "Envarly chưa có trong PATH ({{scope}}) — để chạy lệnh",
@@ -91,7 +92,11 @@
     "meta_expanded": "Sau khi mở rộng",
     "meta_original": "Giá trị gốc",
     "confirm_delete": "Xếp hàng xóa \"{{name}}\" khỏi môi trường {{scope}}?",
-    "meta_referenced_by": "Dùng bởi"
+    "meta_referenced_by": "Dùng bởi",
+    "meta_overrides": "Ghi đè",
+    "meta_overridden_by": "Bị ẩn bởi",
+    "override_hidden_value": "Giá trị bị ẩn: {{value}}",
+    "override_not_used": "Tiến trình mới không dùng"
   },
   "account_picker": {
     "aria_label": "Tài khoản",
@@ -109,7 +114,9 @@
     "loading": "Đang tải…",
     "empty": "Không tìm thấy biến nào",
     "new_var": "Biến mới",
-    "resize": "Đổi kích thước thanh bên"
+    "resize": "Đổi kích thước thanh bên",
+    "overrides": "Ghi đè biến {{scope}}",
+    "overridden": "Bị biến {{scope}} ghi đè"
   },
   "new_var": {
     "name": "Tên",
@@ -163,7 +170,8 @@
     "external_changes": "Đã phát hiện thay đổi bên ngoài ({{count}})",
     "new_var": "Biến mới",
     "licenses": "Giấy phép mã nguồn mở",
-    "check_command": "Kiểm tra lệnh"
+    "check_command": "Kiểm tra lệnh",
+    "effective_env": "Môi trường hiệu lực"
   },
   "diff": {
     "title": "Đã phát hiện thay đổi bên ngoài",
@@ -287,6 +295,18 @@
     "full_path_active": "Đây chính xác là tệp sẽ chạy.",
     "full_path_shadowed": "Tệp này tồn tại nhưng bị che khuất bởi {{directory}}\\{{file}}.",
     "full_path_not_on_path": "Thư mục của tệp này không nằm trong PATH hiệu lực — khi nhập \"{{name}}\", {{directory}}\\{{file}} sẽ chạy thay thế."
+  },
+  "effective": {
+    "intro": "Những gì một chương trình vừa khởi động nhận được: biến cá nhân thay thế biến System cùng tên, còn PATH là PATH của System rồi đến PATH cá nhân. Đã tính cả thay đổi đang chờ. Chỉ đọc — bấm một dòng để mở biến gốc.",
+    "view": "Chế độ xem",
+    "tab_vars": "Biến",
+    "tab_path": "Thứ tự PATH",
+    "filter": "Lọc",
+    "merged": "Đã gộp",
+    "no_path": "Chưa đặt PATH.",
+    "overrides": "Ghi đè {{scope}}: {{value}}",
+    "open_path": "Mở PATH của {{scope}}",
+    "duplicate_of": "Trùng với #{{position}}, không bao giờ được tìm tới"
   },
   "env_desc": {
     "categories": {

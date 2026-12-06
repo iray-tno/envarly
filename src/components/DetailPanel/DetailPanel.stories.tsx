@@ -164,3 +164,24 @@ export const StagedDeleted: Story = {
     },
   },
 };
+
+const userJava = {
+  name: "JAVA_HOME",
+  value: "C:\\Program Files\\Java\\jdk-21",
+  scope: "User" as const,
+  valueKind: "String" as const,
+  listSeparator: null,
+};
+const systemJava = {
+  ...userJava,
+  scope: "System" as const,
+  value: "C:\\Program Files\\Java\\jdk-17",
+};
+
+export const OverridesSystem: Story = {
+  args: { variable: userJava, allVars: [userJava, systemJava] },
+};
+
+export const OverriddenByUser: Story = {
+  args: { variable: systemJava, allVars: [userJava, systemJava] },
+};

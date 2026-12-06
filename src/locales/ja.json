@@ -53,7 +53,8 @@
     "update_available_title": "新しいバージョンのEnvarlyがあります。クリックしてリリースページを見る。",
     "more_options": "その他のオプション",
     "light_mode": "ライトモードに切り替え",
-    "dark_mode": "ダークモードに切り替え"
+    "dark_mode": "ダークモードに切り替え",
+    "effective_env": "実効環境"
   },
   "path_banner": {
     "prefix": "Envarly が {{scope}} の PATH に含まれていません — ターミナルから",
@@ -91,7 +92,11 @@
     "meta_expanded": "展開後",
     "meta_original": "元の値",
     "confirm_delete": "{{scope}} 環境の \"{{name}}\" を削除としてステージしますか？",
-    "meta_referenced_by": "参照元"
+    "meta_referenced_by": "参照元",
+    "meta_overrides": "上書き先",
+    "meta_overridden_by": "上書き元",
+    "override_hidden_value": "隠れている値: {{value}}",
+    "override_not_used": "新しく起動するプロセスでは使われません"
   },
   "account_picker": {
     "aria_label": "アカウント",
@@ -109,7 +114,9 @@
     "loading": "読み込み中…",
     "empty": "変数が見つかりません",
     "new_var": "新しい変数",
-    "resize": "サイドバーの幅を変更"
+    "resize": "サイドバーの幅を変更",
+    "overrides": "{{scope}} の変数を上書きしています",
+    "overridden": "{{scope}} の変数に上書きされています"
   },
   "new_var": {
     "name": "名前",
@@ -163,7 +170,8 @@
     "external_changes": "外部変更を検出 ({{count}} 件)",
     "new_var": "新しい変数",
     "licenses": "オープンソースライセンス",
-    "check_command": "コマンドを調べる"
+    "check_command": "コマンドを調べる",
+    "effective_env": "実効環境"
   },
   "diff": {
     "title": "外部変更を検出",
@@ -287,6 +295,18 @@
     "full_path_active": "このファイルが実際に実行されるものです。",
     "full_path_shadowed": "このファイルは存在しますが、{{directory}}\\{{file}} にシャドーイングされてます。",
     "full_path_not_on_path": "このファイルのディレクトリは実効PATHに含まれてません — \"{{name}}\" と入力すると代わりに {{directory}}\\{{file}} が実行されます。"
+  },
+  "effective": {
+    "intro": "新しく起動したプログラムが受け取る環境です。同じ名前なら個人の変数が System より優先され、PATH は System の PATH の後に個人の PATH が続きます。ステージ中の変更も含みます。読み取り専用です。行をクリックすると元の変数を開きます。",
+    "view": "表示",
+    "tab_vars": "変数",
+    "tab_path": "PATH の順序",
+    "filter": "絞り込み",
+    "merged": "結合",
+    "no_path": "PATH は設定されていません。",
+    "overrides": "{{scope}} を上書き: {{value}}",
+    "open_path": "{{scope}} の PATH を開く",
+    "duplicate_of": "#{{position}} と同じフォルダ（こちらは使われません）"
   },
   "env_desc": {
     "categories": {

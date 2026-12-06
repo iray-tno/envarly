@@ -245,4 +245,47 @@ describe("DetailPanel", () => {
     await user.click(screen.getByRole("button", { name: /^PATH User$/ }));
     expect(onSelectVar).toHaveBeenCalledWith(referrer);
   });
+
+  it("shows the System variable a User one overrides, and its hidden value", async () => {
+    const user = userEvent.setup();
+    const onSelectVar = vi.fn();
+    const systemJava: EnvVar = { ...simpleVar, scope: "System", value: "C:\\jdk-17" };
+    render(
+      <DetailPanel
+        variable={simpleVar}
+        allVars={[simpleVar, systemJava]}
+        elevated
+        userPathInEnv
+        systemPathInEnv
+        staged={noStaged}
+        onStage={onStage}
+        onStageDelete={onStageDelete}
+        onUnstage={onUnstage}
+        onSelectVar={onSelectVar}
+      />,
+    );
+    const row = screen.getByTestId("detail-override");
+    expect(row).toHaveTextContent("Overrides");
+    expect(row).toHaveTextContent("Hidden value: C:\\jdk-17");
+    await user.click(screen.getByRole("button", { name: /^JAVA_HOME System$/ }));
+    expect(onSelectVar).toHaveBeenCalledWith(systemJava);
+  });
+
+  it("says a System variable hidden by a User one is not used", () => {
+    const systemJava: EnvVar = { ...simpleVar, scope: "System", value: "C:\\jdk-17" };
+    render(
+      <DetailPanel
+        variable={systemJava}
+        allVars={[simpleVar, systemJava]}
+        elevated
+        userPathInEnv
+        systemPathInEnv
+        staged={noStaged}
+        onStage={onStage}
+        onStageDelete={onStageDelete}
+        onUnstage={onUnstage}
+      />,
+    );
+    expect(screen.getByTestId("detail-override")).toHaveTextContent("Not used by new processes");
+  });
 });

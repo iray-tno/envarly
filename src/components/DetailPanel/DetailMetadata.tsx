@@ -1,5 +1,6 @@
 import { Text, View } from "@hozo/core";
 import { useI18n } from "../../hooks/useI18n";
+import type { ScopeOverride } from "../../lib/effectiveEnv";
 import type { EnvVar, VarScope } from "../../types";
 
 interface Props {
@@ -10,6 +11,8 @@ interface Props {
   originalValue: string | null;
   /** Variables whose value refers to this one with %NAME%. */
   referrers?: EnvVar[];
+  /** A same-named variable in the other scope that this one hides or is hidden by. */
+  override?: ScopeOverride | null;
   onSelectVar?: (variable: EnvVar) => void;
 }
 
@@ -20,6 +23,7 @@ export function DetailMetadata({
   expandedValue,
   originalValue,
   referrers = [],
+  override = null,
   onSelectVar,
 }: Props) {
   const { t } = useI18n();
@@ -56,6 +60,29 @@ export function DetailMetadata({
           <Text className="text-muted font-mono">{val}</Text>
         </View>
       ))}
+      {override && (
+        <View testID="detail-override" className="flex flex-row gap-3 text-sm">
+          <Text className="text-dim w-14 shrink-0">
+            {t(
+              override.kind === "overrides" ? "detail.meta_overrides" : "detail.meta_overridden_by",
+            )}
+          </Text>
+          <View className="flex flex-col shrink min-w-0 gap-0.5">
+            <button
+              type="button"
+              onClick={() => onSelectVar?.(override.other)}
+              className="self-start font-mono text-accent hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded"
+            >
+              {override.other.name} <span className="text-dim text-xs">{override.other.scope}</span>
+            </button>
+            <Text className="text-xs text-dim">
+              {override.kind === "overrides"
+                ? t("detail.override_hidden_value", { value: truncate(override.other.value, 60) })
+                : t("detail.override_not_used")}
+            </Text>
+          </View>
+        </View>
+      )}
       {referrers.length > 0 && (
         <View testID="detail-referenced-by" className="flex flex-row gap-3 text-sm">
           <Text className="text-dim w-14 shrink-0">{t("detail.meta_referenced_by")}</Text>
@@ -75,4 +102,8 @@ export function DetailMetadata({
       )}
     </View>
   );
+}
+
+function truncate(value: string, max: number): string {
+  return value.length > max ? `${value.slice(0, max)}…` : value;
 }

@@ -53,7 +53,8 @@
     "update_available_title": "Envarly 有新版本可用。点击查看发布内容。",
     "more_options": "更多选项",
     "light_mode": "切换到浅色模式",
-    "dark_mode": "切换到深色模式"
+    "dark_mode": "切换到深色模式",
+    "effective_env": "实际环境"
   },
   "path_banner": {
     "prefix": "Envarly 不在你的 {{scope}} PATH 中 — 如果要从终端使用",
@@ -91,7 +92,11 @@
     "meta_expanded": "展开后",
     "meta_original": "原始值",
     "confirm_delete": "确定要将 \"{{name}}\" 暂存为从 {{scope}} 环境中删除吗？",
-    "meta_referenced_by": "被引用"
+    "meta_referenced_by": "被引用",
+    "meta_overrides": "覆盖",
+    "meta_overridden_by": "被覆盖",
+    "override_hidden_value": "被隐藏的值：{{value}}",
+    "override_not_used": "新进程不会使用"
   },
   "account_picker": {
     "aria_label": "账户",
@@ -109,7 +114,9 @@
     "loading": "加载中…",
     "empty": "未找到变量",
     "new_var": "新建变量",
-    "resize": "调整侧栏大小"
+    "resize": "调整侧栏大小",
+    "overrides": "覆盖了 {{scope}} 变量",
+    "overridden": "被 {{scope}} 变量覆盖"
   },
   "new_var": {
     "name": "名称",
@@ -163,7 +170,8 @@
     "external_changes": "检测到外部更改（{{count}}）",
     "new_var": "新建变量",
     "licenses": "开源许可证",
-    "check_command": "检查命令"
+    "check_command": "检查命令",
+    "effective_env": "实际环境"
   },
   "diff": {
     "title": "检测到外部更改",
@@ -287,6 +295,18 @@
     "full_path_active": "正是这个文件在运行。",
     "full_path_shadowed": "此文件存在，但被 {{directory}}\\{{file}} 遮蔽。",
     "full_path_not_on_path": "此文件所在目录不在生效的 PATH 中 — 输入 “{{name}}” 时实际运行的是 {{directory}}\\{{file}}。"
+  },
+  "effective": {
+    "intro": "新启动的程序实际收到的环境：同名时个人变量取代 System 变量，PATH 为 System PATH 后接个人 PATH。已包含暂存的更改。只读——点击一行可打开其来源变量。",
+    "view": "视图",
+    "tab_vars": "变量",
+    "tab_path": "PATH 顺序",
+    "filter": "筛选",
+    "merged": "合并",
+    "no_path": "未设置 PATH。",
+    "overrides": "覆盖 {{scope}}：{{value}}",
+    "open_path": "打开 {{scope}} 的 PATH",
+    "duplicate_of": "与 #{{position}} 重复，永远不会被搜索到"
   },
   "env_desc": {
     "categories": {

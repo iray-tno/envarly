@@ -12,13 +12,22 @@ import type {
 } from "../../types";
 import { CheckCommandPanel } from "../CheckCommandPanel/CheckCommandPanel";
 import { DiffPanel } from "../DiffPanel/DiffPanel";
+import { EffectiveEnvPanel } from "../EffectiveEnvPanel/EffectiveEnvPanel";
 import { ImportExportPanel } from "../ImportExportPanel/ImportExportPanel";
 import { LicensesPanel } from "../LicensesPanel/LicensesPanel";
 import { NewVarModal } from "../NewVarModal/NewVarModal";
 import { StagedModal } from "../StagedModal/StagedModal";
 import { Modal } from "../ui/Modal";
 
-type Dialog = "importexport" | "changes" | "staged" | "licenses" | "newvar" | "checkcommand" | null;
+type Dialog =
+  | "importexport"
+  | "changes"
+  | "staged"
+  | "licenses"
+  | "newvar"
+  | "checkcommand"
+  | "effective"
+  | null;
 
 interface Props {
   dialog: Dialog;
@@ -56,6 +65,7 @@ interface Props {
     value: string,
     valueKind: EnvValueKindSelection,
   ) => void;
+  onSelectVar: (variable: EnvVar) => void;
 }
 
 export function AppModals({
@@ -81,6 +91,7 @@ export function AppModals({
   personalScope,
   personalScopeLabel,
   onNewVarStage,
+  onSelectVar,
 }: Props) {
   const { t } = useI18n();
 
@@ -102,6 +113,19 @@ export function AppModals({
         size="lg"
       >
         <CheckCommandPanel />
+      </Modal>
+
+      <Modal
+        open={dialog === "effective"}
+        onClose={() => setDialog(null)}
+        title={t("modal.effective_env")}
+        size="xl"
+      >
+        <EffectiveEnvPanel
+          vars={effectiveVars}
+          personalScopeLabel={personalScopeLabel}
+          onSelectVar={onSelectVar}
+        />
       </Modal>
 
       <Modal

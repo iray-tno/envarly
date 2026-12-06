@@ -86,6 +86,36 @@ export const Default: Story = {
   },
 };
 
+/** JAVA_HOME and TEMP are set in both scopes: the User one wins (↑) and the
+ * System one is dimmed (↓). PATH is combined, so it has no mark. */
+export const WithOverrides: Story = {
+  render: () => {
+    const [selected, setSelected] = useState<EnvVar | null>(null);
+    return (
+      <Sidebar
+        vars={[
+          ...SAMPLE_VARS,
+          {
+            name: "JAVA_HOME",
+            value: "C:\\Program Files\\Java\\jdk-17",
+            scope: "System",
+            listSeparator: null,
+          },
+          { name: "TEMP", value: "C:\\Temp", scope: "User", listSeparator: null },
+          { name: "TEMP", value: "%SystemRoot%\\TEMP", scope: "System", listSeparator: null },
+          { name: "PATH", value: "C:\\Windows", scope: "System", listSeparator: ";" },
+        ]}
+        selected={selected}
+        onSelect={setSelected}
+        onCreateNew={() => {}}
+        loading={false}
+        staged={noStaged}
+        personalScope="User"
+      />
+    );
+  },
+};
+
 export const WithStagedChanges: Story = {
   render: () => {
     const [selected, setSelected] = useState<EnvVar | null>(null);
