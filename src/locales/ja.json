@@ -31,7 +31,7 @@
       "effective-path-too-long": "System の PATH と合わせて展開すると {{detail}} 文字になります。古いプログラムの中には先頭 4,095 文字しか読まないものがあります。",
       "environment-block-too-large": "合計 {{detail}} 文字の環境の中で最も大きい変数です。プロセスの上限 32,767 文字に近づいています。",
       "malformed-path-quote": "引用符の位置がおかしい PATH エントリが含まれています: {{detail}}",
-      "empty-path-segment": "空の PATH エントリが含まれています（先頭・末尾・連続したセミコロン）。",
+      "empty-path-segment": "空の PATH エントリが含まれています（先頭または連続したセミコロン）。",
       "cross-scope-duplicate-path-entry": "System の PATH と同じエントリが含まれており、こちらは検索されません: {{detail}}"
     },
     "action": {

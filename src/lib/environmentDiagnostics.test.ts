@@ -182,6 +182,14 @@ describe("diagnoseEnvironment — references and PATH shape", () => {
     expect(found[0].action).toEqual({ kind: "set-value", value: "C:\\a;C:\\b" });
   });
 
+  it("does not report a single trailing semicolon on its own", async () => {
+    expect(await kinds([env("PATH", "C:\\a;C:\\b;", "User")], "empty-path-segment")).toEqual([]);
+    expect(await kinds([env("PATH", "C:\\a;", "User")], "empty-path-segment")).toEqual([]);
+    const doubled = await kinds([env("PATH", "C:\\a;C:\\b;;", "User")], "empty-path-segment");
+    expect(doubled).toHaveLength(1);
+    expect(doubled[0].action).toEqual({ kind: "set-value", value: "C:\\a;C:\\b" });
+  });
+
   it("reports user PATH entries System PATH already has, removing only that entry", async () => {
     const found = await kinds(
       [

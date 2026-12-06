@@ -179,7 +179,10 @@ function pathShapeProblems(vars: EnvVar[]): EnvironmentDiagnostic[] {
       });
     }
 
-    if (segments.length > 1 && segments.some((segment) => !segment.trim())) {
+    // One trailing semicolon is common (installers append "dir;") and harmless:
+    // the entry list does not show it, so it is not reported on its own.
+    const checked = segments.at(-1) === "" ? segments.slice(0, -1) : segments;
+    if (checked.length > 1 && checked.some((segment) => !segment.trim())) {
       result.push({
         id: diagnosticId("empty-path-segment", variable.scope, variable.name),
         kind: "empty-path-segment",

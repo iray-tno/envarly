@@ -31,7 +31,7 @@
       "effective-path-too-long": "与 System PATH 合并展开后为 {{detail}} 个字符；部分旧程序只读取前 4,095 个字符。",
       "environment-block-too-large": "是总长 {{detail}} 个字符的环境中最大的变量，已接近进程 32,767 个字符的上限。",
       "malformed-path-quote": "中有引号位置错误的 PATH 条目：{{detail}}",
-      "empty-path-segment": "中有空的 PATH 条目（开头、结尾或连续的分号）。",
+      "empty-path-segment": "中有空的 PATH 条目（开头或连续的分号）。",
       "cross-scope-duplicate-path-entry": "中有 System PATH 已包含的条目，此处的副本永远不会被搜索到：{{detail}}"
     },
     "action": {

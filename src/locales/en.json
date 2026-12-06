@@ -31,7 +31,7 @@
       "effective-path-too-long": "together with System PATH expands to {{detail}} characters; some older programs read only the first 4,095.",
       "environment-block-too-large": "is the largest variable in an environment of {{detail}} characters, close to the 32,767-character limit for a process.",
       "malformed-path-quote": "has a PATH entry with misplaced quotes: {{detail}}",
-      "empty-path-segment": "has empty PATH entries (leading, trailing or doubled semicolons).",
+      "empty-path-segment": "has empty PATH entries (leading or doubled semicolons).",
       "cross-scope-duplicate-path-entry": "repeats an entry System PATH already has, so this copy is never reached: {{detail}}"
     },
     "action": {
