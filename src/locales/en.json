@@ -312,6 +312,31 @@
     "open_path": "Open the {{scope}} PATH",
     "duplicate_of": "Duplicate of #{{position}}, never reached"
   },
+  "transfer": {
+    "menu": "More actions",
+    "rename": "Rename…",
+    "duplicate": "Duplicate…",
+    "copy_to": "Copy to {{scope}}…",
+    "move_to": "Move to {{scope}}…",
+    "needs_admin": "Restart as administrator to change System variables",
+    "title_rename": "Rename {{name}}",
+    "title_duplicate": "Duplicate {{name}}",
+    "title_copy": "Copy {{name}}",
+    "title_move": "Move {{name}}",
+    "new_name": "New name",
+    "target_scope": "To",
+    "problem_invalid_name": "Enter a valid variable name.",
+    "problem_same_name": "Choose a different name (names ignore case).",
+    "problem_exists": "{{name}} already exists in {{scope}}.",
+    "summary_rename": "Stages {{newName}} with the same value and type, and deletes {{name}}.",
+    "summary_duplicate": "Stages {{newName}} with the same value and type. {{name}} stays.",
+    "summary_copy": "Stages {{newName}} in {{to}} with the same value and type. The {{from}} variable stays.",
+    "summary_move": "Stages {{newName}} in {{to}} with the same value and type, and deletes it from {{from}}.",
+    "overwrite_warning": "{{name}} already exists in {{scope}} and will be replaced. Current value:",
+    "cancel": "Cancel",
+    "stage": "Stage",
+    "stage_overwrite": "Stage and replace"
+  },
   "env_desc": {
     "categories": {
       "windows": "Windows",

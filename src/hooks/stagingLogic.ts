@@ -246,3 +246,22 @@ export function computeEffectiveVars(registryVars: EnvVar[], staged: StagedMap):
     (a, b) => a.scope.localeCompare(b.scope) || a.name.localeCompare(b.name),
   );
 }
+
+/**
+ * Compute the staged map after a rename / duplicate / copy / move: set the
+ * value under the target, and, when `removeFrom` is given, delete the source.
+ * A source that exists only as a staged addition is simply unstaged.
+ */
+export function computeStageTransfer(
+  registryByKey: RegistryByKey,
+  prev: StagedMap,
+  set: { name: string; scope: VarScope; value: string; valueKind: EnvValueKind },
+  removeFrom: { name: string; scope: VarScope } | null,
+): StagedMap {
+  const next = computeStageImport(registryByKey, prev, [set], removeFrom ? [removeFrom] : []);
+  if (removeFrom) {
+    const k = stagedKey(removeFrom.name, removeFrom.scope);
+    if (!registryByKey.has(k)) next.delete(k);
+  }
+  return next;
+}

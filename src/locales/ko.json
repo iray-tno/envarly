@@ -308,6 +308,31 @@
     "open_path": "{{scope}} PATH 열기",
     "duplicate_of": "#{{position}}와 중복, 검색되지 않음"
   },
+  "transfer": {
+    "menu": "추가 작업",
+    "rename": "이름 변경…",
+    "duplicate": "복제…",
+    "copy_to": "{{scope}}(으)로 복사…",
+    "move_to": "{{scope}}(으)로 이동…",
+    "needs_admin": "System 변수를 변경하려면 관리자로 다시 시작하세요",
+    "title_rename": "{{name}} 이름 변경",
+    "title_duplicate": "{{name}} 복제",
+    "title_copy": "{{name}} 복사",
+    "title_move": "{{name}} 이동",
+    "new_name": "새 이름",
+    "target_scope": "대상",
+    "problem_invalid_name": "올바른 변수 이름을 입력하세요.",
+    "problem_same_name": "다른 이름을 입력하세요(대소문자는 구분하지 않음).",
+    "problem_exists": "{{name}}이(가) {{scope}}에 이미 있습니다.",
+    "summary_rename": "같은 값과 형식으로 {{newName}}을(를) 스테이징하고 {{name}}을(를) 삭제합니다.",
+    "summary_duplicate": "같은 값과 형식으로 {{newName}}을(를) 스테이징합니다. {{name}}은(는) 그대로 남습니다.",
+    "summary_copy": "같은 값과 형식으로 {{to}}에 {{newName}}을(를) 스테이징합니다. {{from}} 변수는 그대로 남습니다.",
+    "summary_move": "같은 값과 형식으로 {{to}}에 {{newName}}을(를) 스테이징하고 {{from}}에서 삭제합니다.",
+    "overwrite_warning": "{{name}}이(가) {{scope}}에 이미 있으며 대체됩니다. 현재 값:",
+    "cancel": "취소",
+    "stage": "스테이징",
+    "stage_overwrite": "대체하여 스테이징"
+  },
   "env_desc": {
     "categories": {
       "windows": "Windows",

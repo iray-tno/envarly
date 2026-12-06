@@ -271,6 +271,31 @@ describe("DetailPanel", () => {
     expect(onSelectVar).toHaveBeenCalledWith(systemJava);
   });
 
+  it("offers rename, duplicate, copy and move from the more-actions menu", async () => {
+    const user = userEvent.setup();
+    const onTransfer = vi.fn();
+    render(
+      <DetailPanel
+        variable={simpleVar}
+        allVars={[simpleVar]}
+        elevated={false}
+        userPathInEnv
+        systemPathInEnv
+        staged={noStaged}
+        onStage={onStage}
+        onStageDelete={onStageDelete}
+        onUnstage={onUnstage}
+        onTransfer={onTransfer}
+      />,
+    );
+    await user.click(screen.getByTestId("detail-more-actions"));
+    // Not elevated: anything that writes System is disabled.
+    expect(screen.getByRole("button", { name: "Copy to System…" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Move to System…" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Rename…" }));
+    expect(onTransfer).toHaveBeenCalledWith(simpleVar, "rename");
+  });
+
   it("says a System variable hidden by a User one is not used", () => {
     const systemJava: EnvVar = { ...simpleVar, scope: "System", value: "C:\\jdk-17" };
     render(

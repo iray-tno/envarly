@@ -14,6 +14,7 @@ function makeParams(overrides: Partial<Parameters<typeof useStagingHandlers>[0]>
     stageDelete: vi.fn(),
     stageImport: vi.fn(),
     stageSnapshot: vi.fn(),
+    stageTransfer: vi.fn(),
     unstage: vi.fn(),
     clearStaged: vi.fn(),
     restoreStaged: vi.fn(),
@@ -219,6 +220,53 @@ describe("useStagingHandlers", () => {
         cmd.undo();
       });
       expect(params.unstage).toHaveBeenCalledWith("NEW_VAR", "User");
+    });
+  });
+
+  describe("handleStageTransfer", () => {
+    const source = {
+      name: "JAVA_HOME",
+      scope: "User" as const,
+      value: "C:\\jdk",
+      valueKind: "String" as const,
+      listSeparator: null,
+    };
+
+    it("stages the set and the source delete for a move, and selects the result", () => {
+      const params = makeParams();
+      const { result } = renderHook(() => useStagingHandlers(params));
+      act(() => {
+        result.current.handleStageTransfer(source, "move", "JAVA_HOME", "System");
+      });
+      expect(params.stageTransfer).toHaveBeenCalledWith(
+        { name: "JAVA_HOME", scope: "System", value: "C:\\jdk", valueKind: "String" },
+        { name: "JAVA_HOME", scope: "User" },
+      );
+      expect(params.setSelected).toHaveBeenCalledWith({ ...source, scope: "System" });
+    });
+
+    it("keeps the source for a duplicate", () => {
+      const params = makeParams();
+      const { result } = renderHook(() => useStagingHandlers(params));
+      act(() => {
+        result.current.handleStageTransfer(source, "duplicate", "JAVA_HOME_COPY", "User");
+      });
+      expect(params.stageTransfer).toHaveBeenCalledWith(
+        expect.objectContaining({ name: "JAVA_HOME_COPY" }),
+        null,
+      );
+    });
+
+    it("undoes both halves in one step by restoring the staged map", () => {
+      const staged = makeStaged();
+      const params = makeParams({ staged });
+      const { result } = renderHook(() => useStagingHandlers(params));
+      act(() => {
+        result.current.handleStageTransfer(source, "rename", "JDK_HOME", "User");
+      });
+      expect(params.push).toHaveBeenCalledTimes(1);
+      params.push.mock.calls[0][0].undo();
+      expect(params.restoreStaged).toHaveBeenCalledWith(staged);
     });
   });
 });

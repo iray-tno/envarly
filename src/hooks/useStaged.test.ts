@@ -221,3 +221,50 @@ describe("useStaged — stageImport", () => {
     expect(result.current.staged.get("System:WINDIR")?.kind).toBe("delete");
   });
 });
+
+describe("useStaged — stageTransfer", () => {
+  it("stages the new name and deletes the old one for a rename", () => {
+    const { result } = renderHook(() => useStaged(vars));
+    act(() => {
+      result.current.stageTransfer(
+        { name: "JDK_HOME", scope: "User", value: "C:\\jdk21", valueKind: "String" },
+        { name: "JAVA_HOME", scope: "User" },
+      );
+    });
+    expect(result.current.staged.get("User:JDK_HOME")).toMatchObject({
+      kind: "set",
+      originalValue: null,
+      newValue: "C:\\jdk21",
+    });
+    expect(result.current.staged.get("User:JAVA_HOME")?.kind).toBe("delete");
+  });
+
+  it("keeps the registry type when moving to another scope", () => {
+    const { result } = renderHook(() => useStaged(vars));
+    act(() => {
+      result.current.stageTransfer(
+        { name: "PATH", scope: "System", value: "C:\\bin", valueKind: "ExpandString" },
+        null,
+      );
+    });
+    expect(result.current.staged.get("System:PATH")).toMatchObject({
+      newValue: "C:\\bin",
+      newValueKind: "ExpandString",
+    });
+  });
+
+  it("unstages a source that was only a staged addition", () => {
+    const { result } = renderHook(() => useStaged(vars));
+    act(() => {
+      result.current.stageSet("DRAFT", "User", "x");
+    });
+    act(() => {
+      result.current.stageTransfer(
+        { name: "FINAL", scope: "User", value: "x", valueKind: "String" },
+        { name: "DRAFT", scope: "User" },
+      );
+    });
+    expect(result.current.staged.has("User:DRAFT")).toBe(false);
+    expect(result.current.staged.get("User:FINAL")?.kind).toBe("set");
+  });
+});
