@@ -1,3 +1,4 @@
+pub mod diagnostics;
 pub mod env;
 pub mod export;
 pub mod launch;

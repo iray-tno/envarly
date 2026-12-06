@@ -1,6 +1,7 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { createDemoApi, loadDemoFixture } from "./demo/createDemoApi";
+import type { EnvironmentDiagnostic } from "./lib/environmentDiagnostics";
 import type {
   ApplyProgressEvent,
   CheckCommandResult,
@@ -37,6 +38,13 @@ export interface EnvarlyApi {
   renameSnapshot: (id: string, label: string) => Promise<SnapshotMeta>;
   deleteSnapshot: (id: string) => Promise<void>;
   validatePaths: (paths: string[]) => Promise<boolean[]>;
+  /** Diagnoses `vars` in the backend. `pathExists` replaces the filesystem
+   * check, keyed by trimmed PATH entry or TEMP value (demo mode only). */
+  diagnoseEnvironment: (
+    vars: EnvVar[],
+    unsupported: UnsupportedEnvValue[],
+    pathExists?: Record<string, boolean>,
+  ) => Promise<EnvironmentDiagnostic[]>;
   /** Expands %VAR% references in each path the way the existence check does. */
   expandPaths: (paths: string[]) => Promise<string[]>;
   /** Opens an existing folder in File Explorer; the path may contain %VAR%. */
@@ -89,6 +97,12 @@ const normalApi: EnvarlyApi = {
   renameSnapshot: (id, label) => invoke<SnapshotMeta>("rename_snapshot", { id, label }),
   deleteSnapshot: (id) => invoke<void>("delete_snapshot", { id }),
   validatePaths: (paths) => invoke<boolean[]>("validate_paths", { paths }),
+  diagnoseEnvironment: (vars, unsupported, pathExists) =>
+    invoke<EnvironmentDiagnostic[]>("diagnose_environment", {
+      vars,
+      unsupported,
+      pathExists: pathExists ?? null,
+    }),
   expandPaths: (paths) => invoke<string[]>("expand_paths", { paths }),
   openFolder: (path) => invoke<void>("open_folder", { path }),
   getRegistrySnapshot: () => invoke<EnvSnapshot>("get_registry_snapshot"),
@@ -165,6 +179,8 @@ export const api: EnvarlyApi = {
   renameSnapshot: async (id, label) => (await getApi()).renameSnapshot(id, label),
   deleteSnapshot: async (id) => (await getApi()).deleteSnapshot(id),
   validatePaths: async (paths) => (await getApi()).validatePaths(paths),
+  diagnoseEnvironment: async (vars, unsupported, pathExists) =>
+    (await getApi()).diagnoseEnvironment(vars, unsupported, pathExists),
   expandPaths: async (paths) => (await getApi()).expandPaths(paths),
   openFolder: async (path) => (await getApi()).openFolder(path),
   getRegistrySnapshot: async () => (await getApi()).getRegistrySnapshot(),

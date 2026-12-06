@@ -9,7 +9,7 @@ pub fn validate_paths(paths: Vec<String>) -> Vec<bool> {
         .collect()
 }
 
-fn clean_path(p: &str) -> &str {
+pub(crate) fn clean_path(p: &str) -> &str {
     p.trim_matches(|c: char| c.is_whitespace() || c == '\0')
 }
 
