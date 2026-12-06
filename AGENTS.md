@@ -14,7 +14,7 @@ Run the checks relevant to what you changed, from the repository root:
 
 ```sh
 npm run lint                         # Biome (`npm run lint:fix` / `npm run format`)
-npx vitest run                       # JS unit tests
+npx vitest run --project=unit        # JS unit tests (a bare `npx vitest run` also runs every story in a browser)
 npm run test:storybook -- --run      # Storybook interaction + a11y tests
 cd src-tauri && cargo fmt --all -- --check && cargo test   # if Rust changed
 ```
@@ -32,6 +32,28 @@ When touching version files (`package.json`, `src-tauri/tauri.conf.json`, `src-t
 ```sh
 npm run check-version
 ```
+
+### One worker on a shared machine
+
+When other agents may be running on the same machine, run every build and test with one worker, so that parallel sessions do not saturate the CPU between them. Assume this for local sessions unless you are told otherwise.
+
+| Tool | How |
+|---|---|
+| Cargo (`build`, `test`, `clippy`) | `CARGO_BUILD_JOBS=1`, or `-j1` |
+| Vite / Rolldown / Storybook builds | `RAYON_NUM_THREADS=1` and `UV_THREADPOOL_SIZE=1` |
+| tsc 7 / esbuild | `GOMAXPROCS=1` |
+| Vitest | `--maxWorkers=1` |
+
+For example:
+
+```sh
+UV_THREADPOOL_SIZE=1 npx vitest run --project=unit --maxWorkers=1
+cd src-tauri && CARGO_BUILD_JOBS=1 cargo test -j1
+```
+
+- **Set these on the command only.** Never put them in repository config: CI keeps full parallelism.
+- **Avoid runs you do not need.** While iterating, run only the tests the change touches, and the full suite once before the PR. For Storybook, test only the stories you changed: `npx vitest run --project=storybook <path>`. Build Storybook at most once per change set.
+- **Do not rerun a failure blindly.** Read the log before running the command again.
 
 ### Guardrails
 
