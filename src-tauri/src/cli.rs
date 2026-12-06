@@ -410,6 +410,10 @@ fn write_changes(changes: &[EnvChange], apply: bool) -> Result<(), crate::error:
         return Ok(());
     }
 
+    // Same safety net as the app: keep the environment as it was before writing.
+    let before = crate::env_store::read_snapshot()?;
+    crate::snapshot::save_auto_snapshot(before)?;
+
     println!();
     let result = crate::env_store::apply_changes(changes, |index, total, change, result| {
         let name = match change {
