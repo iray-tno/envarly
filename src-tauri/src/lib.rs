@@ -15,6 +15,7 @@ mod import;
 mod model;
 #[cfg(windows)]
 mod path_backend;
+mod path_edit;
 mod path_manage;
 #[cfg(windows)]
 mod snapshot;

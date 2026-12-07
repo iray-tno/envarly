@@ -1,6 +1,7 @@
 //! CLI subcommands. No subcommand → the caller launches the GUI instead.
 //!
-//! `get`/`list`/`export`/`doctor`/`check` are read-only. `import`/`set`/`delete` can write to
+//! `get`/`list`/`export`/`doctor`/`check`/`path list` are read-only.
+//! `import`/`set`/`delete`/`path add`/`path remove` can write to
 //! the registry, but are dry-run by default and only do so when `--apply` is
 //! passed.
 
@@ -106,6 +107,12 @@ enum Command {
         #[arg(long, value_enum, default_value_t = ListFormat::Text)]
         format: ListFormat,
     },
+    /// List, add or remove individual PATH entries. Changes are dry-run by
+    /// default — nothing is written unless --apply is passed.
+    Path {
+        #[command(subcommand)]
+        action: PathCommand,
+    },
     /// Internal: remove Envarly install directory from PATH. Called by the uninstaller.
     #[command(name = "path-cleanup", hide = true)]
     PathCleanup {
@@ -113,6 +120,53 @@ enum Command {
         #[arg(long)]
         dry_run: bool,
     },
+}
+
+#[derive(Subcommand)]
+enum PathCommand {
+    /// Print PATH one entry per line (read-only)
+    List {
+        /// `effective` is what a newly started program gets: System PATH,
+        /// then User PATH
+        #[arg(long, value_enum, default_value_t = PathListScope::Effective)]
+        scope: PathListScope,
+        #[arg(long, value_enum, default_value_t = ListFormat::Text)]
+        format: ListFormat,
+    },
+    /// Add a directory to PATH, unless an equivalent entry is already there
+    /// (compared like `doctor`'s duplicate check: expanded, any case, with or
+    /// without a trailing backslash). Dry-run unless --apply is passed.
+    Add {
+        dir: String,
+        #[arg(long, value_enum, default_value_t = WriteScopeArg::User)]
+        scope: WriteScopeArg,
+        /// Put it first instead of last
+        #[arg(long)]
+        prepend: bool,
+        /// Actually write the change to the registry. Without this flag,
+        /// only prints what would change.
+        #[arg(long)]
+        apply: bool,
+    },
+    /// Remove every entry equivalent to a directory from PATH. Dry-run
+    /// unless --apply is passed.
+    Remove {
+        dir: String,
+        #[arg(long, value_enum, default_value_t = WriteScopeArg::User)]
+        scope: WriteScopeArg,
+        /// Actually write the change to the registry. Without this flag,
+        /// only prints what would change.
+        #[arg(long)]
+        apply: bool,
+    },
+}
+
+#[derive(Clone, ValueEnum, Default)]
+enum PathListScope {
+    #[default]
+    Effective,
+    User,
+    System,
 }
 
 #[derive(Clone, ValueEnum, Default)]
@@ -275,6 +329,8 @@ fn execute(command: Command) -> Result<(), crate::error::EnvarlyError> {
                 std::process::exit(1);
             }
         }
+
+        Command::Path { action } => run_path(action)?,
 
         Command::PathCleanup { dry_run } => {
             crate::path_manage::cleanup_path(dry_run);
@@ -468,6 +524,118 @@ fn execute(command: Command) -> Result<(), crate::error::EnvarlyError> {
     }
 
     Ok(())
+}
+
+#[derive(serde::Serialize)]
+struct PathListEntry<'a> {
+    scope: VarScope,
+    entry: &'a str,
+}
+
+fn run_path(action: PathCommand) -> Result<(), crate::error::EnvarlyError> {
+    use crate::commands::diagnostics::SystemHost;
+    use crate::{diagnostics, env_store, path_edit};
+
+    let vars = env_store::read_all()?;
+    let key = |entry: &str| diagnostics::path_key(entry, &vars, &SystemHost);
+
+    let (dir, scope, apply, prepend) = match action {
+        PathCommand::List { scope, format } => {
+            let scopes = match scope {
+                PathListScope::Effective => vec![VarScope::System, VarScope::User],
+                PathListScope::User => vec![VarScope::User],
+                PathListScope::System => vec![VarScope::System],
+            };
+            let listed: Vec<PathListEntry> = scopes
+                .iter()
+                .flat_map(|scope| {
+                    let value = vars
+                        .iter()
+                        .find(|v| &v.scope == scope && v.name.eq_ignore_ascii_case("PATH"))
+                        .map_or("", |v| v.value.as_str());
+                    path_edit::entries(value)
+                        .into_iter()
+                        .map(|entry| PathListEntry {
+                            scope: scope.clone(),
+                            entry,
+                        })
+                })
+                .collect();
+            match format {
+                ListFormat::Json => println!("{}", serde_json::to_string_pretty(&listed)?),
+                ListFormat::Text if scopes.len() == 1 => {
+                    for item in &listed {
+                        println!("{}", item.entry);
+                    }
+                }
+                ListFormat::Text => {
+                    for item in &listed {
+                        let tag = format!("[{}]", scope_tag(&item.scope));
+                        println!("{tag:<8} {}", item.entry);
+                    }
+                }
+            }
+            return Ok(());
+        }
+        PathCommand::Add {
+            dir,
+            scope,
+            prepend,
+            apply,
+        } => (dir, scope, apply, Some(prepend)),
+        PathCommand::Remove { dir, scope, apply } => (dir, scope, apply, None),
+    };
+
+    let dir = path_edit::parse_dir(&dir)?;
+    let write_scope = match scope {
+        WriteScopeArg::User => VarScope::User,
+        WriteScopeArg::System => VarScope::System,
+    };
+    let current = env_store::read_snapshot()?;
+    let map = match write_scope {
+        VarScope::System => &current.system,
+        _ => &current.user,
+    };
+    let stored = map
+        .iter()
+        .find(|(name, _)| name.eq_ignore_ascii_case("PATH"));
+    let name = stored.map_or_else(|| "Path".to_string(), |(name, _)| name.clone());
+    let existing = stored.map(|(_, value)| value);
+    let before = existing.map_or("", |v| v.value.as_str());
+    let label = format!("{} PATH", scope_tag(&write_scope));
+
+    let value = match prepend {
+        Some(prepend) => match path_edit::add(before, &dir, prepend, &key) {
+            Some(value) => {
+                println!("  + {dir}  [{label}]");
+                value
+            }
+            None => {
+                println!("{dir} is already in {label} — nothing to change.");
+                return Ok(());
+            }
+        },
+        None => match path_edit::remove(before, &dir, &key) {
+            Some((value, removed)) => {
+                for entry in removed {
+                    println!("  - {}  [{label}]", entry.trim());
+                }
+                value
+            }
+            None => {
+                eprintln!("{dir} is not in {label}");
+                std::process::exit(1);
+            }
+        },
+    };
+
+    let changes = vec![EnvChange::Set {
+        value_kind: path_edit::kind_for(&value, existing),
+        name,
+        value,
+        scope: write_scope,
+    }];
+    write_changes(&changes, apply)
 }
 
 fn write_changes(changes: &[EnvChange], apply: bool) -> Result<(), crate::error::EnvarlyError> {
