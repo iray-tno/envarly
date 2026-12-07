@@ -5,6 +5,7 @@ mod commands;
 #[cfg(windows)]
 mod crypto;
 mod diagnostics;
+mod en_locale;
 #[cfg(windows)]
 mod env_backend;
 mod env_store;
@@ -14,6 +15,7 @@ mod import;
 mod model;
 #[cfg(windows)]
 mod path_backend;
+mod path_edit;
 mod path_manage;
 #[cfg(windows)]
 mod snapshot;

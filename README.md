@@ -53,6 +53,13 @@ envarly set JAVA_HOME C:\jdk21 --scope user --apply
 envarly delete OLD_VAR --scope user --apply
 envarly doctor                                   # the GUI's diagnostics; exits 2 if any need attention
 envarly doctor --format json
+envarly check node                               # which node.exe runs, and what it shadows
+envarly check "C:\tools\node.exe"                # exits 1 unless this exact file runs
+envarly path list                                # effective PATH: System, then User
+envarly path add C:\tools --scope user --apply   # no-op if an equivalent entry is there
+envarly path remove "%LOCALAPPDATA%\old\bin" --apply   # removes every equivalent spelling
+envarly path clean                               # dry-run: drop missing and duplicate entries
+envarly path dedup --scope system --apply        # keep the first of each duplicate
 envarly --demo                                   # GUI with fixture data; nothing is written
 ```
 
