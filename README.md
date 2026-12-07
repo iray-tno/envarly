@@ -58,6 +58,8 @@ envarly check "C:\tools\node.exe"                # exits 1 unless this exact fil
 envarly path list                                # effective PATH: System, then User
 envarly path add C:\tools --scope user --apply   # no-op if an equivalent entry is there
 envarly path remove "%LOCALAPPDATA%\old\bin" --apply   # removes every equivalent spelling
+envarly path clean                               # dry-run: drop missing and duplicate entries
+envarly path dedup --scope system --apply        # keep the first of each duplicate
 envarly --demo                                   # GUI with fixture data; nothing is written
 ```
 

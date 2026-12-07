@@ -81,6 +81,52 @@ pub fn remove(
     (!removed.is_empty()).then(|| (kept.join(";"), removed))
 }
 
+/// Why `clean` dropped an entry.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Removal {
+    /// An earlier entry has the same key, so Windows never reaches this one.
+    Duplicate,
+    /// The directory does not exist.
+    Missing,
+}
+
+/// `current` without later duplicates (if `duplicates`) and entries that do
+/// not exist (if `missing`), plus each dropped entry as stored and why; `None`
+/// if nothing goes. The first of each set of duplicates is kept, since it is
+/// the one Windows searches. Other segments, blank ones included, are left as
+/// they were.
+pub fn clean(
+    current: &str,
+    duplicates: bool,
+    missing: bool,
+    key: &dyn Fn(&str) -> String,
+    exists: &dyn Fn(&str) -> bool,
+) -> Option<(String, Vec<(String, Removal)>)> {
+    let mut seen = std::collections::HashSet::new();
+    let mut removed = Vec::new();
+    let kept: Vec<&str> = current
+        .split(';')
+        .filter(|e| {
+            if e.trim().is_empty() {
+                return true;
+            }
+            let first = seen.insert(key(e));
+            let why = if duplicates && !first {
+                Some(Removal::Duplicate)
+            } else if missing && !exists(e) {
+                Some(Removal::Missing)
+            } else {
+                None
+            };
+            if let Some(why) = why {
+                removed.push((e.to_string(), why));
+            }
+            why.is_none()
+        })
+        .collect();
+    (!removed.is_empty()).then(|| (kept.join(";"), removed))
+}
+
 /// The registry type to write PATH back as: `REG_EXPAND_SZ` whenever the new
 /// value has a `%VAR%`, since a `REG_SZ` would leave it unexpanded; otherwise
 /// whatever it was stored as, and `REG_EXPAND_SZ` (Windows' default) for a
@@ -147,6 +193,60 @@ mod tests {
     #[test]
     fn remove_reports_nothing_to_remove() {
         assert_eq!(remove(r"C:\a;C:\b", r"C:\c", &key), None);
+    }
+
+    fn exists_unless(missing: &'static [&'static str]) -> impl Fn(&str) -> bool {
+        move |entry: &str| !missing.iter().any(|m| key(m) == key(entry))
+    }
+
+    #[test]
+    fn clean_keeps_the_first_of_each_duplicate() {
+        let (value, removed) = clean(
+            r"C:\a;C:\b;c:\A\;C:\b",
+            true,
+            false,
+            &key,
+            &exists_unless(&[]),
+        )
+        .unwrap();
+        assert_eq!(value, r"C:\a;C:\b");
+        assert_eq!(
+            removed,
+            vec![
+                (r"c:\A\".to_string(), Removal::Duplicate),
+                (r"C:\b".to_string(), Removal::Duplicate),
+            ]
+        );
+    }
+
+    #[test]
+    fn clean_drops_missing_entries_only_when_asked() {
+        let exists = exists_unless(&[r"C:\gone"]);
+        let (value, removed) = clean(r"C:\a;C:\gone;;C:\a", false, true, &key, &exists).unwrap();
+        assert_eq!(value, r"C:\a;;C:\a");
+        assert_eq!(removed, vec![(r"C:\gone".to_string(), Removal::Missing)]);
+    }
+
+    #[test]
+    fn clean_reports_a_missing_duplicate_once_as_each() {
+        let exists = exists_unless(&[r"C:\gone"]);
+        let (value, removed) = clean(r"C:\gone;C:\a;C:\gone", true, true, &key, &exists).unwrap();
+        assert_eq!(value, r"C:\a");
+        assert_eq!(
+            removed,
+            vec![
+                (r"C:\gone".to_string(), Removal::Missing),
+                (r"C:\gone".to_string(), Removal::Duplicate),
+            ]
+        );
+    }
+
+    #[test]
+    fn clean_returns_none_when_nothing_goes() {
+        assert_eq!(
+            clean(r"C:\a;C:\b", true, true, &key, &exists_unless(&[])),
+            None
+        );
     }
 
     #[test]
