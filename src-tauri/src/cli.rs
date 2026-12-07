@@ -1,7 +1,7 @@
 //! CLI subcommands. No subcommand → the caller launches the GUI instead.
 //!
 //! `get`/`list`/`export`/`doctor`/`check`/`path list` are read-only.
-//! `import`/`set`/`delete`/`path add`/`path remove` can write to
+//! `import`/`set`/`delete` and `path add`/`remove`/`dedup`/`clean` can write to
 //! the registry, but are dry-run by default and only do so when `--apply` is
 //! passed.
 
@@ -154,6 +154,34 @@ enum PathCommand {
         dir: String,
         #[arg(long, value_enum, default_value_t = WriteScopeArg::User)]
         scope: WriteScopeArg,
+        /// Actually write the change to the registry. Without this flag,
+        /// only prints what would change.
+        #[arg(long)]
+        apply: bool,
+    },
+    /// Remove duplicate entries, keeping the first of each (the one Windows
+    /// searches). Same as `clean --duplicates`. Dry-run unless --apply is
+    /// passed.
+    Dedup {
+        #[arg(long, value_enum, default_value_t = WriteScopeArg::User)]
+        scope: WriteScopeArg,
+        /// Actually write the change to the registry. Without this flag,
+        /// only prints what would change.
+        #[arg(long)]
+        apply: bool,
+    },
+    /// Remove entries that do not exist and/or duplicates (both when neither
+    /// flag is given) — what `doctor` reports for that PATH. Dry-run unless
+    /// --apply is passed.
+    Clean {
+        #[arg(long, value_enum, default_value_t = WriteScopeArg::User)]
+        scope: WriteScopeArg,
+        /// Remove entries whose directory does not exist
+        #[arg(long)]
+        missing: bool,
+        /// Remove duplicate entries, keeping the first of each
+        #[arg(long)]
+        duplicates: bool,
         /// Actually write the change to the registry. Without this flag,
         /// only prints what would change.
         #[arg(long)]
@@ -539,7 +567,7 @@ fn run_path(action: PathCommand) -> Result<(), crate::error::EnvarlyError> {
     let vars = env_store::read_all()?;
     let key = |entry: &str| diagnostics::path_key(entry, &vars, &SystemHost);
 
-    let (dir, scope, apply, prepend) = match action {
+    match action {
         PathCommand::List { scope, format } => {
             let scopes = match scope {
                 PathListScope::Effective => vec![VarScope::System, VarScope::User],
@@ -575,23 +603,101 @@ fn run_path(action: PathCommand) -> Result<(), crate::error::EnvarlyError> {
                     }
                 }
             }
-            return Ok(());
+            Ok(())
         }
         PathCommand::Add {
             dir,
             scope,
             prepend,
             apply,
-        } => (dir, scope, apply, Some(prepend)),
-        PathCommand::Remove { dir, scope, apply } => (dir, scope, apply, None),
-    };
+        } => {
+            let dir = path_edit::parse_dir(&dir)?;
+            edit_path(scope, apply, |before, label| {
+                let value = path_edit::add(before, &dir, prepend, &key);
+                match value {
+                    Some(_) => println!("  + {dir}  [{label}]"),
+                    None => println!("{dir} is already in {label} — nothing to change."),
+                }
+                value
+            })
+        }
+        PathCommand::Remove { dir, scope, apply } => {
+            let dir = path_edit::parse_dir(&dir)?;
+            edit_path(scope, apply, |before, label| {
+                match path_edit::remove(before, &dir, &key) {
+                    Some((value, removed)) => {
+                        for entry in removed {
+                            println!("  - {}  [{label}]", entry.trim());
+                        }
+                        Some(value)
+                    }
+                    None => {
+                        eprintln!("{dir} is not in {label}");
+                        std::process::exit(1);
+                    }
+                }
+            })
+        }
+        PathCommand::Dedup { scope, apply } => clean_path(scope, apply, true, false, &key),
+        PathCommand::Clean {
+            scope,
+            missing,
+            duplicates,
+            apply,
+        } => {
+            // Neither flag means both.
+            let both = !missing && !duplicates;
+            clean_path(scope, apply, duplicates || both, missing || both, &key)
+        }
+    }
+}
 
-    let dir = path_edit::parse_dir(&dir)?;
+fn clean_path(
+    scope: WriteScopeArg,
+    apply: bool,
+    duplicates: bool,
+    missing: bool,
+    key: &dyn Fn(&str) -> String,
+) -> Result<(), crate::error::EnvarlyError> {
+    use crate::diagnostics::DiagnosticsHost;
+    use crate::path_edit::{self, Removal};
+
+    let host = crate::commands::diagnostics::SystemHost;
+    let exists = |entry: &str| host.path_exists(entry);
+    edit_path(scope, apply, |before, label| {
+        match path_edit::clean(before, duplicates, missing, key, &exists) {
+            Some((value, removed)) => {
+                for (entry, why) in removed {
+                    let why = match why {
+                        Removal::Duplicate => "duplicate",
+                        Removal::Missing => "does not exist",
+                    };
+                    println!("  - {}  [{label}]  ({why})", entry.trim());
+                }
+                Some(value)
+            }
+            None => {
+                println!("{label} has nothing to clean up.");
+                None
+            }
+        }
+    })
+}
+
+/// Reads PATH in `scope`, lets `edit` print what it changes and return the new
+/// value (`None` for no change), then writes it like `set` does.
+fn edit_path(
+    scope: WriteScopeArg,
+    apply: bool,
+    edit: impl FnOnce(&str, &str) -> Option<String>,
+) -> Result<(), crate::error::EnvarlyError> {
+    use crate::path_edit;
+
     let write_scope = match scope {
         WriteScopeArg::User => VarScope::User,
         WriteScopeArg::System => VarScope::System,
     };
-    let current = env_store::read_snapshot()?;
+    let current = crate::env_store::read_snapshot()?;
     let map = match write_scope {
         VarScope::System => &current.system,
         _ => &current.user,
@@ -604,29 +710,8 @@ fn run_path(action: PathCommand) -> Result<(), crate::error::EnvarlyError> {
     let before = existing.map_or("", |v| v.value.as_str());
     let label = format!("{} PATH", scope_tag(&write_scope));
 
-    let value = match prepend {
-        Some(prepend) => match path_edit::add(before, &dir, prepend, &key) {
-            Some(value) => {
-                println!("  + {dir}  [{label}]");
-                value
-            }
-            None => {
-                println!("{dir} is already in {label} — nothing to change.");
-                return Ok(());
-            }
-        },
-        None => match path_edit::remove(before, &dir, &key) {
-            Some((value, removed)) => {
-                for entry in removed {
-                    println!("  - {}  [{label}]", entry.trim());
-                }
-                value
-            }
-            None => {
-                eprintln!("{dir} is not in {label}");
-                std::process::exit(1);
-            }
-        },
+    let Some(value) = edit(before, &label) else {
+        return Ok(());
     };
 
     let changes = vec![EnvChange::Set {
