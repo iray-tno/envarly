@@ -53,6 +53,8 @@ envarly set JAVA_HOME C:\jdk21 --scope user --apply
 envarly delete OLD_VAR --scope user --apply
 envarly doctor                                   # the GUI's diagnostics; exits 2 if any need attention
 envarly doctor --format json
+envarly check node                               # which node.exe runs, and what it shadows
+envarly check "C:\tools\node.exe"                # exits 1 unless this exact file runs
 envarly --demo                                   # GUI with fixture data; nothing is written
 ```
 

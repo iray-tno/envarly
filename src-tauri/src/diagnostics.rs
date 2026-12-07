@@ -849,16 +849,9 @@ fn path_entry_problems(
     result
 }
 
-/// The GUI's English locale, so the CLI prints the same wording.
-const EN_LOCALE: &str = include_str!("../../src/locales/en.json");
-
+/// The GUI's English messages, so the CLI prints the same wording.
 fn english_templates() -> &'static serde_json::Value {
-    static TEMPLATES: std::sync::OnceLock<serde_json::Value> = std::sync::OnceLock::new();
-    TEMPLATES.get_or_init(|| {
-        let locale: serde_json::Value =
-            serde_json::from_str(EN_LOCALE).expect("en.json is valid JSON");
-        locale["diagnostics"]["kind"].clone()
-    })
+    &crate::en_locale::en_locale()["diagnostics"]["kind"]
 }
 
 /// The diagnostic's English message, without the variable name, e.g.

@@ -5,6 +5,7 @@ mod commands;
 #[cfg(windows)]
 mod crypto;
 mod diagnostics;
+mod en_locale;
 #[cfg(windows)]
 mod env_backend;
 mod env_store;

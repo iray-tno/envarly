@@ -1,6 +1,6 @@
 //! CLI subcommands. No subcommand → the caller launches the GUI instead.
 //!
-//! `get`/`list`/`export`/`doctor` are read-only. `import`/`set`/`delete` can write to
+//! `get`/`list`/`export`/`doctor`/`check` are read-only. `import`/`set`/`delete` can write to
 //! the registry, but are dry-run by default and only do so when `--apply` is
 //! passed.
 
@@ -93,6 +93,16 @@ enum Command {
     /// shows (read-only). Exits with 2 when any needs attention, so scripts
     /// and CI can fail on it.
     Doctor {
+        #[arg(long, value_enum, default_value_t = ListFormat::Text)]
+        format: ListFormat,
+    },
+    /// Show which file runs when you type a command, and what it shadows, on
+    /// the PATH a newly started program gets (read-only). Exits with 1 when
+    /// the command is not found, or when a full path is not the file that
+    /// runs.
+    Check {
+        /// A command name (`node`, `node.exe`) or a full path to an executable
+        command: String,
         #[arg(long, value_enum, default_value_t = ListFormat::Text)]
         format: ListFormat,
     },
@@ -252,6 +262,17 @@ fn execute(command: Command) -> Result<(), crate::error::EnvarlyError> {
             }
             if found.iter().any(|d| d.severity == Severity::Attention) {
                 std::process::exit(2);
+            }
+        }
+
+        Command::Check { command, format } => {
+            let result = crate::path_manage::check_command(&command)?;
+            match format {
+                ListFormat::Json => println!("{}", serde_json::to_string_pretty(&result)?),
+                ListFormat::Text => print!("{}", crate::path_manage::format_check_text(&result)),
+            }
+            if !result.succeeded() {
+                std::process::exit(1);
             }
         }
 

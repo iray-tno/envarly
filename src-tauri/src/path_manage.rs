@@ -193,6 +193,72 @@ pub fn check_command_with(
     }
 }
 
+impl CommandHit {
+    fn file_path(&self) -> String {
+        format!(
+            "{}\\{}",
+            self.directory.trim_end_matches(['\\', '/']),
+            self.matched_file
+        )
+    }
+}
+
+impl CheckCommandResult {
+    /// What `envarly check` exits 0 for: a bare name resolves to something,
+    /// and a full path is the exact file that runs.
+    pub fn succeeded(&self) -> bool {
+        match &self.full_path_status {
+            Some(status) => matches!(status, FullPathStatus::Active),
+            None => !self.hits.is_empty(),
+        }
+    }
+}
+
+/// `envarly check`'s report, worded like the GUI's Check Command panel: every
+/// match in search order (the first one runs), then the verdict on a full path.
+pub fn format_check_text(result: &CheckCommandResult) -> String {
+    use crate::en_locale::en;
+
+    if result.hits.is_empty() {
+        return format!("{}\n", en("check_command.not_found"));
+    }
+    let active = en("check_command.active");
+    let shadowed = en("check_command.shadowed");
+    let width = active.chars().count().max(shadowed.chars().count());
+    let mut out = String::new();
+    for (i, hit) in result.hits.iter().enumerate() {
+        let label = if i == 0 { active } else { shadowed };
+        out.push_str(&format!(
+            "{label:<width$}  {}  [{}]\n",
+            hit.file_path(),
+            hit.source
+        ));
+    }
+    if let Some(status) = &result.full_path_status {
+        let winner = &result.hits[0];
+        let message = match status {
+            FullPathStatus::Active => en("check_command.full_path_active").to_string(),
+            FullPathStatus::Shadowed { shadowed_by } => en("check_command.full_path_shadowed")
+                .replace(
+                    "{{directory}}",
+                    shadowed_by.directory.trim_end_matches(['\\', '/']),
+                )
+                .replace("{{file}}", &shadowed_by.matched_file),
+            FullPathStatus::NotOnEffectivePath => en("check_command.full_path_not_on_path")
+                .replace(
+                    "{{directory}}",
+                    winner.directory.trim_end_matches(['\\', '/']),
+                )
+                .replace("{{file}}", &winner.matched_file)
+                .replace("{{name}}", &result.queried_name),
+        };
+        out.push('\n');
+        out.push_str(&message);
+        out.push('\n');
+    }
+    out
+}
+
 // ── Public API ────────────────────────────────────────────────────────────
 
 /// The install directory (directory containing the running exe).
@@ -579,6 +645,72 @@ mod tests {
         assert!(matches!(
             result.full_path_status,
             Some(FullPathStatus::Active)
+        ));
+    }
+
+    // ── format_check_text / succeeded ──────────────────────────────────
+
+    #[test]
+    fn check_text_lists_the_winner_then_shadowed_matches() {
+        let exists = fake_exists(&[r"C:\Sys\node.exe", r"C:\User\node.exe"]);
+        let result = check_command_with("node", r"C:\User\", r"C:\Sys", PATHEXT, no_expand, exists);
+        assert_eq!(
+            format_check_text(&result),
+            "Active — runs  C:\\Sys\\node.EXE  [System]\n\
+             Shadowed       C:\\User\\node.EXE  [User]\n"
+        );
+        assert!(result.succeeded());
+    }
+
+    #[test]
+    fn check_text_reports_a_name_that_is_not_found() {
+        let result =
+            check_command_with("nope", r"C:\User", r"C:\Sys", PATHEXT, no_expand, |_| false);
+        assert_eq!(format_check_text(&result), "Not found anywhere on PATH.\n");
+        assert!(!result.succeeded());
+    }
+
+    #[test]
+    fn check_text_explains_a_shadowed_full_path() {
+        let exists = fake_exists(&[r"C:\Sys\node.exe", r"C:\User\node.exe"]);
+        let result = check_command_with(
+            r"C:\User\node.exe",
+            r"C:\User",
+            r"C:\Sys",
+            PATHEXT,
+            no_expand,
+            exists,
+        );
+        assert!(format_check_text(&result)
+            .ends_with("\nThis file exists but is shadowed by C:\\Sys\\node.exe.\n"));
+        assert!(!result.succeeded());
+    }
+
+    #[test]
+    fn check_full_path_succeeds_only_when_it_is_the_one_that_runs() {
+        let exists = fake_exists(&[r"C:\Sys\node.exe", r"D:\Other\node.exe"]);
+        let active = check_command_with(
+            r"C:\Sys\node.exe",
+            "",
+            r"C:\Sys",
+            PATHEXT,
+            no_expand,
+            &exists,
+        );
+        assert!(active.succeeded());
+        assert!(format_check_text(&active).ends_with("\nThis exact file is the one that runs.\n"));
+
+        let elsewhere = check_command_with(
+            r"D:\Other\node.exe",
+            "",
+            r"C:\Sys",
+            PATHEXT,
+            no_expand,
+            &exists,
+        );
+        assert!(!elsewhere.succeeded());
+        assert!(format_check_text(&elsewhere).ends_with(
+            "\nThis file's directory isn't on the effective PATH — C:\\Sys\\node.exe runs instead when you type \"node.exe\".\n"
         ));
     }
 }
