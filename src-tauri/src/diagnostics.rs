@@ -288,7 +288,7 @@ pub fn expand_with_vars(value: &str, vars: &[EnvVar]) -> String {
 
 /// A PATH entry as the duplicate checks compare it: expanded, trimmed,
 /// without a trailing slash, case-insensitive.
-fn path_key(entry: &str, vars: &[EnvVar], host: &dyn DiagnosticsHost) -> String {
+pub fn path_key(entry: &str, vars: &[EnvVar], host: &dyn DiagnosticsHost) -> String {
     let expanded = host.expand_remaining(&expand_with_vars(entry.trim(), vars));
     expanded.trim().trim_end_matches(['\\', '/']).to_lowercase()
 }

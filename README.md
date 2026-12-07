@@ -55,6 +55,9 @@ envarly doctor                                   # the GUI's diagnostics; exits 
 envarly doctor --format json
 envarly check node                               # which node.exe runs, and what it shadows
 envarly check "C:\tools\node.exe"                # exits 1 unless this exact file runs
+envarly path list                                # effective PATH: System, then User
+envarly path add C:\tools --scope user --apply   # no-op if an equivalent entry is there
+envarly path remove "%LOCALAPPDATA%\old\bin" --apply   # removes every equivalent spelling
 envarly --demo                                   # GUI with fixture data; nothing is written
 ```
 

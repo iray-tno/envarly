@@ -50,7 +50,10 @@ src-tauri/src/          Rust backend
   export/               JSON, .reg, and IaC format (PS1, DSC v2/v3, Ansible) export implementations
   import.rs             Backend-agnostic diff for `envarly import`/`set` (merge/replace, kind inference)
   user_hive.rs          Loading and editing other local accounts' registry hives
-  cli.rs                CLI subcommands (clap): get/list/export are read-only; import/set/delete write behind --apply
+  diagnostics.rs        Environment diagnostics shared by the GUI panel and `envarly doctor`
+  path_edit.rs          Entry-level PATH add/remove for `envarly path`
+  en_locale.rs          The GUI's English strings (en.json), so CLI output matches the GUI
+  cli.rs                CLI subcommands (clap): get/list/export/doctor/check/path list are read-only; import/set/delete/path add/path remove write behind --apply
   error.rs              EnvarlyError (thiserror)
 ```
 
@@ -194,7 +197,7 @@ No other files are written. Settings are kept in Tauri's default store if added 
 
 When launched with arguments, `try_run_cli()` intercepts before the GUI starts and exits the process after the command completes.
 
-`get`/`list`/`export` call `env_store::read_all()` / `export::*` directly and never write. `import`/`set`/`delete` are dry-run by default and only call `env_store::apply_changes()` when `--apply` is passed. This is the GUI's shared apply path with best-effort rollback of completed mutations. Restoration checks for conflicting external changes and reports unresolved entries; it does not provide crash safety or transactional isolation.
+`get`/`list`/`export`/`doctor`/`check`/`path list` read the registry and never write. `import`/`set`/`delete`/`path add`/`path remove` are dry-run by default and only call `env_store::apply_changes()` when `--apply` is passed. This is the GUI's shared apply path with best-effort rollback of completed mutations. Restoration checks for conflicting external changes and reports unresolved entries; it does not provide crash safety or transactional isolation.
 
 ```
 envarly get <NAME> [--scope user|system]
@@ -203,7 +206,14 @@ envarly export [--scope user|system] [--format json|reg|ps1|dsc-v2|dsc-v3|ansibl
 envarly import <file> [--format json|reg] [--scope user|system] [--strategy merge|replace] [--apply]
 envarly set <NAME> <VALUE> [--scope user|system] [--kind auto|string|expand-string] [--apply]
 envarly delete <NAME> [--scope user|system] [--apply]
+envarly doctor [--format text|json]
+envarly check <COMMAND_OR_PATH> [--format text|json]
+envarly path list [--scope effective|user|system] [--format text|json]
+envarly path add <DIR> [--scope user|system] [--prepend] [--apply]
+envarly path remove <DIR> [--scope user|system] [--apply]
 ```
+
+`path add`/`path remove` compare entries with `diagnostics::path_key` (expanded, case-insensitive, trailing slash ignored), the same key as `doctor`'s duplicate check, so `path add` never creates an entry `doctor` would then report as a duplicate.
 
 ---
 
