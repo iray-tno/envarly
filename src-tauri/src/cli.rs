@@ -9,6 +9,26 @@
 use crate::model::{EnvChange, EnvSnapshot, VarScope};
 use clap::{Parser, Subcommand, ValueEnum};
 
+// `println!`/`print!` for this module that stop quietly when stdout is closed,
+// as in `envarly list | head`. The std macros panic there ("failed printing
+// to stdout"). The reader has gone, so there is no one left to report to.
+macro_rules! println {
+    ($($arg:tt)*) => {{
+        use std::io::Write as _;
+        if writeln!(std::io::stdout(), $($arg)*).is_err() {
+            std::process::exit(0);
+        }
+    }};
+}
+macro_rules! print {
+    ($($arg:tt)*) => {{
+        use std::io::Write as _;
+        if write!(std::io::stdout(), $($arg)*).is_err() {
+            std::process::exit(0);
+        }
+    }};
+}
+
 #[derive(Parser)]
 #[command(
     name = "envarly",
