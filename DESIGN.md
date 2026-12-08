@@ -53,6 +53,7 @@ src-tauri/src/          Rust backend
   diagnostics.rs        Environment diagnostics shared by the GUI panel and `envarly doctor`
   path_edit.rs          Entry-level PATH add/remove/clean for `envarly path`
   shell_sync.rs         Shell statements for `envarly shell-sync` (PowerShell, POSIX sh, cmd quoting)
+  secrets.rs            Secret detection mirrored from src/lib/secrets.ts, to mask CLI output
   en_locale.rs          The GUI's English strings (en.json), so CLI output matches the GUI
   cli.rs                CLI subcommands (clap): get/list/export/doctor/check/path list/snapshot list/diff/shell-sync are read-only; import/set/delete, path add/remove/dedup/clean and snapshot restore write behind --apply
   error.rs              EnvarlyError (thiserror)
@@ -202,7 +203,7 @@ When launched with arguments, `try_run_cli()` intercepts before the GUI starts a
 
 ```
 envarly get <NAME> [--scope user|system]
-envarly list [--scope user|system] [--format text|json]
+envarly list [--scope user|system] [--format text|json] [--show-secrets]
 envarly export [--scope user|system] [--format json|reg|ps1|dsc-v2|dsc-v3|ansible] [--output <path>]
 envarly import <file> [--format json|reg] [--scope user|system] [--strategy merge|replace] [--apply]
 envarly set <NAME> <VALUE> [--scope user|system] [--kind auto|string|expand-string] [--apply]
@@ -223,6 +224,8 @@ envarly shell-sync --shell pwsh|bash|cmd [--all]
 ```
 
 `shell-sync` prints statements for the calling shell to evaluate, setting each variable whose effective value (`diagnostics::effective_values`: personal over System, PATH joined, `REG_EXPAND_SZ` expanded by Windows' reference rules) differs from the shell's own environment. Values are single-quoted for PowerShell and POSIX shells and `%`-escaped for cmd, so no value can run as code. Names Windows sets at logon (`USERNAME`, `USERPROFILE`, …) are left out, and variables deleted from the registry are not unset: the shell's environment cannot tell them apart from variables it was given some other way.
+
+Text output that shows values for a person to read (`list`, and the change previews of `set`/`import`/`snapshot diff`/`snapshot restore`) prints `********` for secrets, detected by `secrets.rs` with the same rules as the GUI (`src/lib/secrets.ts`). `--show-secrets` turns this off. Output meant for programs (`get`, `export`, `--format json`, `shell-sync`) always carries real values.
 
 The `path` subcommands compare entries with `diagnostics::path_key` (expanded, case-insensitive, trailing slash ignored), the same key as `doctor`'s duplicate check. `path add` never creates an entry `doctor` would then report as a duplicate. `path dedup`/`clean` remove exactly the duplicate and missing entries `doctor` reports, keeping the first of each duplicate.
 
