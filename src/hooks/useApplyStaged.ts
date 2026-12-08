@@ -15,6 +15,8 @@ interface Params {
   refreshPathStatus: () => Promise<void>;
   baselineRef: RefObject<EnvSnapshot | null>;
   setDialog: SetDialog;
+  /** Called once the changes are written and reloaded. */
+  onApplied?: () => void;
 }
 
 export function useApplyStaged({
@@ -24,6 +26,7 @@ export function useApplyStaged({
   refreshPathStatus,
   baselineRef,
   setDialog,
+  onApplied,
 }: Params) {
   const { t } = useI18n();
   const [busy, setBusy] = useState(false);
@@ -81,6 +84,7 @@ export function useApplyStaged({
       } catch {}
       await refreshPathStatus();
       setDialog(null);
+      onApplied?.();
     } catch (err) {
       console.error("Failed to apply staged changes", err);
       setError(String(err));
@@ -88,7 +92,7 @@ export function useApplyStaged({
       unsubscribe();
       setBusy(false);
     }
-  }, [staged, clearStaged, refresh, refreshPathStatus, baselineRef, setDialog, t]);
+  }, [staged, clearStaged, refresh, refreshPathStatus, baselineRef, setDialog, onApplied, t]);
 
   return { handleApplyStaged, busy, error, progress, log };
 }

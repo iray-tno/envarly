@@ -69,6 +69,13 @@
     "add": "PATH ({{scope}})",
     "dismiss": "Đóng"
   },
+  "refresh_banner": {
+    "message": "Đã áp dụng thay đổi. Các terminal đang mở vẫn dùng giá trị cũ.",
+    "copied": "Đã sao chép. Dán vào terminal đang mở để làm mới biến môi trường.",
+    "copy": "Làm mới terminal:",
+    "copy_for": "Sao chép lệnh làm mới cho {{shell}}",
+    "dismiss": "Đóng"
+  },
   "detail": {
     "empty": "Chọn một biến để xem và chỉnh sửa",
     "staged_badge": "đang chờ",

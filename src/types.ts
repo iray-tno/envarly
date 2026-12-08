@@ -87,6 +87,13 @@ export type FullPathStatus =
   | { status: "shadowed"; shadowedBy: CommandHit }
   | { status: "notOnEffectivePath" };
 
+/** `envarly shell-sync` one-liners for an already-open terminal. */
+export interface RefreshCommands {
+  pwsh: string;
+  bash: string;
+  cmd: string;
+}
+
 export interface CheckCommandResult {
   input: string;
   queriedName: string;

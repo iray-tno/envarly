@@ -8,6 +8,7 @@ import { CommandPalette } from "./components/CommandPalette/CommandPalette";
 import { DetailPanel } from "./components/DetailPanel/DetailPanel";
 import { DiagnosticsPanel } from "./components/DiagnosticsPanel/DiagnosticsPanel";
 import { PathBanner } from "./components/PathBanner/PathBanner";
+import { RefreshBanner } from "./components/RefreshBanner/RefreshBanner";
 import { Sidebar } from "./components/Sidebar/Sidebar";
 import { SnapshotPanelDock } from "./components/SnapshotPanel/SnapshotPanelDock";
 import { ThemeContext } from "./context/ThemeContext";
@@ -22,6 +23,7 @@ import { useI18n } from "./hooks/useI18n";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 import { useLocalUndo } from "./hooks/useLocalUndo";
 import { usePathStatus } from "./hooks/usePathStatus";
+import { useRefreshBanner } from "./hooks/useRefreshBanner";
 import { useStaged } from "./hooks/useStaged";
 import { useStagingHandlers } from "./hooks/useStagingHandlers";
 import { useTheme } from "./hooks/useTheme";
@@ -157,6 +159,8 @@ export default function App() {
     setSnapshotsOpen,
   });
 
+  const refreshBanner = useRefreshBanner();
+
   const {
     handleApplyStaged,
     busy: stagedBusy,
@@ -170,6 +174,7 @@ export default function App() {
     refreshPathStatus,
     baselineRef,
     setDialog,
+    onApplied: refreshBanner.show,
   });
 
   const effectiveSelected = useMemo<EnvVar | null>(() => {
@@ -277,6 +282,10 @@ export default function App() {
             onStageAddToPath={() => handleStageAddToPath(pathBannerScope)}
             onDismiss={handleDismissPathBanner}
           />
+        )}
+
+        {refreshBanner.open && (
+          <RefreshBanner commands={refreshBanner.commands} onDismiss={refreshBanner.dismiss} />
         )}
 
         <DiagnosticsPanel

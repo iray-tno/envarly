@@ -127,6 +127,15 @@ pub fn get_path_proposal(scope: String) -> Result<Option<String>, EnvarlyError> 
     }
 }
 
+/// The commands that refresh an already-open terminal from the registry
+/// (`envarly shell-sync`), using this executable's full path so they work
+/// whether or not Envarly is on PATH.
+#[tauri::command]
+pub fn get_refresh_commands() -> Result<crate::shell_sync::RefreshCommands, EnvarlyError> {
+    let exe = std::env::current_exe()?;
+    Ok(crate::shell_sync::refresh_commands(&exe.to_string_lossy()))
+}
+
 /// Checks whether `input` (a command name or full exe path) resolves via the
 /// effective PATH, and whether it's shadowed by another same-named file.
 #[tauri::command]
