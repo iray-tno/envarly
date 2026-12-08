@@ -81,6 +81,19 @@ pub fn remove(
     (!removed.is_empty()).then(|| (kept.join(";"), removed))
 }
 
+/// For two `;`-separated values, the entries only in `new` and the entries
+/// only in `old`, each in its own order; `None` unless both hold a `;`. Both
+/// lists are empty when only the order or blank segments changed.
+pub fn entry_diff<'a>(old: &'a str, new: &'a str) -> Option<(Vec<&'a str>, Vec<&'a str>)> {
+    if !old.contains(';') || !new.contains(';') {
+        return None;
+    }
+    let (old, new) = (entries(old), entries(new));
+    let added = new.iter().copied().filter(|e| !old.contains(e)).collect();
+    let removed = old.iter().copied().filter(|e| !new.contains(e)).collect();
+    Some((added, removed))
+}
+
 /// Why `clean` dropped an entry.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Removal {
@@ -247,6 +260,19 @@ mod tests {
             clean(r"C:\a;C:\b", true, true, &key, &exists_unless(&[])),
             None
         );
+    }
+
+    #[test]
+    fn entry_diff_lists_added_and_removed_entries() {
+        assert_eq!(
+            entry_diff(r"C:\a;C:\b;C:\c", r"C:\c;C:\a;C:\new;"),
+            Some((vec![r"C:\new"], vec![r"C:\b"]))
+        );
+        assert_eq!(
+            entry_diff(r"C:\a;C:\b", r"C:\b;C:\a;"),
+            Some((vec![], vec![]))
+        );
+        assert_eq!(entry_diff("plain", r"C:\a;C:\b"), None);
     }
 
     #[test]

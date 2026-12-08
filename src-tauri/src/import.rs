@@ -115,6 +115,60 @@ pub fn diff_for_import(
     changes
 }
 
+/// The changes that turn `current` into `target` in `scopes`, as the GUI
+/// stages a snapshot restore (`computeStageSnapshot` in
+/// `src/hooks/stagingLogic.ts`): every target value is set, every other
+/// variable deleted. A value without a registry type (a legacy snapshot) keeps
+/// the type the variable has now, else it is inferred. Sorted by scope, then
+/// name, so the output is stable.
+pub fn diff_for_restore(
+    current: &EnvSnapshot,
+    target: &EnvSnapshot,
+    scopes: &[VarScope],
+) -> Vec<EnvChange> {
+    let mut changes = Vec::new();
+    for scope in scopes {
+        let empty = HashMap::new();
+        let current_map = scope_map(current, scope.clone()).unwrap_or(&empty);
+        let target_map = scope_map(target, scope.clone()).unwrap_or(&empty);
+
+        let mut scope_changes = Vec::new();
+        for (name, value) in target_map {
+            let existing = current_map.get(name);
+            let value_kind = value
+                .kind
+                .or_else(|| existing.map(resolve_kind))
+                .unwrap_or_else(|| infer_env_value_kind(&value.value));
+            let unchanged =
+                existing.is_some_and(|e| e.value == value.value && resolve_kind(e) == value_kind);
+            if !unchanged {
+                scope_changes.push(EnvChange::Set {
+                    name: name.clone(),
+                    value: value.value.clone(),
+                    value_kind,
+                    scope: scope.clone(),
+                });
+            }
+        }
+        for name in current_map.keys() {
+            if !target_map.contains_key(name) {
+                scope_changes.push(EnvChange::Delete {
+                    name: name.clone(),
+                    scope: scope.clone(),
+                });
+            }
+        }
+        scope_changes.sort_by_key(|change| {
+            let name = match change {
+                EnvChange::Set { name, .. } | EnvChange::Delete { name, .. } => name,
+            };
+            (name.to_lowercase(), name.clone())
+        });
+        changes.extend(scope_changes);
+    }
+    changes
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -384,5 +438,66 @@ mod tests {
         assert_eq!(result.user.len(), 1);
         assert!(result.user.contains_key("KEEP_ME"));
         assert!(!result.user.contains_key("REMOVE_ME"));
+    }
+
+    // ── diff_for_restore ───────────────────────────────────────────────
+
+    fn names(changes: &[EnvChange]) -> Vec<String> {
+        changes
+            .iter()
+            .map(|c| match c {
+                EnvChange::Set { name, scope, .. } => format!("set {scope:?} {name}"),
+                EnvChange::Delete { name, scope } => format!("delete {scope:?} {name}"),
+            })
+            .collect()
+    }
+
+    #[test]
+    fn restore_sets_changed_values_and_deletes_the_rest_sorted() {
+        let current = snap(&[("b", "1"), ("KEEP", "x"), ("Gone", "y")], &[("S", "old")]);
+        let target = snap(&[("KEEP", "x"), ("b", "2"), ("a", "new")], &[("S", "old")]);
+        let changes = diff_for_restore(&current, &target, &[VarScope::User, VarScope::System]);
+        assert_eq!(
+            names(&changes),
+            vec!["set User a", "set User b", "delete User Gone"]
+        );
+    }
+
+    #[test]
+    fn restore_only_touches_the_requested_scopes() {
+        let current = snap(&[("U", "1")], &[("S", "1")]);
+        let target = snap(&[], &[]);
+        let changes = diff_for_restore(&current, &target, &[VarScope::System]);
+        assert_eq!(names(&changes), vec!["delete System S"]);
+    }
+
+    #[test]
+    fn restore_of_a_typeless_value_keeps_the_current_type() {
+        let mut current = snap(&[("P", "%A%")], &[]);
+        current.user.get_mut("P").unwrap().kind = Some(EnvValueKind::String);
+        let mut target = snap(&[("P", "%A%"), ("NEW", "%B%")], &[]);
+        for value in target.user.values_mut() {
+            value.kind = None;
+        }
+        let changes = diff_for_restore(&current, &target, &[VarScope::User]);
+        // P is unchanged: same value, and the missing type means "as it is now".
+        assert_eq!(
+            changes,
+            vec![EnvChange::Set {
+                name: "NEW".into(),
+                value: "%B%".into(),
+                value_kind: EnvValueKind::ExpandString,
+                scope: VarScope::User,
+            }]
+        );
+    }
+
+    #[test]
+    fn restore_changes_the_type_alone() {
+        let current = snap(&[("P", "%A%")], &[]);
+        let mut target = current.clone();
+        target.user.get_mut("P").unwrap().kind = Some(EnvValueKind::ExpandString);
+        let changes = diff_for_restore(&current, &target, &[VarScope::User]);
+        assert_eq!(names(&changes), vec!["set User P"]);
     }
 }

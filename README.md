@@ -60,6 +60,9 @@ envarly path add C:\tools --scope user --apply   # no-op if an equivalent entry 
 envarly path remove "%LOCALAPPDATA%\old\bin" --apply   # removes every equivalent spelling
 envarly path clean                               # dry-run: drop missing and duplicate entries
 envarly path dedup --scope system --apply        # keep the first of each duplicate
+envarly snapshot create "before installing X"    # the GUI's encrypted snapshots
+envarly snapshot list
+envarly snapshot diff latest                     # what changed since the newest snapshot
 envarly --demo                                   # GUI with fixture data; nothing is written
 ```
 

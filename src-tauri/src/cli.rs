@@ -1,6 +1,7 @@
 //! CLI subcommands. No subcommand → the caller launches the GUI instead.
 //!
-//! `get`/`list`/`export`/`doctor`/`check`/`path list` are read-only.
+//! `get`/`list`/`export`/`doctor`/`check`/`path list`/`snapshot list`/`snapshot diff`
+//! are read-only; `snapshot create` writes only a snapshot file.
 //! `import`/`set`/`delete` and `path add`/`remove`/`dedup`/`clean` can write to
 //! the registry, but are dry-run by default and only do so when `--apply` is
 //! passed.
@@ -113,6 +114,12 @@ enum Command {
         #[command(subcommand)]
         action: PathCommand,
     },
+    /// Save, list and compare snapshots of User and System variables — the
+    /// same encrypted snapshots the GUI shows.
+    Snapshot {
+        #[command(subcommand)]
+        action: SnapshotCommand,
+    },
     /// Internal: remove Envarly install directory from PATH. Called by the uninstaller.
     #[command(name = "path-cleanup", hide = true)]
     PathCleanup {
@@ -186,6 +193,32 @@ enum PathCommand {
         /// only prints what would change.
         #[arg(long)]
         apply: bool,
+    },
+}
+
+#[derive(Subcommand)]
+enum SnapshotCommand {
+    /// List saved snapshots, newest first (read-only)
+    List {
+        #[arg(long, value_enum, default_value_t = ListFormat::Text)]
+        format: ListFormat,
+    },
+    /// Save the current User and System variables as a new snapshot. Writes
+    /// a snapshot file only; the registry is not touched.
+    Create {
+        /// Name for the snapshot (default: the current date and time)
+        label: Option<String>,
+    },
+    /// Show what changed between a snapshot and the current registry, or
+    /// between two snapshots (read-only). IDs come from `snapshot list`;
+    /// `latest` is the newest snapshot.
+    Diff {
+        /// Snapshot to compare from
+        id: String,
+        /// Snapshot to compare to (default: the current registry)
+        other: Option<String>,
+        #[arg(long, value_enum, default_value_t = ScopeArg::All)]
+        scope: ScopeArg,
     },
 }
 
@@ -360,6 +393,8 @@ fn execute(command: Command) -> Result<(), crate::error::EnvarlyError> {
 
         Command::Path { action } => run_path(action)?,
 
+        Command::Snapshot { action } => run_snapshot(action)?,
+
         Command::PathCleanup { dry_run } => {
             crate::path_manage::cleanup_path(dry_run);
         }
@@ -453,29 +488,7 @@ fn execute(command: Command) -> Result<(), crate::error::EnvarlyError> {
                 strategy_label,
                 scope_label,
             );
-            for change in &changes {
-                match change {
-                    EnvChange::Set {
-                        name, value, scope, ..
-                    } => match current_value(&current, scope, name) {
-                        Some(old) if old != value => {
-                            println!(
-                                "  ~ {}={} (was {})  [{}]",
-                                name,
-                                value,
-                                old,
-                                scope_tag(scope)
-                            )
-                        }
-                        Some(_) => println!("  ~ {}={}  [{}]", name, value, scope_tag(scope)),
-                        None => println!("  + {}={}  [{}]", name, value, scope_tag(scope)),
-                    },
-                    EnvChange::Delete { name, scope } => {
-                        println!("  - {}  [{}]", name, scope_tag(scope))
-                    }
-                }
-            }
-
+            print_changes(&current, &changes);
             write_changes(&changes, apply)?;
         }
 
@@ -721,6 +734,167 @@ fn edit_path(
         scope: write_scope,
     }];
     write_changes(&changes, apply)
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SnapshotSummary<'a> {
+    id: &'a str,
+    created_at: &'a str,
+    label: &'a str,
+    version: u32,
+    user_count: usize,
+    system_count: usize,
+}
+
+fn run_snapshot(action: SnapshotCommand) -> Result<(), crate::error::EnvarlyError> {
+    use crate::{env_store, snapshot};
+
+    match action {
+        SnapshotCommand::List { format } => {
+            let metas = snapshot::list_snapshots()?;
+            match format {
+                ListFormat::Json => {
+                    // Metadata only: values can hold secrets.
+                    let summaries: Vec<SnapshotSummary> = metas
+                        .iter()
+                        .map(|m| SnapshotSummary {
+                            id: &m.id,
+                            created_at: &m.created_at,
+                            label: &m.label,
+                            version: m.version,
+                            user_count: m.snapshot.user.len(),
+                            system_count: m.snapshot.system.len(),
+                        })
+                        .collect();
+                    println!("{}", serde_json::to_string_pretty(&summaries)?);
+                }
+                ListFormat::Text if metas.is_empty() => println!("No snapshots yet."),
+                ListFormat::Text => {
+                    for m in &metas {
+                        let legacy = if m.version < 2 {
+                            "  (no registry types)"
+                        } else {
+                            ""
+                        };
+                        println!(
+                            "{}  {}  {}{legacy}",
+                            m.id,
+                            local_time(&m.created_at),
+                            m.label
+                        );
+                    }
+                }
+            }
+        }
+        SnapshotCommand::Create { label } => {
+            let label = label
+                .map(|l| l.trim().to_string())
+                .filter(|l| !l.is_empty())
+                .unwrap_or_else(|| chrono::Local::now().format("%Y-%m-%d %H:%M:%S").to_string());
+            let saved = snapshot::save_snapshot(env_store::read_snapshot()?, &label)?;
+            println!("Saved snapshot {} \"{}\".", saved.id, saved.label);
+        }
+        SnapshotCommand::Diff { id, other, scope } => {
+            let metas = snapshot::list_snapshots()?;
+            let from = find_snapshot(&metas, &id)?;
+            let (to, to_label) = match &other {
+                Some(other) => {
+                    let to = find_snapshot(&metas, other)?;
+                    (to.snapshot.clone(), format!("\"{}\" ({})", to.label, to.id))
+                }
+                None => (
+                    env_store::read_snapshot()?,
+                    "the current registry".to_string(),
+                ),
+            };
+            let changes =
+                crate::import::diff_for_restore(&from.snapshot, &to, &write_scopes(&scope));
+            if changes.is_empty() {
+                println!(
+                    "No differences between \"{}\" ({}) and {to_label}.",
+                    from.label, from.id
+                );
+                return Ok(());
+            }
+            println!("From \"{}\" ({}) to {to_label}:", from.label, from.id);
+            print_changes(&from.snapshot, &changes);
+        }
+    }
+    Ok(())
+}
+
+/// The User/System scopes a `--scope` selects.
+fn write_scopes(scope: &ScopeArg) -> Vec<VarScope> {
+    match scope {
+        ScopeArg::All => vec![VarScope::User, VarScope::System],
+        ScopeArg::User => vec![VarScope::User],
+        ScopeArg::System => vec![VarScope::System],
+    }
+}
+
+/// A snapshot by its ID, or the newest for `latest`.
+fn find_snapshot<'a>(
+    metas: &'a [crate::snapshot::SnapshotMeta],
+    id: &str,
+) -> Result<&'a crate::snapshot::SnapshotMeta, crate::error::EnvarlyError> {
+    let found = if id.eq_ignore_ascii_case("latest") {
+        metas.first()
+    } else {
+        metas.iter().find(|m| m.id == id)
+    };
+    found.ok_or_else(|| {
+        crate::error::EnvarlyError::Snapshot(format!(
+            "no snapshot {id:?}; run `envarly snapshot list` to see the IDs"
+        ))
+    })
+}
+
+/// An RFC 3339 time in the local time zone, to the minute.
+fn local_time(rfc3339: &str) -> String {
+    chrono::DateTime::parse_from_rfc3339(rfc3339)
+        .map(|t| {
+            t.with_timezone(&chrono::Local)
+                .format("%Y-%m-%d %H:%M")
+                .to_string()
+        })
+        .unwrap_or_else(|_| rfc3339.to_string())
+}
+
+/// One line per change, with the value it replaces from `before`. A change
+/// between two `;` lists (PATH and the like) shows the entries added and
+/// removed instead of both whole values.
+fn print_changes(before: &EnvSnapshot, changes: &[EnvChange]) {
+    for change in changes {
+        match change {
+            EnvChange::Set {
+                name, value, scope, ..
+            } => match current_value(before, scope, name) {
+                Some(old) if old != value => match crate::path_edit::entry_diff(old, value) {
+                    Some((added, removed)) => {
+                        let note = if added.is_empty() && removed.is_empty() {
+                            "  (order or empty entries only)"
+                        } else {
+                            ""
+                        };
+                        println!("  ~ {name}  [{}]{note}", scope_tag(scope));
+                        for entry in added {
+                            println!("      + {entry}");
+                        }
+                        for entry in removed {
+                            println!("      - {entry}");
+                        }
+                    }
+                    None => {
+                        println!("  ~ {name}={value} (was {old})  [{}]", scope_tag(scope))
+                    }
+                },
+                Some(_) => println!("  ~ {name}={value}  [{}]", scope_tag(scope)),
+                None => println!("  + {name}={value}  [{}]", scope_tag(scope)),
+            },
+            EnvChange::Delete { name, scope } => println!("  - {name}  [{}]", scope_tag(scope)),
+        }
+    }
 }
 
 fn write_changes(changes: &[EnvChange], apply: bool) -> Result<(), crate::error::EnvarlyError> {
