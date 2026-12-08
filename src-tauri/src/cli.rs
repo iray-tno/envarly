@@ -38,6 +38,24 @@ macro_rules! print {
 struct Cli {
     #[command(subcommand)]
     command: Command,
+    /// Print secret values (tokens, passwords, keys) instead of ********
+    /// in `list` and in change previews. `get`, `export`, JSON output and
+    /// `shell-sync` always print real values.
+    #[arg(long, global = true)]
+    show_secrets: bool,
+}
+
+/// Set once from `--show-secrets` before any command runs.
+static SHOW_SECRETS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// `value` as text output shows it: masked if `name`/`value` is a secret,
+/// unless `--show-secrets` was given.
+fn shown<'a>(name: &str, value: &'a str) -> &'a str {
+    crate::secrets::shown(
+        name,
+        value,
+        SHOW_SECRETS.load(std::sync::atomic::Ordering::Relaxed),
+    )
 }
 
 #[derive(Subcommand)]
@@ -365,6 +383,7 @@ enum KindArg {
 /// Only called when args.len() > 1.
 pub fn run() -> ! {
     let cli = Cli::parse(); // prints help / version and exits on parse error
+    SHOW_SECRETS.store(cli.show_secrets, std::sync::atomic::Ordering::Relaxed);
 
     if let Err(e) = execute(cli.command) {
         eprintln!("Error: {e}");
@@ -423,7 +442,7 @@ fn execute(command: Command) -> Result<(), crate::error::EnvarlyError> {
                             VarScope::System => "sys ",
                             VarScope::OtherUser => "other",
                         };
-                        println!("[{}] {}={}", tag, v.name, v.value);
+                        println!("[{}] {}={}", tag, v.name, shown(&v.name, &v.value));
                     }
                 }
             }
@@ -605,12 +624,22 @@ fn execute(command: Command) -> Result<(), crate::error::EnvarlyError> {
                 Some(e) if e.value != value => println!(
                     "  ~ {}={} (was {})  [{}]",
                     name,
-                    value,
-                    e.value,
+                    shown(&name, &value),
+                    shown(&name, &e.value),
                     scope_tag(&write_scope)
                 ),
-                Some(_) => println!("  ~ {}={}  [{}]", name, value, scope_tag(&write_scope)),
-                None => println!("  + {}={}  [{}]", name, value, scope_tag(&write_scope)),
+                Some(_) => println!(
+                    "  ~ {}={}  [{}]",
+                    name,
+                    shown(&name, &value),
+                    scope_tag(&write_scope)
+                ),
+                None => println!(
+                    "  + {}={}  [{}]",
+                    name,
+                    shown(&name, &value),
+                    scope_tag(&write_scope)
+                ),
             }
             print_critical_warning(&write_scope, &name);
 
@@ -1008,7 +1037,10 @@ fn print_changes(before: &EnvSnapshot, changes: &[EnvChange]) {
             EnvChange::Set {
                 name, value, scope, ..
             } => match current_value(before, scope, name) {
-                Some(old) if old != value => match crate::path_edit::entry_diff(old, value) {
+                Some(old) if old != value => match crate::path_edit::entry_diff(old, value)
+                    // A secret is never shown entry by entry.
+                    .filter(|_| shown(name, value) == value && shown(name, old) == old)
+                {
                     Some((added, removed)) => {
                         let note = if added.is_empty() && removed.is_empty() {
                             "  (order or empty entries only)"
@@ -1023,12 +1055,15 @@ fn print_changes(before: &EnvSnapshot, changes: &[EnvChange]) {
                             println!("      - {entry}");
                         }
                     }
-                    None => {
-                        println!("  ~ {name}={value} (was {old})  [{}]", scope_tag(scope))
-                    }
+                    None => println!(
+                        "  ~ {name}={} (was {})  [{}]",
+                        shown(name, value),
+                        shown(name, old),
+                        scope_tag(scope)
+                    ),
                 },
-                Some(_) => println!("  ~ {name}={value}  [{}]", scope_tag(scope)),
-                None => println!("  + {name}={value}  [{}]", scope_tag(scope)),
+                Some(_) => println!("  ~ {name}={}  [{}]", shown(name, value), scope_tag(scope)),
+                None => println!("  + {name}={}  [{}]", shown(name, value), scope_tag(scope)),
             },
             EnvChange::Delete { name, scope } => println!("  - {name}  [{}]", scope_tag(scope)),
         }

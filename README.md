@@ -45,6 +45,7 @@ Run from an existing terminal. Write commands print the diff and change nothing 
 ```sh
 envarly get PATH --scope user
 envarly list --scope system --format json
+envarly list --show-secrets                      # text output masks tokens/passwords as ******** by default
 envarly export --format reg --output backup.reg   # also json, dotenv, ps1, dsc-v2, dsc-v3, ansible
 envarly import backup.json                       # dry run: prints the diff
 envarly import backup.json --strategy replace --apply
