@@ -67,6 +67,8 @@ envarly snapshot diff latest                     # what changed since the newest
 envarly snapshot restore latest --apply          # undo the last apply (dry-run without --apply)
 envarly shell-sync --shell pwsh | Out-String | Invoke-Expression   # refresh this terminal
 eval "$(envarly shell-sync --shell bash)"                       # same in Git Bash
+envarly process list code                       # find a running process by name or PID
+envarly process diff 12345                       # which registry changes that process has not picked up
 envarly --demo                                   # GUI with fixture data; nothing is written
 ```
 

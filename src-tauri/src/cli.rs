@@ -172,6 +172,13 @@ enum Command {
         #[arg(long)]
         all: bool,
     },
+    /// Inspect a running process's environment and compare it with the
+    /// registry: why does this terminal or editor still see an old value?
+    /// Read-only; the process is never modified.
+    Process {
+        #[command(subcommand)]
+        action: ProcessCommand,
+    },
     /// Internal: remove Envarly install directory from PATH. Called by the uninstaller.
     #[command(name = "path-cleanup", hide = true)]
     PathCleanup {
@@ -353,6 +360,26 @@ enum StrategyArg {
     Replace,
 }
 
+#[derive(Subcommand)]
+enum ProcessCommand {
+    /// List running processes: PID, parent PID and name
+    List {
+        /// Only processes whose name contains this text, or with this PID
+        filter: Option<String>,
+        #[arg(long, value_enum, default_value_t = ListFormat::Text)]
+        format: ListFormat,
+    },
+    /// Compare a process's environment with what the registry gives a new
+    /// process: stale and missing variables, and those the process set
+    /// itself. Exits with 1 when the process cannot be read.
+    Diff {
+        /// A PID, or a process name that matches exactly one process
+        process: String,
+        #[arg(long, value_enum, default_value_t = ListFormat::Text)]
+        format: ListFormat,
+    },
+}
+
 #[derive(Clone, Copy, ValueEnum)]
 enum ShellArg {
     /// PowerShell 7 or Windows PowerShell
@@ -481,6 +508,8 @@ fn execute(command: Command) -> Result<(), crate::error::EnvarlyError> {
         Command::Path { action } => run_path(action)?,
 
         Command::Snapshot { action } => run_snapshot(action)?,
+
+        Command::Process { action } => run_process(action)?,
 
         Command::ShellSync { shell, all } => {
             use crate::shell_sync::{self, Shell};
@@ -989,6 +1018,133 @@ fn run_snapshot(action: SnapshotCommand) -> Result<(), crate::error::EnvarlyErro
         }
     }
     Ok(())
+}
+
+fn run_process(action: ProcessCommand) -> Result<(), crate::error::EnvarlyError> {
+    use crate::error::EnvarlyError;
+    use crate::process_env;
+
+    let processes = process_env::list_processes()?;
+    match action {
+        ProcessCommand::List { filter, format } => {
+            let shown: Vec<_> = match &filter {
+                Some(query) => process_env::filter_processes(&processes, query),
+                None => processes.iter().collect(),
+            };
+            match format {
+                ListFormat::Json => println!("{}", serde_json::to_string_pretty(&shown)?),
+                ListFormat::Text => {
+                    for p in shown {
+                        println!("{:>7}  {:>7}  {}", p.pid, p.parent_pid, p.name);
+                    }
+                }
+            }
+        }
+        ProcessCommand::Diff { process, format } => {
+            let matches = process_env::filter_processes(&processes, &process);
+            let target = match matches.as_slice() {
+                [one] => *one,
+                [] => {
+                    return Err(EnvarlyError::Process(format!(
+                        "no running process matches {process:?}; see `envarly process list`"
+                    )))
+                }
+                several => {
+                    const SHOWN: usize = 10;
+                    let mut pids: Vec<String> = several
+                        .iter()
+                        .take(SHOWN)
+                        .map(|p| format!("{} ({})", p.pid, p.name))
+                        .collect();
+                    if several.len() > SHOWN {
+                        pids.push(format!("and {} more", several.len() - SHOWN));
+                    }
+                    return Err(EnvarlyError::Process(format!(
+                        "{process:?} matches {} processes, give a PID: {}",
+                        several.len(),
+                        pids.join(", ")
+                    )));
+                }
+            };
+            let process_vars = process_env::read_process_env(target.pid)?;
+            let vars = crate::env_store::read_all()?;
+            let registry = crate::diagnostics::effective_values(
+                &vars,
+                &crate::commands::diagnostics::SystemHost,
+            );
+            let diff = process_env::compare(&process_vars, &registry);
+            match format {
+                ListFormat::Json => println!("{}", serde_json::to_string_pretty(&diff)?),
+                ListFormat::Text => print_process_diff(target, &diff),
+            }
+        }
+    }
+    Ok(())
+}
+
+fn print_process_diff(
+    target: &crate::process_env::ProcessInfo,
+    diff: &crate::process_env::ProcessEnvDiff,
+) {
+    println!(
+        "{} (PID {}) compared with the registry:",
+        target.name, target.pid
+    );
+    if diff.is_current() {
+        println!("\nUp to date: every registry variable has its current value.");
+    }
+    if !diff.stale.is_empty() {
+        println!("\nStale (changed in the registry after the process started):");
+        for s in &diff.stale {
+            let (process, registry) = (
+                shown(&s.name, &s.process_value),
+                shown(&s.name, &s.registry_value),
+            );
+            match crate::process_env::entry_changes(process, registry)
+                .filter(|_| process == s.process_value && registry == s.registry_value)
+            {
+                Some((added, removed)) => {
+                    println!("  ~ {}", s.name);
+                    if added.is_empty() && removed.is_empty() {
+                        println!("      (same entries in a different order)");
+                    }
+                    for entry in added {
+                        println!("      + {entry}   (registry only)");
+                    }
+                    for entry in removed {
+                        println!("      - {entry}   (process only)");
+                    }
+                }
+                None => println!("  ~ {}={registry} (process has {process})", s.name),
+            }
+        }
+    }
+    if !diff.missing.is_empty() {
+        println!("\nMissing (added to the registry after the process started):");
+        for (name, value) in &diff.missing {
+            println!("  + {name}={}", shown(name, value));
+        }
+    }
+    if !diff.process_only.is_empty() {
+        println!(
+            "\nSet by the process or whatever launched it (or deleted from the registry since):"
+        );
+        for (name, value) in &diff.process_only {
+            println!("    {name}={}", shown(name, value));
+        }
+    }
+    if !diff.windows_provided.is_empty() {
+        println!(
+            "\n{} variables Windows provides to every process ({}, …) are not listed.",
+            diff.windows_provided.len(),
+            diff.windows_provided
+                .iter()
+                .take(3)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join(", ")
+        );
+    }
 }
 
 /// The User/System scopes a `--scope` selects.

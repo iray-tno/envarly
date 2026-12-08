@@ -17,6 +17,7 @@ mod model;
 mod path_backend;
 mod path_edit;
 mod path_manage;
+mod process_env;
 mod secrets;
 mod shell_sync;
 #[cfg(windows)]
