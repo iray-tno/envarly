@@ -17,6 +17,9 @@ pub enum EnvarlyError {
 
     #[error("Could not access that account: {0}")]
     OtherUserAccount(String),
+
+    #[error("Process error: {0}")]
+    Process(String),
 }
 
 // Tauri commands must return serializable errors
