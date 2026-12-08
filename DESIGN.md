@@ -53,7 +53,7 @@ src-tauri/src/          Rust backend
   diagnostics.rs        Environment diagnostics shared by the GUI panel and `envarly doctor`
   path_edit.rs          Entry-level PATH add/remove/clean for `envarly path`
   en_locale.rs          The GUI's English strings (en.json), so CLI output matches the GUI
-  cli.rs                CLI subcommands (clap): get/list/export/doctor/check/path list/snapshot list/diff are read-only; import/set/delete and path add/remove/dedup/clean write behind --apply
+  cli.rs                CLI subcommands (clap): get/list/export/doctor/check/path list/snapshot list/diff are read-only; import/set/delete, path add/remove/dedup/clean and snapshot restore write behind --apply
   error.rs              EnvarlyError (thiserror)
 ```
 
@@ -216,6 +216,8 @@ envarly path clean [--scope user|system] [--missing] [--duplicates] [--apply]
 envarly snapshot list [--format text|json]
 envarly snapshot create [LABEL]
 envarly snapshot diff <ID|latest> [OTHER_ID] [--scope all|user|system]
+envarly snapshot restore <ID|latest> [--scope all|user|system] [--apply]
+envarly snapshot delete <ID|latest> [--apply]
 ```
 
 The `path` subcommands compare entries with `diagnostics::path_key` (expanded, case-insensitive, trailing slash ignored), the same key as `doctor`'s duplicate check. `path add` never creates an entry `doctor` would then report as a duplicate. `path dedup`/`clean` remove exactly the duplicate and missing entries `doctor` reports, keeping the first of each duplicate.
