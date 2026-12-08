@@ -64,6 +64,8 @@ envarly snapshot create "before installing X"    # the GUI's encrypted snapshots
 envarly snapshot list
 envarly snapshot diff latest                     # what changed since the newest snapshot
 envarly snapshot restore latest --apply          # undo the last apply (dry-run without --apply)
+envarly shell-sync --shell pwsh | Out-String | Invoke-Expression   # refresh this terminal
+eval "$(envarly shell-sync --shell bash)"                       # same in Git Bash
 envarly --demo                                   # GUI with fixture data; nothing is written
 ```
 

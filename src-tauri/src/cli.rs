@@ -1,6 +1,6 @@
 //! CLI subcommands. No subcommand → the caller launches the GUI instead.
 //!
-//! `get`/`list`/`export`/`doctor`/`check`/`path list`/`snapshot list`/`snapshot diff`
+//! `get`/`list`/`export`/`doctor`/`check`/`path list`/`snapshot list`/`snapshot diff`/`shell-sync`
 //! are read-only; `snapshot create` writes only a snapshot file.
 //! `import`/`set`/`delete`, `path add`/`remove`/`dedup`/`clean` and `snapshot restore` can write to
 //! the registry, but are dry-run by default and only do so when `--apply` is
@@ -119,6 +119,20 @@ enum Command {
     Snapshot {
         #[command(subcommand)]
         action: SnapshotCommand,
+    },
+    /// Print statements that bring this terminal's environment up to date
+    /// with the registry, for variables changed since it started
+    /// (read-only). Evaluate the output in the shell:
+    ///   PowerShell: envarly shell-sync --shell pwsh | Out-String | Invoke-Expression
+    ///   Git Bash:   eval "$(envarly shell-sync --shell bash)"
+    ///   cmd:        envarly shell-sync --shell cmd > "%TEMP%\envarly-sync.cmd" && call "%TEMP%\envarly-sync.cmd"
+    /// Variables deleted from the registry are not removed.
+    ShellSync {
+        #[arg(long, value_enum)]
+        shell: ShellArg,
+        /// Set every variable, not only those that differ from this terminal
+        #[arg(long)]
+        all: bool,
     },
     /// Internal: remove Envarly install directory from PATH. Called by the uninstaller.
     #[command(name = "path-cleanup", hide = true)]
@@ -301,6 +315,16 @@ enum StrategyArg {
     Replace,
 }
 
+#[derive(Clone, Copy, ValueEnum)]
+enum ShellArg {
+    /// PowerShell 7 or Windows PowerShell
+    Pwsh,
+    /// Git Bash (MSYS2) or Cygwin
+    Bash,
+    /// cmd.exe
+    Cmd,
+}
+
 /// Scope for a single-variable write. No `All` — a write always targets one scope.
 #[derive(Clone, ValueEnum, Default)]
 enum WriteScopeArg {
@@ -418,6 +442,24 @@ fn execute(command: Command) -> Result<(), crate::error::EnvarlyError> {
         Command::Path { action } => run_path(action)?,
 
         Command::Snapshot { action } => run_snapshot(action)?,
+
+        Command::ShellSync { shell, all } => {
+            use crate::shell_sync::{self, Shell};
+
+            let vars = env_store::read_all()?;
+            let values = crate::diagnostics::effective_values(
+                &vars,
+                &crate::commands::diagnostics::SystemHost,
+            );
+            let current = |name: &str| std::env::var(name).ok();
+            let updates = shell_sync::select(&values, &current, all);
+            let shell = match shell {
+                ShellArg::Pwsh => Shell::Pwsh,
+                ShellArg::Bash => Shell::Bash,
+                ShellArg::Cmd => Shell::Cmd,
+            };
+            print!("{}", shell_sync::render(shell, &updates));
+        }
 
         Command::PathCleanup { dry_run } => {
             crate::path_manage::cleanup_path(dry_run);
