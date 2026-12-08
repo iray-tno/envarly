@@ -74,9 +74,10 @@ export const WithAccounts: Story = {
   },
 };
 
-/** Forces the header below the lg (1024px) breakpoint, where GitHub/Language/
- * Theme/Licenses collapse into the "more options" dropdown, to verify neither
- * the always-visible items nor the collapsed group break at this width. */
+/** Narrower than even the compact layout needs with these buttons showing, so
+ * the "minimal" layout is used: the secondary actions, the update notice and
+ * the palette entry collapse into the "more options" dropdown. Verifies that
+ * neither the always-visible items nor the collapsed group break here. */
 export const Narrow: Story = {
   args: {
     onImportExport: fn(),
@@ -93,21 +94,56 @@ export const Narrow: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const trigger = await waitFor(() => canvas.getByTestId("header-more-trigger"));
+    // Whether this is the compact or the minimal layout depends on the fonts the
+    // browser has, so read it from the header: minimal drops the Ctrl+K hint.
+    const minimal = !visibleHeaderButtonElements(canvasElement).some(
+      (button) => button.textContent === "Ctrl+K",
+    );
     trigger.click();
     const panel = await waitFor(() => canvas.getByRole("dialog"));
     // 7 buttons (import/export, check command, effective env, processes, GitHub,
-    // theme, licenses) + the language <select>.
+    // theme, licenses) + the language <select>; minimal adds the update notice
+    // and the command palette before them.
     const buttons = within(panel).getAllByRole("button");
-    expect(buttons).toHaveLength(7);
+    const moved = minimal ? 2 : 0;
+    expect(buttons).toHaveLength(7 + moved);
     expect(within(panel).getByRole("combobox")).toBeVisible();
-    // Import / Export is the first action in every locale.
-    buttons[0].click();
+    // Import / Export is the first of the secondary actions in every locale.
+    buttons[moved].click();
+    // And nothing in the header itself overlaps.
+    expectNoOverlap(visibleHeaderButtons(canvasElement));
     await expect(args.onImportExport).toHaveBeenCalledOnce();
   },
 };
 
-/** Wide enough (≥ the @5xl container breakpoint) that every action sits in the
- * header itself: the groups that only appear here must lay out in one row. */
+/** The header buttons a user can see: not the invisible copy that measures
+ * the one-row layout. */
+function visibleHeaderButtonElements(canvasElement: HTMLElement) {
+  return [...canvasElement.querySelectorAll<HTMLElement>("header button")]
+    .filter((button) => !button.closest('[aria-hidden="true"]'))
+    .filter((button) => button.offsetParent !== null);
+}
+
+function visibleHeaderButtons(canvasElement: HTMLElement) {
+  return visibleHeaderButtonElements(canvasElement).map((button) => button.getBoundingClientRect());
+}
+
+function expectNoOverlap(rects: DOMRect[]) {
+  for (const [i, a] of rects.entries()) {
+    for (const b of rects.slice(i + 1)) {
+      const overlaps =
+        a.left < b.right - 1 &&
+        b.left < a.right - 1 &&
+        a.top < b.bottom - 1 &&
+        b.top < a.bottom - 1;
+      expect(overlaps).toBe(false);
+    }
+  }
+}
+
+/** Wide enough for every locale (the longest needs about 1850px with every
+ * optional button showing) that every action sits in the header itself: the
+ * groups that only appear here must lay out in one row without overlapping. */
 export const Wide: Story = {
   args: {
     accounts: [{ sid: "S-1-5-21-2", username: "bob", hasProfile: true, currentlyLoggedIn: false }],
@@ -115,22 +151,44 @@ export const Wide: Story = {
   },
   decorators: [
     (Story) => (
-      <div className="w-[1280px]">
+      <div className="w-[1920px]">
         <Story />
       </div>
     ),
   ],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    expect(canvas.queryByTestId("header-more-trigger")).not.toBeVisible();
+    expect(canvas.queryByTestId("header-more-trigger")).not.toBeInTheDocument();
     // Every visible header button, in whatever locale the browser runs.
-    const row = [...canvasElement.querySelectorAll("header button")]
-      .filter((button) => (button as HTMLElement).offsetParent !== null)
-      .map((button) => button.getBoundingClientRect());
+    const row = visibleHeaderButtons(canvasElement);
+    expectNoOverlap(row);
     expect(row.length).toBeGreaterThanOrEqual(7);
     const middle = (r: DOMRect) => r.top + r.height / 2;
     for (const rect of row) {
       expect(Math.abs(middle(rect) - middle(row[0]))).toBeLessThanOrEqual(2);
     }
+  },
+};
+
+/** Between the narrow and the one-row layouts, where #316 overlapped: the one
+ * row does not fit, so the secondary actions collapse and nothing overlaps. */
+export const InBetween: Story = {
+  args: {
+    stagedCount: 12,
+    diffCount: 3,
+    accounts: [{ sid: "S-1-5-21-2", username: "bob", hasProfile: true, currentlyLoggedIn: false }],
+    updateInfo: { version: "1.3.0", url: "https://github.com/iray-tno/envarly/releases" },
+  },
+  decorators: [
+    (Story) => (
+      <div className="w-[1100px]">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() => expect(canvas.getByTestId("header-more-trigger")).toBeVisible());
+    expectNoOverlap(visibleHeaderButtons(canvasElement));
   },
 };
