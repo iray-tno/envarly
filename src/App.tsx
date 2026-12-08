@@ -43,6 +43,7 @@ type Dialog =
   | "newvar"
   | "checkcommand"
   | "effective"
+  | "processes"
   | null;
 
 export default function App() {
@@ -226,6 +227,7 @@ export default function App() {
           onImportExport: () => setDialog("importexport"),
           onCheckCommand: () => setDialog("checkcommand"),
           onEffectiveEnv: () => setDialog("effective"),
+          onProcessInspector: () => setDialog("processes"),
           onToggleSnapshots: () => setSnapshotsOpen((o) => !o),
           onToggleTheme: toggleTheme,
           onLicenses: () => setDialog("licenses"),
@@ -261,6 +263,7 @@ export default function App() {
           onImportExport={() => setDialog("importexport")}
           onCheckCommand={() => setDialog("checkcommand")}
           onEffectiveEnv={() => setDialog("effective")}
+          onProcessInspector={() => setDialog("processes")}
           onToggleSnapshots={() => setSnapshotsOpen((o) => !o)}
           onToggleTheme={toggleTheme}
           onLicenses={() => setDialog("licenses")}
@@ -285,7 +288,11 @@ export default function App() {
         )}
 
         {refreshBanner.open && (
-          <RefreshBanner commands={refreshBanner.commands} onDismiss={refreshBanner.dismiss} />
+          <RefreshBanner
+            commands={refreshBanner.commands}
+            onDismiss={refreshBanner.dismiss}
+            onInspectProcesses={() => setDialog("processes")}
+          />
         )}
 
         <DiagnosticsPanel

@@ -61,7 +61,8 @@
     "more_options": "Thêm tùy chọn",
     "light_mode": "Chuyển sang chế độ sáng",
     "dark_mode": "Chuyển sang chế độ tối",
-    "effective_env": "Môi trường hiệu lực"
+    "effective_env": "Môi trường hiệu lực",
+    "process_inspector": "Tiến trình"
   },
   "path_banner": {
     "prefix": "Envarly chưa có trong PATH ({{scope}}) — để chạy lệnh",
@@ -74,6 +75,7 @@
     "copied": "Đã sao chép. Dán vào terminal đang mở để làm mới biến môi trường.",
     "copy": "Làm mới terminal:",
     "copy_for": "Sao chép lệnh làm mới cho {{shell}}",
+    "inspect": "Kiểm tra ứng dụng đang chạy",
     "dismiss": "Đóng"
   },
   "detail": {
@@ -185,7 +187,8 @@
     "new_var": "Biến mới",
     "licenses": "Giấy phép mã nguồn mở",
     "check_command": "Kiểm tra lệnh",
-    "effective_env": "Môi trường hiệu lực"
+    "effective_env": "Môi trường hiệu lực",
+    "process_inspector": "Tiến trình đang chạy"
   },
   "diff": {
     "title": "Đã phát hiện thay đổi bên ngoài",
@@ -310,6 +313,31 @@
     "full_path_active": "Đây chính xác là tệp sẽ chạy.",
     "full_path_shadowed": "Tệp này tồn tại nhưng bị che khuất bởi {{directory}}\\{{file}}.",
     "full_path_not_on_path": "Thư mục của tệp này không nằm trong PATH hiệu lực — khi nhập \"{{name}}\", {{directory}}\\{{file}} sẽ chạy thay thế."
+  },
+  "process_inspector": {
+    "filter": "Lọc tiến trình",
+    "filter_placeholder": "Tên hoặc PID",
+    "reload": "Tải lại danh sách tiến trình",
+    "loading": "Đang tải tiến trình…",
+    "no_match": "Không có tiến trình đang chạy nào khớp.",
+    "empty_state": "Chọn một chương trình đang chạy để xem những thay đổi biến môi trường mà nó chưa nhận. Chương trình giữ môi trường lúc khởi động; hãy khởi động lại để nhận giá trị hiện tại. Không có gì bị thay đổi.",
+    "heading": "So sánh {{name}} (PID {{pid}}) với registry",
+    "reading": "Đang đọc môi trường…",
+    "up_to_date": "Đã cập nhật: tiến trình này có mọi giá trị hiện tại trong registry.",
+    "outdated": "Tiến trình này khởi động trước các thay đổi này. Hãy khởi động lại để nhận chúng.",
+    "stale": "Cũ",
+    "stale_hint": "Đã thay đổi trong registry sau khi tiến trình khởi động.",
+    "missing": "Thiếu",
+    "missing_hint": "Đã thêm vào registry sau khi tiến trình khởi động.",
+    "process_only": "Do tiến trình đặt",
+    "process_only_hint": "Do chính tiến trình hoặc thứ đã khởi chạy nó (shell, IDE…) đặt, hoặc đã bị xóa khỏi registry sau đó.",
+    "windows_provided_one": "{{count}} biến mà Windows cung cấp cho mọi tiến trình ({{names}}) không được liệt kê.",
+    "windows_provided_other": "{{count}} biến mà Windows cung cấp cho mọi tiến trình ({{names}}, …) không được liệt kê.",
+    "reordered": "Cùng các mục nhưng khác thứ tự",
+    "registry_only": "(chỉ trong registry)",
+    "in_process_only": "(chỉ trong tiến trình)",
+    "registry_value": "registry:",
+    "process_value": "tiến trình:"
   },
   "effective": {
     "intro": "Những gì một chương trình vừa khởi động nhận được: biến cá nhân thay thế biến System cùng tên, còn PATH là PATH của System rồi đến PATH cá nhân. Đã tính cả thay đổi đang chờ. Chỉ đọc — bấm một dòng để mở biến gốc.",

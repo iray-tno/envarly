@@ -61,7 +61,8 @@
     "more_options": "その他のオプション",
     "light_mode": "ライトモードに切り替え",
     "dark_mode": "ダークモードに切り替え",
-    "effective_env": "実効環境"
+    "effective_env": "実効環境",
+    "process_inspector": "プロセス"
   },
   "path_banner": {
     "prefix": "Envarly が {{scope}} の PATH に含まれていません — ターミナルから",
@@ -74,6 +75,7 @@
     "copied": "コピーしました。開いているターミナルに貼り付けると、環境変数が更新されます。",
     "copy": "ターミナルを更新:",
     "copy_for": "{{shell}} を更新するコマンドをコピー",
+    "inspect": "実行中のアプリを確認",
     "dismiss": "閉じる"
   },
   "detail": {
@@ -185,7 +187,8 @@
     "new_var": "新しい変数",
     "licenses": "オープンソースライセンス",
     "check_command": "コマンドを調べる",
-    "effective_env": "実効環境"
+    "effective_env": "実効環境",
+    "process_inspector": "実行中のプロセス"
   },
   "diff": {
     "title": "外部変更を検出",
@@ -310,6 +313,31 @@
     "full_path_active": "このファイルが実際に実行されるものです。",
     "full_path_shadowed": "このファイルは存在しますが、{{directory}}\\{{file}} にシャドーイングされてます。",
     "full_path_not_on_path": "このファイルのディレクトリは実効PATHに含まれてません — \"{{name}}\" と入力すると代わりに {{directory}}\\{{file}} が実行されます。"
+  },
+  "process_inspector": {
+    "filter": "プロセスを絞り込む",
+    "filter_placeholder": "名前または PID",
+    "reload": "プロセス一覧を再読み込み",
+    "loading": "プロセスを読み込み中…",
+    "no_match": "一致する実行中のプロセスはありません。",
+    "empty_state": "実行中のプログラムを選ぶと、まだ反映されていない環境変数の変更を確認できます。プログラムは起動時の環境変数を持ち続けるため、最新の値を使うには再起動が必要です。この画面は何も変更しません。",
+    "heading": "{{name}} (PID {{pid}}) とレジストリの比較",
+    "reading": "環境変数を読み取り中…",
+    "up_to_date": "最新です。このプロセスはレジストリの現在の値をすべて持っています。",
+    "outdated": "このプロセスは以下の変更より前に起動しました。反映するには再起動してください。",
+    "stale": "古い値",
+    "stale_hint": "プロセスの起動後にレジストリで変更されました。",
+    "missing": "未反映",
+    "missing_hint": "プロセスの起動後にレジストリへ追加されました。",
+    "process_only": "プロセス側で設定",
+    "process_only_hint": "プロセス自身か起動元 (シェル、IDE など) が設定したもの、または起動後にレジストリから削除されたものです。",
+    "windows_provided_one": "Windows がすべてのプロセスに渡す {{count}} 個の変数 ({{names}}) は省略しています。",
+    "windows_provided_other": "Windows がすべてのプロセスに渡す {{count}} 個の変数 ({{names}} など) は省略しています。",
+    "reordered": "エントリは同じで順序だけが異なります",
+    "registry_only": "(レジストリのみ)",
+    "in_process_only": "(プロセスのみ)",
+    "registry_value": "レジストリ:",
+    "process_value": "プロセス:"
   },
   "effective": {
     "intro": "新しく起動したプログラムが受け取る環境です。同じ名前なら個人の変数が System より優先され、PATH は System の PATH の後に個人の PATH が続きます。ステージ中の変更も含みます。読み取り専用です。行をクリックすると元の変数を開きます。",

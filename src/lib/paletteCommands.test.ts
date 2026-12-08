@@ -39,6 +39,7 @@ function context(overrides: Partial<PaletteContext> = {}): PaletteContext {
     onShowChanges: vi.fn(),
     onImportExport: vi.fn(),
     onCheckCommand: vi.fn(),
+    onProcessInspector: vi.fn(),
     onEffectiveEnv: vi.fn(),
     onToggleSnapshots: vi.fn(),
     onToggleTheme: vi.fn(),

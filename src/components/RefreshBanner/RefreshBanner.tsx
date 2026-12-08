@@ -17,13 +17,15 @@ interface RefreshBannerProps {
    * backend could not provide them (the copy buttons are then hidden). */
   commands: RefreshCommands | null;
   onDismiss: () => void;
+  /** Opens the process inspector, to see which running apps still have old values. */
+  onInspectProcesses?: () => void;
 }
 
 /**
  * Shown after an apply: terminals that were already open keep the
  * environment they started with, so offer a one-liner that refreshes one.
  */
-export function RefreshBanner({ commands, onDismiss }: RefreshBannerProps) {
+export function RefreshBanner({ commands, onDismiss, onInspectProcesses }: RefreshBannerProps) {
   const { t } = useI18n();
   const [copied, setCopied] = useState<ShellKey | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -70,6 +72,16 @@ export function RefreshBanner({ commands, onDismiss }: RefreshBannerProps) {
             </Button>
           ))}
         </View>
+      )}
+      {onInspectProcesses && (
+        <Button
+          variant="link"
+          size="sm"
+          onClick={onInspectProcesses}
+          data-testid="refresh-banner-inspect"
+        >
+          {t("refresh_banner.inspect")}
+        </Button>
       )}
       <Button variant="ghost" size="sm" onClick={onDismiss} data-testid="refresh-banner-dismiss">
         {t("refresh_banner.dismiss")}

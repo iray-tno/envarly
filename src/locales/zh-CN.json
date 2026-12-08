@@ -61,7 +61,8 @@
     "more_options": "更多选项",
     "light_mode": "切换到浅色模式",
     "dark_mode": "切换到深色模式",
-    "effective_env": "实际环境"
+    "effective_env": "实际环境",
+    "process_inspector": "进程"
   },
   "path_banner": {
     "prefix": "Envarly 不在你的 {{scope}} PATH 中 — 如果要从终端使用",
@@ -74,6 +75,7 @@
     "copied": "已复制。粘贴到已打开的终端即可刷新其环境变量。",
     "copy": "刷新终端：",
     "copy_for": "复制用于刷新 {{shell}} 的命令",
+    "inspect": "检查正在运行的应用",
     "dismiss": "关闭"
   },
   "detail": {
@@ -185,7 +187,8 @@
     "new_var": "新建变量",
     "licenses": "开源许可证",
     "check_command": "检查命令",
-    "effective_env": "实际环境"
+    "effective_env": "实际环境",
+    "process_inspector": "正在运行的进程"
   },
   "diff": {
     "title": "检测到外部更改",
@@ -310,6 +313,31 @@
     "full_path_active": "正是这个文件在运行。",
     "full_path_shadowed": "此文件存在，但被 {{directory}}\\{{file}} 遮蔽。",
     "full_path_not_on_path": "此文件所在目录不在生效的 PATH 中 — 输入 “{{name}}” 时实际运行的是 {{directory}}\\{{file}}。"
+  },
+  "process_inspector": {
+    "filter": "筛选进程",
+    "filter_placeholder": "名称或 PID",
+    "reload": "重新加载进程列表",
+    "loading": "正在加载进程…",
+    "no_match": "没有匹配的正在运行的进程。",
+    "empty_state": "选择一个正在运行的程序，查看它尚未获取的环境变量更改。程序会一直保留启动时的环境，重新启动后才能获得当前值。此处不会更改任何内容。",
+    "heading": "{{name}}（PID {{pid}}）与注册表的比较",
+    "reading": "正在读取其环境…",
+    "up_to_date": "已是最新：此进程拥有注册表中的所有当前值。",
+    "outdated": "此进程在这些更改之前启动。重新启动它以获取这些更改。",
+    "stale": "已过时",
+    "stale_hint": "进程启动后在注册表中被更改。",
+    "missing": "缺失",
+    "missing_hint": "进程启动后被添加到注册表。",
+    "process_only": "由进程设置",
+    "process_only_hint": "由进程本身或其启动者（shell、IDE 等）设置，或在之后已从注册表中删除。",
+    "windows_provided_one": "未列出 Windows 提供给每个进程的 {{count}} 个变量（{{names}}）。",
+    "windows_provided_other": "未列出 Windows 提供给每个进程的 {{count}} 个变量（{{names}} 等）。",
+    "reordered": "条目相同，仅顺序不同",
+    "registry_only": "（仅注册表）",
+    "in_process_only": "（仅进程）",
+    "registry_value": "注册表：",
+    "process_value": "进程："
   },
   "effective": {
     "intro": "新启动的程序实际收到的环境：同名时个人变量取代 System 变量，PATH 为 System PATH 后接个人 PATH。已包含暂存的更改。只读——点击一行可打开其来源变量。",

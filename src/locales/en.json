@@ -61,7 +61,8 @@
     "more_options": "More options",
     "light_mode": "Switch to light mode",
     "dark_mode": "Switch to dark mode",
-    "effective_env": "Effective env"
+    "effective_env": "Effective env",
+    "process_inspector": "Processes"
   },
   "path_banner": {
     "prefix": "Envarly is not in your {{scope}} PATH — add it to run",
@@ -74,6 +75,7 @@
     "copied": "Copied. Paste it into an open terminal to refresh its environment.",
     "copy": "Refresh a terminal:",
     "copy_for": "Copy the command that refreshes {{shell}}",
+    "inspect": "Check running apps",
     "dismiss": "Dismiss"
   },
   "detail": {
@@ -186,7 +188,8 @@
     "new_var": "New variable",
     "licenses": "Open Source Licenses",
     "check_command": "Check Command",
-    "effective_env": "Effective environment"
+    "effective_env": "Effective environment",
+    "process_inspector": "Running processes"
   },
   "diff": {
     "title": "External changes detected",
@@ -314,6 +317,31 @@
     "full_path_active": "This exact file is the one that runs.",
     "full_path_shadowed": "This file exists but is shadowed by {{directory}}\\{{file}}.",
     "full_path_not_on_path": "This file's directory isn't on the effective PATH — {{directory}}\\{{file}} runs instead when you type \"{{name}}\"."
+  },
+  "process_inspector": {
+    "filter": "Filter processes",
+    "filter_placeholder": "Name or PID",
+    "reload": "Reload the process list",
+    "loading": "Loading processes…",
+    "no_match": "No running process matches.",
+    "empty_state": "Pick a running program to see which environment changes it has not picked up. A program keeps the environment it started with; restart it to get the current values. Nothing is changed.",
+    "heading": "{{name}} (PID {{pid}}) compared with the registry",
+    "reading": "Reading its environment…",
+    "up_to_date": "Up to date: this process has every current registry value.",
+    "outdated": "This process started before these changes. Restart it to pick them up.",
+    "stale": "Stale",
+    "stale_hint": "Changed in the registry after the process started.",
+    "missing": "Missing",
+    "missing_hint": "Added to the registry after the process started.",
+    "process_only": "Set by the process",
+    "process_only_hint": "Set by the process or whatever launched it (a shell, an IDE…), or deleted from the registry since.",
+    "windows_provided_one": "{{count}} variable Windows provides to every process ({{names}}) is not listed.",
+    "windows_provided_other": "{{count}} variables Windows provides to every process ({{names}}, …) are not listed.",
+    "reordered": "Same entries in a different order",
+    "registry_only": "(registry only)",
+    "in_process_only": "(process only)",
+    "registry_value": "registry:",
+    "process_value": "process:"
   },
   "effective": {
     "intro": "What a newly started program receives: personal variables replace System ones of the same name, and PATH is System PATH followed by the personal PATH. Staged edits are included. Read-only — click a row to edit the variable it comes from.",
