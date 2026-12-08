@@ -227,6 +227,8 @@ export function createDemoApi(
       }
       return [fixture.installDir, ...entries].join(";");
     },
+    // The real command for this executable: it only reads the registry.
+    getRefreshCommands: () => fallbackApi.getRefreshCommands(),
     checkCommand: async (input) => {
       const unquoted = input.trim().replace(/^"(.*)"$/, "$1");
       const lastSep = Math.max(unquoted.lastIndexOf("\\"), unquoted.lastIndexOf("/"));

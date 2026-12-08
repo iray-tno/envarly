@@ -69,6 +69,13 @@
     "add": "{{scope}} PATH",
     "dismiss": "关闭"
   },
+  "refresh_banner": {
+    "message": "更改已应用。已打开的终端仍在使用旧值。",
+    "copied": "已复制。粘贴到已打开的终端即可刷新其环境变量。",
+    "copy": "刷新终端：",
+    "copy_for": "复制用于刷新 {{shell}} 的命令",
+    "dismiss": "关闭"
+  },
   "detail": {
     "empty": "选择一个变量以查看和编辑",
     "staged_badge": "已暂存",

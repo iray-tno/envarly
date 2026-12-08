@@ -69,6 +69,13 @@
     "add": "{{scope}} PATH",
     "dismiss": "Dismiss"
   },
+  "refresh_banner": {
+    "message": "Changes applied. Terminals that were already open still have the old values.",
+    "copied": "Copied. Paste it into an open terminal to refresh its environment.",
+    "copy": "Refresh a terminal:",
+    "copy_for": "Copy the command that refreshes {{shell}}",
+    "dismiss": "Dismiss"
+  },
   "detail": {
     "empty": "Select a variable to view and edit it",
     "staged_badge": "staged",

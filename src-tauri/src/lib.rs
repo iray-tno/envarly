@@ -58,6 +58,7 @@ pub fn run() {
             commands::path::validate_paths,
             commands::diagnostics::diagnose_environment,
             commands::path::expand_paths,
+            commands::path::get_refresh_commands,
             commands::path::open_folder,
             commands::export::export_vars,
             commands::export::export_custom,

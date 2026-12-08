@@ -141,9 +141,62 @@ pub fn render(shell: Shell, updates: &[(String, String)]) -> String {
     out
 }
 
+/// The one-liner a user pastes into an open terminal: run `exe shell-sync`
+/// and evaluate its output there. `exe` is quoted for the shell, so a path
+/// with spaces (`C:\Program Files\…`) works.
+pub fn refresh_command(shell: Shell, exe: &str) -> String {
+    match shell {
+        Shell::Pwsh => format!(
+            "& {} shell-sync --shell pwsh | Out-String | Invoke-Expression",
+            pwsh_quote(exe)
+        ),
+        // MSYS runs `C:/…` paths; forward slashes avoid any backslash handling.
+        Shell::Bash => format!(
+            "eval \"$({} shell-sync --shell bash)\"",
+            sh_quote(&exe.replace('\\', "/"))
+        ),
+        Shell::Cmd => format!(
+            "\"{exe}\" shell-sync --shell cmd > \"%TEMP%\\envarly-sync.cmd\" && call \"%TEMP%\\envarly-sync.cmd\""
+        ),
+    }
+}
+
+/// [`refresh_command`] for each shell, for the GUI's copy buttons.
+#[derive(Debug, serde::Serialize, PartialEq, Eq)]
+pub struct RefreshCommands {
+    pub pwsh: String,
+    pub bash: String,
+    pub cmd: String,
+}
+
+pub fn refresh_commands(exe: &str) -> RefreshCommands {
+    RefreshCommands {
+        pwsh: refresh_command(Shell::Pwsh, exe),
+        bash: refresh_command(Shell::Bash, exe),
+        cmd: refresh_command(Shell::Cmd, exe),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn refresh_commands_quote_the_exe_path() {
+        let commands = refresh_commands(r"C:\Program Files\Envarly's\envarly.exe");
+        assert_eq!(
+            commands.pwsh,
+            r"& 'C:\Program Files\Envarly''s\envarly.exe' shell-sync --shell pwsh | Out-String | Invoke-Expression"
+        );
+        assert_eq!(
+            commands.bash,
+            r#"eval "$('C:/Program Files/Envarly'\''s/envarly.exe' shell-sync --shell bash)""#
+        );
+        assert_eq!(
+            commands.cmd,
+            r#""C:\Program Files\Envarly's\envarly.exe" shell-sync --shell cmd > "%TEMP%\envarly-sync.cmd" && call "%TEMP%\envarly-sync.cmd""#
+        );
+    }
 
     fn pair(name: &str, value: &str) -> (String, String) {
         (name.to_string(), value.to_string())

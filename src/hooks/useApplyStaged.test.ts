@@ -147,6 +147,27 @@ describe("useApplyStaged", () => {
     expect(callOrder).toEqual(["refresh", "clearStaged"]);
   });
 
+  it("reports a successful apply through onApplied", async () => {
+    const onApplied = vi.fn();
+    const params = makeParams({ onApplied });
+    const { result } = renderHook(() => useApplyStaged(params));
+    await act(async () => {
+      await result.current.handleApplyStaged();
+    });
+    expect(onApplied).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not call onApplied when apply fails", async () => {
+    vi.mocked(api.applyEnvChanges).mockRejectedValue("Registry error: access denied");
+    const onApplied = vi.fn();
+    const params = makeParams({ onApplied });
+    const { result } = renderHook(() => useApplyStaged(params));
+    await act(async () => {
+      await result.current.handleApplyStaged();
+    });
+    expect(onApplied).not.toHaveBeenCalled();
+  });
+
   it("keeps the modal open and exposes the error when apply fails", async () => {
     vi.mocked(api.applyEnvChanges).mockRejectedValue("Registry error: access denied");
     const params = makeParams();
