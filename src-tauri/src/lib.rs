@@ -62,6 +62,8 @@ pub fn run() {
             commands::path::expand_paths,
             commands::path::get_refresh_commands,
             commands::path::open_folder,
+            commands::process::list_processes,
+            commands::process::inspect_process,
             commands::export::export_vars,
             commands::export::export_custom,
             commands::export::parse_import,

@@ -1100,10 +1100,13 @@ fn print_process_diff(
                 shown(&s.name, &s.process_value),
                 shown(&s.name, &s.registry_value),
             );
-            match crate::process_env::entry_changes(process, registry)
+            match s
+                .entries
+                .as_ref()
                 .filter(|_| process == s.process_value && registry == s.registry_value)
             {
-                Some((added, removed)) => {
+                Some(changes) => {
+                    let (added, removed) = (&changes.registry_only, &changes.process_only);
                     println!("  ~ {}", s.name);
                     if added.is_empty() && removed.is_empty() {
                         println!("      (same entries in a different order)");

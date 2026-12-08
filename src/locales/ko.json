@@ -61,7 +61,8 @@
     "more_options": "더 보기",
     "light_mode": "라이트 모드로 전환",
     "dark_mode": "다크 모드로 전환",
-    "effective_env": "유효 환경"
+    "effective_env": "유효 환경",
+    "process_inspector": "프로세스"
   },
   "path_banner": {
     "prefix": "Envarly가 {{scope}} PATH에 없습니다 — 터미널에서",
@@ -74,6 +75,7 @@
     "copied": "복사했습니다. 열려 있는 터미널에 붙여 넣으면 환경 변수가 새로 고쳐집니다.",
     "copy": "터미널 새로 고침:",
     "copy_for": "{{shell}}을(를) 새로 고치는 명령 복사",
+    "inspect": "실행 중인 앱 확인",
     "dismiss": "닫기"
   },
   "detail": {
@@ -185,7 +187,8 @@
     "new_var": "새 변수",
     "licenses": "오픈소스 라이선스",
     "check_command": "명령어 확인",
-    "effective_env": "유효 환경"
+    "effective_env": "유효 환경",
+    "process_inspector": "실행 중인 프로세스"
   },
   "diff": {
     "title": "외부 변경 감지됨",
@@ -310,6 +313,31 @@
     "full_path_active": "바로 이 파일이 실행됩니다.",
     "full_path_shadowed": "이 파일은 존재하지만 {{directory}}\\{{file}}에 가려져 있습니다.",
     "full_path_not_on_path": "이 파일의 디렉터리는 유효 PATH에 없습니다 — \"{{name}}\"을(를) 입력하면 대신 {{directory}}\\{{file}}이(가) 실행됩니다."
+  },
+  "process_inspector": {
+    "filter": "프로세스 필터",
+    "filter_placeholder": "이름 또는 PID",
+    "reload": "프로세스 목록 새로 고침",
+    "loading": "프로세스를 불러오는 중…",
+    "no_match": "일치하는 실행 중인 프로세스가 없습니다.",
+    "empty_state": "실행 중인 프로그램을 선택하면 아직 반영되지 않은 환경 변수 변경을 확인할 수 있습니다. 프로그램은 시작할 때의 환경을 계속 유지하므로 현재 값을 사용하려면 다시 시작해야 합니다. 여기서는 아무것도 변경하지 않습니다.",
+    "heading": "{{name}} (PID {{pid}})과 레지스트리 비교",
+    "reading": "환경을 읽는 중…",
+    "up_to_date": "최신 상태: 이 프로세스는 레지스트리의 현재 값을 모두 가지고 있습니다.",
+    "outdated": "이 프로세스는 아래 변경 전에 시작되었습니다. 반영하려면 다시 시작하세요.",
+    "stale": "오래된 값",
+    "stale_hint": "프로세스 시작 후 레지스트리에서 변경되었습니다.",
+    "missing": "누락",
+    "missing_hint": "프로세스 시작 후 레지스트리에 추가되었습니다.",
+    "process_only": "프로세스가 설정",
+    "process_only_hint": "프로세스 자체나 이를 실행한 것(셸, IDE 등)이 설정했거나, 이후 레지스트리에서 삭제되었습니다.",
+    "windows_provided_one": "Windows가 모든 프로세스에 제공하는 변수 {{count}}개({{names}})는 표시하지 않습니다.",
+    "windows_provided_other": "Windows가 모든 프로세스에 제공하는 변수 {{count}}개({{names}} 등)는 표시하지 않습니다.",
+    "reordered": "항목은 같고 순서만 다릅니다",
+    "registry_only": "(레지스트리만)",
+    "in_process_only": "(프로세스만)",
+    "registry_value": "레지스트리:",
+    "process_value": "프로세스:"
   },
   "effective": {
     "intro": "새로 시작한 프로그램이 받는 환경입니다. 이름이 같으면 개인 변수가 System 변수를 대체하고, PATH는 System PATH 뒤에 개인 PATH가 이어집니다. 스테이징된 변경도 포함됩니다. 읽기 전용이며, 행을 클릭하면 원래 변수를 엽니다.",

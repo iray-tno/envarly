@@ -21,6 +21,7 @@ interface AppHeaderProps {
   onImportExport: () => void;
   onCheckCommand: () => void;
   onEffectiveEnv: () => void;
+  onProcessInspector: () => void;
   onToggleSnapshots: () => void;
   onToggleTheme: () => void;
   onLicenses: () => void;
@@ -45,6 +46,7 @@ export function AppHeader({
   onImportExport,
   onCheckCommand,
   onEffectiveEnv,
+  onProcessInspector,
   onToggleSnapshots,
   onToggleTheme,
   onLicenses,
@@ -257,6 +259,12 @@ export function AppHeader({
               className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg"
             >
               {t("header.effective_env")}
+            </HozoButton>
+            <HozoButton
+              onPress={onProcessInspector}
+              className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg"
+            >
+              {t("header.process_inspector")}
             </HozoButton>
             <View className="flex-row shrink flex items-center gap-2 px-2 py-1.5">
               <Icon name="globe" size={14} className="text-dim shrink-0" />

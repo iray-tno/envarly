@@ -10,6 +10,8 @@ import type {
   EnvValueKind,
   EnvVar,
   LocalAccount,
+  ProcessEnvDiff,
+  ProcessInfo,
   RefreshCommands,
   SnapshotMeta,
   UnsupportedEnvValue,
@@ -71,6 +73,8 @@ export interface EnvarlyApi {
   /** One-liners that refresh an already-open terminal from the registry
    * (`envarly shell-sync`), one per shell. */
   getRefreshCommands: () => Promise<RefreshCommands>;
+  listProcesses: () => Promise<ProcessInfo[]>;
+  inspectProcess: (pid: number) => Promise<ProcessEnvDiff>;
   checkForUpdate: () => Promise<UpdateInfo | null>;
   /** Local accounts (other than the current one) that can be selected for
    * editing when running elevated. */
@@ -125,6 +129,8 @@ const normalApi: EnvarlyApi = {
   getPathProposal: (scope) => invoke<string | null>("get_path_proposal", { scope }),
   checkCommand: (input) => invoke<CheckCommandResult>("check_command", { input }),
   getRefreshCommands: () => invoke<RefreshCommands>("get_refresh_commands"),
+  listProcesses: () => invoke<ProcessInfo[]>("list_processes"),
+  inspectProcess: (pid) => invoke<ProcessEnvDiff>("inspect_process", { pid }),
   checkForUpdate: () => invoke<UpdateInfo | null>("check_for_update"),
   listLocalAccounts: () => invoke<LocalAccount[]>("list_local_accounts"),
   selectAccount: (sid) => invoke<LocalAccount | null>("select_account", { sid }),
@@ -198,6 +204,8 @@ export const api: EnvarlyApi = {
   getPathProposal: async (scope) => (await getApi()).getPathProposal(scope),
   checkCommand: async (input) => (await getApi()).checkCommand(input),
   getRefreshCommands: async () => (await getApi()).getRefreshCommands(),
+  listProcesses: async () => (await getApi()).listProcesses(),
+  inspectProcess: async (pid) => (await getApi()).inspectProcess(pid),
   checkForUpdate: async () => (await getApi()).checkForUpdate(),
   listLocalAccounts: async () => (await getApi()).listLocalAccounts(),
   selectAccount: async (sid) => (await getApi()).selectAccount(sid),

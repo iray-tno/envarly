@@ -26,6 +26,7 @@ Or download the installer, MSI, or portable ZIP from [Releases](https://github.c
 - **Stage, review, apply** — edits are staged first; the apply dialog shows an ordered diff (PATH entry by entry), and the registry is written only when you confirm. Running apps pick up changes without a restart (`WM_SETTINGCHANGE`).
 - **PATH and list editing** — drag to reorder PATH, PATHEXT, and any `;`/`,` list; flags missing directories and unresolvable `%VAR%` references; multi-step undo.
 - **Check command** — find which `PATH` entry a command resolves to, and which copies it shadows.
+- **Process inspector** — pick a running app to see which variables it still has old values for, read-only (also `envarly process diff`).
 - **Snapshots** — save named, DPAPI-encrypted snapshots; compare them or restore one.
 - **External change detection** — notices registry changes made by other programs while Envarly is open and lets you accept or revert each one.
 - **Secret detection** — recognizes API keys and tokens (35+ formats) by name and value, masks them in snapshot and external-change diffs, and warns before exporting them.

@@ -72,6 +72,18 @@ pub struct StaleVar {
     pub name: String,
     pub process_value: String,
     pub registry_value: String,
+    /// For `;` lists, which entries differ (see `entry_changes`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub entries: Option<EntryChanges>,
+}
+
+/// The entries of a stale `;` list that only one side has. Both lists are
+/// empty when only the order changed.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EntryChanges {
+    pub registry_only: Vec<String>,
+    pub process_only: Vec<String>,
 }
 
 /// How a process's environment differs from the registry's effective one.
@@ -108,10 +120,17 @@ pub fn compare(process: &[(String, String)], registry: &[(String, String)]) -> P
     for (name, registry_value) in registry {
         match find(process, name) {
             Some(process_value) if !same_value(&process_value, registry_value) => {
+                let entries = entry_changes(&process_value, registry_value).map(
+                    |(registry_only, process_only)| EntryChanges {
+                        registry_only: registry_only.into_iter().map(String::from).collect(),
+                        process_only: process_only.into_iter().map(String::from).collect(),
+                    },
+                );
                 diff.stale.push(StaleVar {
                     name: name.clone(),
                     process_value,
                     registry_value: registry_value.clone(),
+                    entries,
                 })
             }
             Some(_) => {}
@@ -465,6 +484,7 @@ mod tests {
                 name: "Path".into(),
                 process_value: r"C:\old".into(),
                 registry_value: r"C:\new".into(),
+                entries: None,
             }]
         );
         assert_eq!(diff.missing, vec![pair("NEW_VAR", "1")]);
@@ -489,7 +509,15 @@ mod tests {
         assert!(compare(&respelled, &registry).is_current());
 
         let reordered = [pair("Path", r"C:\Program Files\dotnet;C:\Windows")];
-        assert_eq!(compare(&reordered, &registry).stale.len(), 1);
+        let stale = compare(&reordered, &registry).stale;
+        assert_eq!(stale.len(), 1);
+        assert_eq!(
+            stale[0].entries,
+            Some(EntryChanges {
+                registry_only: vec![],
+                process_only: vec![],
+            })
+        );
         // A plain value still compares exactly.
         let plain = compare(&[pair("A", "x")], &[pair("A", "X")]);
         assert_eq!(plain.stale.len(), 1);

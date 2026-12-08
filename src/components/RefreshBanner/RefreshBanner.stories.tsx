@@ -59,3 +59,13 @@ export const Dismiss: Story = {
     await expect(args.onDismiss).toHaveBeenCalled();
   },
 };
+
+/** With the link to the process inspector. */
+export const WithInspectLink: Story = {
+  args: { onInspectProcesses: fn() },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByTestId("refresh-banner-inspect"));
+    await expect(args.onInspectProcesses).toHaveBeenCalledOnce();
+  },
+};

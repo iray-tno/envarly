@@ -9,6 +9,7 @@ import type {
   SnapshotValue,
   VarScope,
 } from "../types";
+import { DEMO_PROCESSES, demoProcessDiff } from "./demoProcesses";
 import bundledFixture from "./envarly-demo.json";
 
 interface DemoFixture {
@@ -107,6 +108,9 @@ export function createDemoApi(
   fallbackApi: EnvarlyApi,
 ): EnvarlyApi {
   const current = clone(fixture.current);
+  // What the demo processes "started" with: changes applied in the demo show
+  // up as stale in the process inspector.
+  const startedWith = clone(fixture.current);
   let snapshots = clone(fixture.snapshots);
   let pendingBaseline = fixture.baseline ? clone(fixture.baseline) : null;
 
@@ -229,6 +233,13 @@ export function createDemoApi(
     },
     // The real command for this executable: it only reads the registry.
     getRefreshCommands: () => fallbackApi.getRefreshCommands(),
+    listProcesses: async () => clone(DEMO_PROCESSES),
+    inspectProcess: async (pid) => {
+      if (!DEMO_PROCESSES.some((p) => p.pid === pid)) {
+        throw new Error(`Process error: no process with PID ${pid}`);
+      }
+      return demoProcessDiff(pid, startedWith, current);
+    },
     checkCommand: async (input) => {
       const unquoted = input.trim().replace(/^"(.*)"$/, "$1");
       const lastSep = Math.max(unquoted.lastIndexOf("\\"), unquoted.lastIndexOf("/"));

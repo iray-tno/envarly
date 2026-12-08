@@ -94,6 +94,33 @@ export interface RefreshCommands {
   cmd: string;
 }
 
+/** A running process, from `list_processes`. */
+export interface ProcessInfo {
+  pid: number;
+  parentPid: number;
+  name: string;
+}
+
+/** A variable whose registry value changed after the process started. */
+export interface StaleProcessVar {
+  name: string;
+  processValue: string;
+  registryValue: string;
+  /** For `;` lists: entries only one side has (both empty if only the order changed). */
+  entries?: { registryOnly: string[]; processOnly: string[] };
+}
+
+/** How a running process's environment differs from the registry, from `inspect_process`. */
+export interface ProcessEnvDiff {
+  stale: StaleProcessVar[];
+  /** In the registry but not the process: added after it started. */
+  missing: [string, string][];
+  /** Only in the process: set by it or whatever launched it, or deleted from the registry since. */
+  processOnly: [string, string][];
+  /** Names Windows provides to every process; listed for completeness only. */
+  windowsProvided: string[];
+}
+
 export interface CheckCommandResult {
   input: string;
   queriedName: string;
