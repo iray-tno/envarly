@@ -94,15 +94,22 @@ export const Narrow: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const trigger = await waitFor(() => canvas.getByTestId("header-more-trigger"));
+    // Whether this is the compact or the minimal layout depends on the fonts the
+    // browser has, so read it from the header: minimal drops the Ctrl+K hint.
+    const minimal = !visibleHeaderButtonElements(canvasElement).some(
+      (button) => button.textContent === "Ctrl+K",
+    );
     trigger.click();
     const panel = await waitFor(() => canvas.getByRole("dialog"));
-    // 9 buttons (update, command palette, import/export, check command, effective
-    // env, processes, GitHub, theme, licenses) + the language <select>.
+    // 7 buttons (import/export, check command, effective env, processes, GitHub,
+    // theme, licenses) + the language <select>; minimal adds the update notice
+    // and the command palette before them.
     const buttons = within(panel).getAllByRole("button");
-    expect(buttons).toHaveLength(9);
+    const moved = minimal ? 2 : 0;
+    expect(buttons).toHaveLength(7 + moved);
     expect(within(panel).getByRole("combobox")).toBeVisible();
-    // Import / Export follows the update notice and the palette in every locale.
-    buttons[2].click();
+    // Import / Export is the first of the secondary actions in every locale.
+    buttons[moved].click();
     // And nothing in the header itself overlaps.
     expectNoOverlap(visibleHeaderButtons(canvasElement));
     await expect(args.onImportExport).toHaveBeenCalledOnce();
@@ -111,11 +118,14 @@ export const Narrow: Story = {
 
 /** The header buttons a user can see: not the invisible copy that measures
  * the one-row layout. */
-function visibleHeaderButtons(canvasElement: HTMLElement) {
-  return [...canvasElement.querySelectorAll("header button")]
+function visibleHeaderButtonElements(canvasElement: HTMLElement) {
+  return [...canvasElement.querySelectorAll<HTMLElement>("header button")]
     .filter((button) => !button.closest('[aria-hidden="true"]'))
-    .filter((button) => (button as HTMLElement).offsetParent !== null)
-    .map((button) => button.getBoundingClientRect());
+    .filter((button) => button.offsetParent !== null);
+}
+
+function visibleHeaderButtons(canvasElement: HTMLElement) {
+  return visibleHeaderButtonElements(canvasElement).map((button) => button.getBoundingClientRect());
 }
 
 function expectNoOverlap(rects: DOMRect[]) {
