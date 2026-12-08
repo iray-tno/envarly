@@ -516,6 +516,67 @@ fn join_list(first: &str, second: &str) -> String {
     }
 }
 
+/// How deep `%VAR%` references are followed when expanding; deeper (or
+/// circular) references are left as they are.
+const EXPANSION_DEPTH: usize = 8;
+
+/// `vars[index]`'s value as a new process sees it: a `REG_EXPAND_SZ` has its
+/// `%VAR%` references expanded by Windows' rules (`resolve_reference`), then
+/// whatever is left by `host` (e.g. `%LOCALAPPDATA%`); a `REG_SZ` is literal.
+fn expanded_value(
+    vars: &[EnvVar],
+    index: usize,
+    host: &dyn DiagnosticsHost,
+    depth: usize,
+) -> String {
+    let var = &vars[index];
+    if var.value_kind != EnvValueKind::ExpandString {
+        return var.value.clone();
+    }
+    let replaced = replace_references(&var.value, |name| {
+        // Logon values (`USERNAME`, …) come from `host`, not the registry.
+        if depth == 0 || WINDOWS_GENERATED.contains(&upper(name).as_str()) {
+            return None;
+        }
+        resolve_reference(vars, index, name).map(|j| expanded_value(vars, j, host, depth - 1))
+    });
+    host.expand_remaining(&replaced)
+}
+
+/// The variables a newly started program gets, by name, expanded: a personal
+/// variable replaces the System one, except that PATH (and the other
+/// `CONCATENATED` lists) is System's followed by the personal one. Sorted by
+/// name. `WINDOWS_GENERATED` names are left out: Windows sets those at logon
+/// (`USERNAME`, `USERPROFILE`, …) over whatever the registry holds, so the
+/// registry value is not what programs get.
+pub fn effective_values(vars: &[EnvVar], host: &dyn DiagnosticsHost) -> Vec<(String, String)> {
+    let mut result: Vec<(String, String)> = Vec::new();
+    let mut done: Vec<String> = Vec::new();
+    for v in vars {
+        let key = upper(&v.name);
+        if done.contains(&key) || WINDOWS_GENERATED.contains(&key.as_str()) {
+            continue;
+        }
+        let find = |personal: bool| {
+            vars.iter()
+                .position(|v| is_personal(v) == personal && upper(&v.name) == key)
+        };
+        let expand = |i: usize| expanded_value(vars, i, host, EXPANSION_DEPTH);
+        let (name, value) = match (find(false), find(true)) {
+            (Some(s), Some(p)) if CONCATENATED.contains(&key.as_str()) => {
+                (&vars[s].name, join_list(&expand(s), &expand(p)))
+            }
+            (_, Some(p)) => (&vars[p].name, expand(p)),
+            (Some(s), None) => (&vars[s].name, expand(s)),
+            (None, None) => unreachable!("every name has a variable"),
+        };
+        result.push((name.clone(), value));
+        done.push(key);
+    }
+    result.sort_by_key(|(name, _)| name.to_lowercase());
+    result
+}
+
 fn effective_environment(vars: &[EnvVar]) -> Vec<EffectiveVar<'_>> {
     let mut names: Vec<String> = Vec::new();
     for v in vars {
@@ -1321,5 +1382,100 @@ mod tests {
     fn expand_with_vars_prefers_personal_and_keeps_unknown() {
         let vars = [system("A", "sys"), user("a", "usr")];
         assert_eq!(expand_with_vars("%A%-%B%-%%A%", &vars), "usr-%B%-%usr");
+    }
+
+    // ── effective_values ───────────────────────────────────────────────
+
+    fn effective(vars: &[EnvVar]) -> Vec<(String, String)> {
+        let host = FakeHost {
+            builtins: HashMap::from([("LOCALAPPDATA", r"C:\Users\me\AppData\Local")]),
+            ..FakeHost::default()
+        };
+        effective_values(vars, &host)
+    }
+
+    fn pair(name: &str, value: &str) -> (String, String) {
+        (name.to_string(), value.to_string())
+    }
+
+    #[test]
+    fn effective_values_let_personal_win_and_join_path() {
+        let vars = [
+            system("Path", r"C:\sys;"),
+            user("PATH", r"C:\usr"),
+            system("EDITOR", "notepad"),
+            user("editor", "code"),
+            system("OnlySys", "1"),
+        ];
+        assert_eq!(
+            effective(&vars),
+            vec![
+                pair("editor", "code"),
+                pair("OnlySys", "1"),
+                pair("Path", r"C:\sys;C:\usr"),
+            ]
+        );
+    }
+
+    #[test]
+    fn effective_values_expand_like_windows() {
+        let vars = [
+            system_x("Path", r"%TOOLS%\bin"),
+            system("TOOLS", r"C:\sys-tools"),
+            user("TOOLS", r"C:\my-tools"),
+            user_x("JAVA_HOME", r"%LOCALAPPDATA%\jdk"),
+            user_x("JAVA_BIN", r"%JAVA_HOME%\bin"),
+            user("LITERAL", r"%JAVA_HOME%"),
+        ];
+        assert_eq!(
+            effective(&vars),
+            vec![
+                pair("JAVA_BIN", r"C:\Users\me\AppData\Local\jdk\bin"),
+                pair("JAVA_HOME", r"C:\Users\me\AppData\Local\jdk"),
+                // REG_SZ: not expanded.
+                pair("LITERAL", "%JAVA_HOME%"),
+                // System values see System variables only.
+                pair("Path", r"C:\sys-tools\bin"),
+                pair("TOOLS", r"C:\my-tools"),
+            ]
+        );
+    }
+
+    #[test]
+    fn effective_values_resolve_personal_path_self_reference_to_system() {
+        let vars = [system("Path", r"C:\sys"), user_x("Path", r"%PATH%;C:\usr")];
+        assert_eq!(
+            effective(&vars),
+            vec![pair("Path", r"C:\sys;C:\sys;C:\usr")]
+        );
+    }
+
+    #[test]
+    fn effective_values_leave_out_what_windows_sets_at_logon() {
+        let vars = [
+            system("USERNAME", "SYSTEM"),
+            user("UserProfile", r"C:\elsewhere"),
+            user("KEEP", "1"),
+        ];
+        assert_eq!(effective(&vars), vec![pair("KEEP", "1")]);
+
+        let vars = [
+            system("USERNAME", "SYSTEM"),
+            user_x("MINE", r"%LOCALAPPDATA%\%USERNAME%"),
+        ];
+        // %USERNAME% is left to the host (here: unknown), not read from the
+        // registry's System USERNAME=SYSTEM.
+        assert_eq!(
+            effective(&vars),
+            vec![pair("MINE", r"C:\Users\me\AppData\Local\%USERNAME%")]
+        );
+    }
+
+    #[test]
+    fn effective_values_stop_on_circular_references() {
+        let vars = [user_x("A", "%B%"), user_x("B", "%A%")];
+        let values = effective(&vars);
+        assert_eq!(values.len(), 2);
+        assert!(values.iter().all(|(_, v)| v == "%A%" || v == "%B%"));
     }
 }
