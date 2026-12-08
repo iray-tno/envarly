@@ -63,6 +63,7 @@ envarly path dedup --scope system --apply        # keep the first of each duplic
 envarly snapshot create "before installing X"    # the GUI's encrypted snapshots
 envarly snapshot list
 envarly snapshot diff latest                     # what changed since the newest snapshot
+envarly snapshot restore latest --apply          # undo the last apply (dry-run without --apply)
 envarly --demo                                   # GUI with fixture data; nothing is written
 ```
 

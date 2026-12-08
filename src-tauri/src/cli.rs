@@ -2,9 +2,9 @@
 //!
 //! `get`/`list`/`export`/`doctor`/`check`/`path list`/`snapshot list`/`snapshot diff`
 //! are read-only; `snapshot create` writes only a snapshot file.
-//! `import`/`set`/`delete` and `path add`/`remove`/`dedup`/`clean` can write to
+//! `import`/`set`/`delete`, `path add`/`remove`/`dedup`/`clean` and `snapshot restore` can write to
 //! the registry, but are dry-run by default and only do so when `--apply` is
-//! passed.
+//! passed. `snapshot delete` likewise deletes a snapshot file only with `--apply`.
 
 use crate::model::{EnvChange, EnvSnapshot, VarScope};
 use clap::{Parser, Subcommand, ValueEnum};
@@ -219,6 +219,30 @@ enum SnapshotCommand {
         other: Option<String>,
         #[arg(long, value_enum, default_value_t = ScopeArg::All)]
         scope: ScopeArg,
+    },
+    /// Put User and System variables back as a snapshot has them, like the
+    /// GUI's restore: variables the snapshot lacks are deleted. Dry-run by
+    /// default — nothing is written unless --apply is passed. `latest`
+    /// undoes the last apply.
+    Restore {
+        /// Snapshot ID from `snapshot list`, or `latest`
+        id: String,
+        #[arg(long, value_enum, default_value_t = ScopeArg::All)]
+        scope: ScopeArg,
+        /// Actually write the changes to the registry. Without this flag,
+        /// only prints what would change.
+        #[arg(long)]
+        apply: bool,
+    },
+    /// Delete a saved snapshot. Dry-run by default — the file is deleted
+    /// only when --apply is passed.
+    Delete {
+        /// Snapshot ID from `snapshot list`, or `latest`
+        id: String,
+        /// Actually delete the snapshot. Without this flag, only prints
+        /// which one would be deleted.
+        #[arg(long)]
+        apply: bool,
     },
 }
 
@@ -819,6 +843,58 @@ fn run_snapshot(action: SnapshotCommand) -> Result<(), crate::error::EnvarlyErro
             }
             println!("From \"{}\" ({}) to {to_label}:", from.label, from.id);
             print_changes(&from.snapshot, &changes);
+        }
+        SnapshotCommand::Restore { id, scope, apply } => {
+            let metas = snapshot::list_snapshots()?;
+            let target = find_snapshot(&metas, &id)?;
+            let current = env_store::read_snapshot()?;
+            let changes =
+                crate::import::diff_for_restore(&current, &target.snapshot, &write_scopes(&scope));
+            if changes.is_empty() {
+                println!(
+                    "\"{}\" ({}) matches the current registry — nothing to change.",
+                    target.label, target.id
+                );
+                return Ok(());
+            }
+            println!(
+                "{} \"{}\" ({}): {} change{}",
+                if apply { "Restoring" } else { "Would restore" },
+                target.label,
+                target.id,
+                changes.len(),
+                if changes.len() == 1 { "" } else { "s" },
+            );
+            print_changes(&current, &changes);
+            if target.version < 2 {
+                println!(
+                    "\nThis snapshot has no registry types: existing variables keep their \
+                     current type and new ones are detected automatically."
+                );
+            }
+            for change in &changes {
+                let (EnvChange::Set { name, scope, .. } | EnvChange::Delete { name, scope }) =
+                    change;
+                print_critical_warning(scope, name);
+            }
+            write_changes(&changes, apply)?;
+        }
+        SnapshotCommand::Delete { id, apply } => {
+            let metas = snapshot::list_snapshots()?;
+            let target = find_snapshot(&metas, &id)?;
+            let what = format!(
+                "\"{}\" ({}, {})",
+                target.label,
+                target.id,
+                local_time(&target.created_at)
+            );
+            if apply {
+                snapshot::delete_snapshot(&target.id)?;
+                println!("Deleted snapshot {what}.");
+            } else {
+                println!("Would delete snapshot {what}.");
+                println!("\nRun with --apply to delete it.");
+            }
         }
     }
     Ok(())
