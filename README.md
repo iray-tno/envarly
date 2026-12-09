@@ -27,6 +27,7 @@ Or download the installer, MSI, or portable ZIP from [Releases](https://github.c
 - **PATH and list editing** — drag to reorder PATH, PATHEXT, and any `;`/`,` list; flags missing directories and unresolvable `%VAR%` references; multi-step undo.
 - **Check command** — find which `PATH` entry a command resolves to, and which copies it shadows.
 - **Process inspector** — pick a running app to see which variables it still has old values for, read-only (also `envarly process diff`).
+- **Terminal profiles** — switch a set of variables in one terminal (a JDK, proxy on and off) from a plain TOML file, and switch back; nothing is written to the registry (`envarly profile`).
 - **Snapshots** — save named, DPAPI-encrypted snapshots; compare them or restore one.
 - **External change detection** — notices registry changes made by other programs while Envarly is open and lets you accept or revert each one.
 - **Secret detection** — recognizes API keys and tokens (35+ formats) by name and value, masks them in snapshot and external-change diffs, and warns before exporting them.
@@ -68,6 +69,9 @@ envarly snapshot diff latest                     # what changed since the newest
 envarly snapshot restore latest --apply          # undo the last apply (dry-run without --apply)
 envarly shell-sync --shell pwsh | Out-String | Invoke-Expression   # refresh this terminal
 eval "$(envarly shell-sync --shell bash)"                       # same in Git Bash
+envarly profile new java21 --from JAVA_HOME     # a TOML file to edit: [set], unset, [path] prepend/append/remove
+envarly profile use java21 --shell pwsh | Out-String | Invoke-Expression   # apply it to this terminal
+envarly profile off --shell pwsh | Out-String | Invoke-Expression          # put the terminal back
 envarly process list code                       # find a running process by name or PID
 envarly process diff 12345                       # which registry changes that process has not picked up
 envarly --demo                                   # GUI with fixture data; nothing is written

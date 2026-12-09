@@ -223,7 +223,10 @@ fn len16(s: &str) -> usize {
 /// Calls `on_match(name)` for each `%NAME%` in `value`, left to right, and
 /// returns the text with each match replaced by what `on_match` returns
 /// (`None` keeps the match). `%%` never matches, like `/%([^%]+)%/g`.
-fn replace_references(value: &str, mut on_match: impl FnMut(&str) -> Option<String>) -> String {
+pub(crate) fn replace_references(
+    value: &str,
+    mut on_match: impl FnMut(&str) -> Option<String>,
+) -> String {
     let mut out = String::with_capacity(value.len());
     let mut rest = value;
     while let Some(start) = rest.find('%') {

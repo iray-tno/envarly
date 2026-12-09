@@ -34,7 +34,7 @@ pub fn select(
 }
 
 /// Why `shell` must not be handed `name=value`, if it must not.
-fn skip_reason(shell: Shell, name: &str, value: &str) -> Option<&'static str> {
+pub fn skip_reason(shell: Shell, name: &str, value: &str) -> Option<&'static str> {
     match shell {
         Shell::Pwsh if name.eq_ignore_ascii_case("PSModulePath") => {
             Some("PowerShell builds it at startup")
@@ -73,15 +73,29 @@ fn sh_quote(s: &str) -> String {
     format!("'{}'", s.replace('\'', r"'\''"))
 }
 
-/// `set "NAME=value"` for a batch file: `%` is doubled so it stays literal.
-/// Inside the quotes `&`, `|`, `<`, `>` and `^` are already literal. `!` is
-/// only special under delayed expansion, which is off by default.
+/// `set NAME=value` for a batch file, with each special character escaped on
+/// its own. Quoting the whole assignment (`set "NAME=value"`) is not enough:
+/// a `"` inside the value ends the quoted part, and a `&` after it runs a
+/// command. `%` is doubled; `^`, `&`, `|`, `<`, `>` and `"` get a `^`.
+/// Outside a block `(` and `)` are literal, and `!` is only special under
+/// delayed expansion, which is off by default.
 fn cmd_set(name: &str, value: &str) -> String {
-    format!(
-        "@set \"{}={}\"",
-        name.replace('%', "%%"),
-        value.replace('%', "%%")
-    )
+    format!("@set {}={}", cmd_escape(name), cmd_escape(value))
+}
+
+fn cmd_escape(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            '%' => out.push_str("%%"),
+            '^' | '&' | '|' | '<' | '>' | '"' => {
+                out.push('^');
+                out.push(c);
+            }
+            _ => out.push(c),
+        }
+    }
+    out
 }
 
 fn statement(shell: Shell, name: &str, value: &str) -> String {
@@ -105,6 +119,58 @@ fn statement(shell: Shell, name: &str, value: &str) -> String {
         Shell::Bash => format!("export {name}={}", sh_quote(value)),
         Shell::Cmd => cmd_set(name, value),
     }
+}
+
+/// The statement that removes `name` from the shell's environment.
+fn unset_statement(shell: Shell, name: &str) -> String {
+    match shell {
+        // Not `SetEnvironmentVariable(name, $null)`: PowerShell passes $null
+        // to a .NET string parameter as "", which leaves an empty variable.
+        Shell::Pwsh => format!(
+            "Remove-Item -LiteralPath {} -ErrorAction Ignore",
+            pwsh_quote(&format!("Env:\\{name}"))
+        ),
+        Shell::Bash => format!("unset {name}"),
+        Shell::Cmd => format!("@set {}=", cmd_escape(name)),
+    }
+}
+
+/// A script that sets or removes (`None`) each variable in `changes`, after
+/// a `title` comment, with `skipped` listed as comments at the end. The
+/// caller has already checked each name and value with [`skip_reason`].
+///
+/// With `whole_path`, a PATH value is this terminal's complete PATH, read
+/// from Envarly's own environment, rather than a registry value. Git Bash
+/// then gets all of it converted back to POSIX form, its own directories
+/// included, instead of keeping its own directories and adding the value.
+pub fn script(
+    shell: Shell,
+    title: &str,
+    changes: &[(String, Option<String>)],
+    skipped: &[(String, &str)],
+    whole_path: bool,
+) -> String {
+    let mut lines = vec![comment(shell, title)];
+    for (name, value) in changes {
+        lines.push(match value {
+            None => unset_statement(shell, name),
+            Some(value)
+                if whole_path && shell == Shell::Bash && name.eq_ignore_ascii_case("PATH") =>
+            {
+                format!(
+                    "export PATH=\"$(cygpath -u -p {})\"",
+                    sh_quote(&path_edit::entries(value).join(";"))
+                )
+            }
+            Some(value) => statement(shell, name, value),
+        });
+    }
+    for (name, reason) in skipped {
+        lines.push(comment(shell, &format!("skipped {name}: {reason}")));
+    }
+    let mut out = lines.join("\n");
+    out.push('\n');
+    out
 }
 
 fn comment(shell: Shell, text: &str) -> String {
@@ -264,14 +330,64 @@ mod tests {
     }
 
     #[test]
+    fn cmd_escapes_a_quote_so_it_cannot_end_the_value() {
+        // Quoted as `@set "A=a"&calc"`, cmd would set A=a and run calc.
+        assert_eq!(cmd_set("A", r#"a"&calc"#), r#"@set A=a^"^&calc"#);
+        assert_eq!(
+            cmd_set("Path", r#""C:\Program Files\x";C:\y <z> "#),
+            r#"@set Path=^"C:\Program Files\x^";C:\y ^<z^> "#
+        );
+    }
+
+    #[test]
     fn cmd_doubles_percent_and_skips_line_breaks() {
-        assert_eq!(cmd_set("A", r"100% & ^x|y"), r#"@set "A=100%% & ^x|y""#);
+        assert_eq!(cmd_set("A", r"100% & ^x|y"), r"@set A=100%% ^& ^^x^|y");
         let out = render(Shell::Cmd, &[pair("ML", "a\nb"), pair("P", "%PATH%")]);
         assert_eq!(
             out,
             "@rem envarly shell-sync: 1 variable\n\
-             @set \"P=%%PATH%%\"\n\
+             @set P=%%PATH%%\n\
              @rem skipped ML: cmd cannot set a line break\n"
         );
+    }
+
+    #[test]
+    fn script_removes_variables_in_each_shell() {
+        let changes = [
+            ("A".to_string(), None),
+            ("B".to_string(), Some("x".to_string())),
+        ];
+        let skipped = [("C(x)".to_string(), "not a valid shell variable name")];
+        assert_eq!(
+            script(Shell::Pwsh, "t", &changes, &[], false),
+            "# t\n\
+             Remove-Item -LiteralPath 'Env:\\A' -ErrorAction Ignore\n\
+             [Environment]::SetEnvironmentVariable('B', 'x')\n"
+        );
+        assert_eq!(
+            script(Shell::Bash, "t", &changes, &skipped, false),
+            "# t\nunset A\nexport B='x'\n# skipped C(x): not a valid shell variable name\n"
+        );
+        assert_eq!(
+            script(Shell::Cmd, "t", &changes, &[], false),
+            "@rem t\n@set A=\n@set B=x\n"
+        );
+    }
+
+    #[test]
+    fn script_with_whole_path_replaces_all_of_bash_path() {
+        let changes = [(
+            "PATH".to_string(),
+            Some(r"C:\a;;C:\Program Files\Git\usr\bin".to_string()),
+        )];
+        assert_eq!(
+            script(Shell::Bash, "t", &changes, &[], true),
+            r#"# t
+export PATH="$(cygpath -u -p 'C:\a;C:\Program Files\Git\usr\bin')"
+"#
+        );
+        assert!(script(Shell::Bash, "t", &changes, &[], false).contains("__envarly_own"));
+        assert!(script(Shell::Pwsh, "t", &changes, &[], true)
+            .contains("SetEnvironmentVariable('PATH', "));
     }
 }
