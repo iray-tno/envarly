@@ -182,8 +182,8 @@ for (const [index, locale] of locales.entries()) {
           };
         });
         assert.equal(content.tag, "SECTION");
-        assert.equal(content.headings, 12);
-        assert.deepEqual(content.cards, [4, 8]);
+        assert.equal(content.headings, 14);
+        assert.deepEqual(content.cards, [4, 10]);
         assert.deepEqual(content.columns, [
           width >= 1024 ? 4 : width >= 640 ? 2 : 1,
           width >= 640 ? 2 : 1,
