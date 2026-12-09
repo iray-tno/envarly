@@ -73,15 +73,29 @@ fn sh_quote(s: &str) -> String {
     format!("'{}'", s.replace('\'', r"'\''"))
 }
 
-/// `set "NAME=value"` for a batch file: `%` is doubled so it stays literal.
-/// Inside the quotes `&`, `|`, `<`, `>` and `^` are already literal. `!` is
-/// only special under delayed expansion, which is off by default.
+/// `set NAME=value` for a batch file, with each special character escaped on
+/// its own. Quoting the whole assignment (`set "NAME=value"`) is not enough:
+/// a `"` inside the value ends the quoted part, and a `&` after it runs a
+/// command. `%` is doubled; `^`, `&`, `|`, `<`, `>` and `"` get a `^`.
+/// Outside a block `(` and `)` are literal, and `!` is only special under
+/// delayed expansion, which is off by default.
 fn cmd_set(name: &str, value: &str) -> String {
-    format!(
-        "@set \"{}={}\"",
-        name.replace('%', "%%"),
-        value.replace('%', "%%")
-    )
+    format!("@set {}={}", cmd_escape(name), cmd_escape(value))
+}
+
+fn cmd_escape(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            '%' => out.push_str("%%"),
+            '^' | '&' | '|' | '<' | '>' | '"' => {
+                out.push('^');
+                out.push(c);
+            }
+            _ => out.push(c),
+        }
+    }
+    out
 }
 
 fn statement(shell: Shell, name: &str, value: &str) -> String {
@@ -264,13 +278,23 @@ mod tests {
     }
 
     #[test]
+    fn cmd_escapes_a_quote_so_it_cannot_end_the_value() {
+        // Quoted as `@set "A=a"&calc"`, cmd would set A=a and run calc.
+        assert_eq!(cmd_set("A", r#"a"&calc"#), r#"@set A=a^"^&calc"#);
+        assert_eq!(
+            cmd_set("Path", r#""C:\Program Files\x";C:\y <z> "#),
+            r#"@set Path=^"C:\Program Files\x^";C:\y ^<z^> "#
+        );
+    }
+
+    #[test]
     fn cmd_doubles_percent_and_skips_line_breaks() {
-        assert_eq!(cmd_set("A", r"100% & ^x|y"), r#"@set "A=100%% & ^x|y""#);
+        assert_eq!(cmd_set("A", r"100% & ^x|y"), r"@set A=100%% ^& ^^x^|y");
         let out = render(Shell::Cmd, &[pair("ML", "a\nb"), pair("P", "%PATH%")]);
         assert_eq!(
             out,
             "@rem envarly shell-sync: 1 variable\n\
-             @set \"P=%%PATH%%\"\n\
+             @set P=%%PATH%%\n\
              @rem skipped ML: cmd cannot set a line break\n"
         );
     }
