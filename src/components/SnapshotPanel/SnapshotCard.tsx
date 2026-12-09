@@ -104,9 +104,9 @@ export function SnapshotCard({
           />
         </form>
       ) : (
-        <p className="text-sm font-medium leading-snug text-fg break-words" title={snap.label}>
+        <Paragraph className="text-sm font-medium leading-snug text-fg break-words">
           {snap.label}
-        </p>
+        </Paragraph>
       )}
 
       <View className="block shrink">

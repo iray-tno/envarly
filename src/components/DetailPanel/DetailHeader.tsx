@@ -5,6 +5,7 @@ import type { VarScope } from "../../types";
 import { Badge } from "../ui/Badge";
 import { Button, ButtonHost } from "../ui/Button";
 import { Dropdown } from "../ui/Dropdown";
+import { Tooltip } from "../ui/Tooltip";
 
 export interface HeaderAction {
   key: string;
@@ -109,15 +110,16 @@ export function DetailHeader({
             triggerTestId="detail-more-actions"
           >
             {actions.map((action) => (
-              <HozoButton
-                key={action.key}
-                onPress={action.onPress}
-                disabled={action.disabled}
-                accessibilityHint={action.hint}
-                className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-muted"
-              >
-                <span title={action.hint}>{action.label}</span>
-              </HozoButton>
+              <Tooltip key={action.key} content={action.hint}>
+                <HozoButton
+                  onPress={action.onPress}
+                  disabled={action.disabled}
+                  accessibilityHint={action.hint}
+                  className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-muted"
+                >
+                  {action.label}
+                </HozoButton>
+              </Tooltip>
             ))}
           </Dropdown>
         )}
