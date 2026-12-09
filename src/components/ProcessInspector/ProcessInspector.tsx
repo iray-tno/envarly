@@ -8,6 +8,7 @@ import { RevealToggle, SecretBadge } from "../ValueDiff/EntrySecret";
 import { Icon } from "../ui/Icon";
 import { IconButton } from "../ui/IconButton";
 import { TextInput } from "../ui/TextInput";
+import { ButtonHost } from "../ui/Button";
 
 const MASK = "••••••••";
 
@@ -94,8 +95,7 @@ export function ProcessInspector() {
           <List className="flex flex-col">
             {visible.map((p) => (
               <li key={p.pid}>
-                <button
-                  type="button"
+                <ButtonHost
                   data-testid="process-row"
                   aria-current={selected?.pid === p.pid ? "true" : undefined}
                   onClick={() => inspect(p)}
@@ -106,7 +106,7 @@ export function ProcessInspector() {
                 >
                   <Text className="truncate">{p.name}</Text>
                   <Text className="ml-auto shrink-0 font-mono text-[10px] text-dim">{p.pid}</Text>
-                </button>
+                </ButtonHost>
               </li>
             ))}
           </List>

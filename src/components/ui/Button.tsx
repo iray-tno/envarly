@@ -24,6 +24,8 @@ export interface ButtonBaseProps {
   "aria-label"?: string;
   "aria-expanded"?: boolean;
   "aria-controls"?: string;
+  /** Marks the current item in a list of choices, such as the selected row. */
+  "aria-current"?: "true" | "page";
   "data-testid"?: string;
 }
 
@@ -61,6 +63,7 @@ export function ButtonHost({
   "aria-label": ariaLabel,
   "aria-expanded": ariaExpanded,
   "aria-controls": ariaControls,
+  "aria-current": ariaCurrent,
   "data-testid": testId,
 }: ButtonBaseProps) {
   const button =
@@ -75,6 +78,7 @@ export function ButtonHost({
         aria-description={title}
         aria-expanded={ariaExpanded}
         aria-controls={ariaControls}
+        aria-current={ariaCurrent}
         data-testid={testId}
       >
         {children}
@@ -89,6 +93,7 @@ export function ButtonHost({
         accessibilityHint={title}
         accessibilityState={ariaExpanded === undefined ? undefined : { expanded: ariaExpanded }}
         aria-controls={ariaControls}
+        aria-current={ariaCurrent}
         testID={testId}
       >
         {children}

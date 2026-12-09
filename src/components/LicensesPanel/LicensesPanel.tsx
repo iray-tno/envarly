@@ -5,6 +5,7 @@ import packageMetadata from "../../../package.json";
 import licensesData from "../../assets/oss-licenses.json";
 import { cn } from "../../lib/cn";
 import { Icon } from "../ui/Icon";
+import { ButtonHost } from "../ui/Button";
 
 type TopTab = "envarly" | "third-party";
 type Ecosystem = "npm" | "rust";
@@ -65,15 +66,14 @@ function RepoLink({ url }: { url: string }) {
   if (!url) return null;
   const display = url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
   return (
-    <button
-      type="button"
+    <ButtonHost
       onClick={() => openUrl(url)}
       title={display}
       className="inline-flex items-center gap-1 text-dim hover:text-accent transition-colors text-[11px] font-mono whitespace-nowrap focus:outline-none focus-visible:ring-1 focus-visible:ring-accent"
     >
       {display}
       <Icon name="external-link" size={12} />
-    </button>
+    </ButtonHost>
   );
 }
 
@@ -104,9 +104,8 @@ export function LicensesPanel() {
               ["third-party", `Third-party (${ALL.npm.length + ALL.rust.length})`],
             ] as [TopTab, string][]
           ).map(([t, label]) => (
-            <button
+            <ButtonHost
               key={t}
-              type="button"
               onClick={() => setTab(t)}
               className={cn(
                 "px-3 py-2 rounded-t text-xs font-medium transition-colors -mb-px border-b",
@@ -116,7 +115,7 @@ export function LicensesPanel() {
               )}
             >
               {label}
-            </button>
+            </ButtonHost>
           ))}
         </View>
       </View>
@@ -133,14 +132,13 @@ export function LicensesPanel() {
                 MIT License · Copyright © 2025-2026 iray-tno
               </Paragraph>
             </View>
-            <button
-              type="button"
+            <ButtonHost
               onClick={() => openUrl("https://github.com/iray-tno/envarly")}
               className="inline-flex items-center gap-1 text-[11px] font-mono text-dim hover:text-accent transition-colors shrink-0 focus:outline-none focus-visible:ring-1 focus-visible:ring-accent"
             >
               <Text>github.com/iray-tno/envarly</Text>
               <Icon name="external-link" size={12} />
-            </button>
+            </ButtonHost>
           </View>
           <pre className="rounded border border-rim bg-surface px-4 py-3 text-[11px] font-mono text-muted leading-relaxed whitespace-pre-wrap select-text">
             {MIT_TEXT}
@@ -153,9 +151,8 @@ export function LicensesPanel() {
             <View className="flex-row shrink flex items-center gap-2">
               <View className="flex-row flex gap-1 shrink-0">
                 {(["npm", "rust"] as Ecosystem[]).map((e) => (
-                  <button
+                  <ButtonHost
                     key={e}
-                    type="button"
                     onClick={() => setEco(e)}
                     className={cn(
                       "px-3 py-1 rounded text-xs font-mono transition-colors",
@@ -163,7 +160,7 @@ export function LicensesPanel() {
                     )}
                   >
                     {e === "npm" ? `npm (${ALL.npm.length})` : `Rust (${ALL.rust.length})`}
-                  </button>
+                  </ButtonHost>
                 ))}
               </View>
               <input

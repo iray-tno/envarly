@@ -11,6 +11,7 @@ import {
 import type { EnvVar, VarScope } from "../../types";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { TextInput } from "../ui/TextInput";
+import { ButtonHost } from "../ui/Button";
 
 type Tab = "vars" | "path";
 
@@ -132,7 +133,7 @@ function EffectiveVarRow({
   const { t } = useI18n();
   return (
     <li data-testid="effective-var">
-      <button type="button" onClick={onSelect} className={rowButton}>
+      <ButtonHost onClick={onSelect} className={rowButton}>
         <Text className="w-44 shrink-0 font-mono text-sm text-fg truncate">{entry.name}</Text>
         <View className="flex flex-col flex-1 min-w-0 gap-0.5">
           <Text className="font-mono text-xs text-muted break-all">{entry.value}</Text>
@@ -146,7 +147,7 @@ function EffectiveVarRow({
           )}
         </View>
         <ScopeTag scope={entry.source} label={scopeLabel(entry.source)} />
-      </button>
+      </ButtonHost>
     </li>
   );
 }
@@ -164,8 +165,7 @@ function PathRow({
   const duplicate = entry.duplicateOf !== null;
   return (
     <li data-testid="effective-path-entry">
-      <button
-        type="button"
+      <ButtonHost
         onClick={onSelect}
         className={rowButton}
         title={t("effective.open_path", { scope: scopeLabel(entry.variable.scope) })}
@@ -187,7 +187,7 @@ function PathRow({
           )}
         </View>
         <ScopeTag scope={entry.variable.scope} label={scopeLabel(entry.variable.scope)} />
-      </button>
+      </ButtonHost>
     </li>
   );
 }

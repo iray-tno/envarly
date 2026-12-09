@@ -4,6 +4,7 @@ import type { DiffEntry } from "../../lib/diff";
 import { resolveSecret, type SecretInfo } from "../../lib/secrets";
 import { Icon } from "../ui/Icon";
 import { entryValues } from "./ValueDiff";
+import { ButtonHost } from "../ui/Button";
 
 /**
  * Whether a changed variable holds a secret, and whether its values are
@@ -33,12 +34,11 @@ export function SecretBadge({ secret }: { secret: SecretInfo }) {
 
 export function RevealToggle({ revealed, onToggle }: { revealed: boolean; onToggle: () => void }) {
   return (
-    <button
-      type="button"
+    <ButtonHost
       onClick={onToggle}
       className="shrink-0 text-[10px] text-dim hover:text-muted transition-colors"
     >
       {revealed ? "hide" : "show"}
-    </button>
+    </ButtonHost>
   );
 }

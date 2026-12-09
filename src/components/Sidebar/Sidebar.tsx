@@ -14,6 +14,7 @@ import { SegmentedControl } from "../ui/SegmentedControl";
 import { Select } from "../ui/Select";
 import { TextInput } from "../ui/TextInput";
 import { SidebarRow } from "./SidebarRow";
+import { ButtonHost } from "../ui/Button";
 
 const SIDEBAR_WIDTH = {
   storageKey: "envarly-sidebar-width",
@@ -188,8 +189,7 @@ export function Sidebar({
 
       <View className="px-3 pb-2 flex flex-row shrink items-center justify-between">
         {secretCount > 0 ? (
-          <button
-            type="button"
+          <ButtonHost
             onClick={() => setSecretsOnly((v) => !v)}
             className={cn(
               "inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-medium transition-colors",
@@ -202,7 +202,7 @@ export function Sidebar({
             <Icon name="warning" size={12} />
             <Text>{t("sidebar.secret", { count: secretCount })}</Text>
             {secretsOnly && <Icon name="x" size={12} className="opacity-60" />}
-          </button>
+          </ButtonHost>
         ) : (
           <Text />
         )}
@@ -259,14 +259,13 @@ export function Sidebar({
 
       {/* Footer: new variable */}
       <View className="block px-3 py-2 border-t border-rim shrink-0">
-        <button
-          type="button"
+        <ButtonHost
           onClick={onCreateNew}
           className="w-full inline-flex items-center gap-1 text-left text-xs text-dim hover:text-muted px-2 py-2 rounded hover:bg-hover transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <Icon name="plus" size={12} />
           {t("sidebar.new_var")}
-        </button>
+        </ButtonHost>
       </View>
 
       <ResizeHandle

@@ -3,7 +3,7 @@ import { api } from "../../api";
 import { useI18n } from "../../hooks/useI18n";
 import type { VarScope } from "../../types";
 import { Badge } from "../ui/Badge";
-import { Button } from "../ui/Button";
+import { Button, ButtonHost } from "../ui/Button";
 import { Dropdown } from "../ui/Dropdown";
 
 export interface HeaderAction {
@@ -59,14 +59,13 @@ export function DetailHeader({
         {readOnly && (
           <>
             <Badge variant="readonly">{t("detail.readonly_badge")}</Badge>
-            <button
-              type="button"
+            <ButtonHost
               onClick={() => api.restartAsAdmin()}
               className="text-[10px] text-accent hover:text-accent-hi px-2 py-1 rounded hover:bg-accent/10 transition-colors shrink-0"
               title="Restart as administrator to edit system variables"
             >
               {t("detail.restart_admin")}
-            </button>
+            </ButtonHost>
           </>
         )}
         {isStagedSet && !dirty && (

@@ -7,6 +7,7 @@ import type { DeletedReference } from "../../lib/references";
 import type { ApplyProgressEvent } from "../../types";
 import { Button } from "../ui/Button";
 import { Icon } from "../ui/Icon";
+import { SegmentedControl } from "../ui/SegmentedControl";
 import { entryHasListValue, ValueDiff } from "../ValueDiff/ValueDiff";
 import { ApplyProgress } from "./ApplyProgress";
 
@@ -121,23 +122,15 @@ export function StagedModal({
             )}
           </View>
           {hasListValues && (
-            <View className="flex-row shrink flex rounded border border-rim overflow-hidden text-[10px]">
-              {(["delta", "full"] as ViewMode[]).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => setViewMode(mode)}
-                  className={cn(
-                    "px-2 py-1 capitalize transition-colors",
-                    viewMode === mode
-                      ? "bg-accent text-canvas font-semibold"
-                      : "text-muted hover:text-fg hover:bg-hover",
-                  )}
-                >
-                  {mode === "delta" ? t("staged.view_delta") : t("staged.view_full")}
-                </button>
-              ))}
-            </View>
+            <SegmentedControl
+              aria-label={t("staged.view_mode")}
+              value={viewMode}
+              onChange={setViewMode}
+              options={[
+                { value: "delta", label: t("staged.view_delta") },
+                { value: "full", label: t("staged.view_full") },
+              ]}
+            />
           )}
         </View>
       </View>

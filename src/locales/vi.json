@@ -163,6 +163,7 @@
     "changed": "~{{count}} đã đổi",
     "view_delta": "chênh lệch",
     "view_full": "đầy đủ",
+    "view_mode": "Chế độ xem thay đổi",
     "cancel": "Hủy",
     "apply_one": "Áp dụng {{count}} thay đổi vào registry",
     "apply_other": "Áp dụng {{count}} thay đổi vào registry",
