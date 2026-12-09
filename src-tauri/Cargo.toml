@@ -18,6 +18,7 @@ clap = { version = "4", features = ["derive"] }
 chrono = { version = "0.4", features = ["serde"] }
 thiserror = "2"
 dirs-next = "2"
+toml = "1"
 tokio = { version = "1", features = ["full"] }
 
 [dev-dependencies]

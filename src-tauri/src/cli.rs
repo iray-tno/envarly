@@ -1,7 +1,8 @@
 //! CLI subcommands. No subcommand → the caller launches the GUI instead.
 //!
 //! `get`/`list`/`export`/`doctor`/`check`/`path list`/`snapshot list`/`snapshot diff`/`shell-sync`
-//! are read-only; `snapshot create` writes only a snapshot file.
+//! and `profile list`/`show`/`use`/`off` are read-only (`use`/`off` only print statements for the
+//! shell to evaluate); `snapshot create` writes only a snapshot file, `profile new` only a profile file.
 //! `import`/`set`/`delete`, `path add`/`remove`/`dedup`/`clean` and `snapshot restore` can write to
 //! the registry, but are dry-run by default and only do so when `--apply` is
 //! passed. `snapshot delete` likewise deletes a snapshot file only with `--apply`.
@@ -178,6 +179,17 @@ enum Command {
     Process {
         #[command(subcommand)]
         action: ProcessCommand,
+    },
+    /// Switch a set of variables in one terminal: JDK versions, proxy on
+    /// and off. Profiles are TOML files in %APPDATA%\Envarly\profiles (or
+    /// %ENVARLY_PROFILES_DIR%). Nothing is written to the registry.
+    ///   PowerShell: envarly profile use NAME --shell pwsh | Out-String | Invoke-Expression
+    ///   Git Bash:   eval "$(envarly profile use NAME --shell bash)"
+    ///   cmd:        envarly profile use NAME --shell cmd > "%TEMP%\envarly-profile.cmd" && call "%TEMP%\envarly-profile.cmd"
+    /// `profile off` the same way undoes it.
+    Profile {
+        #[command(subcommand)]
+        action: ProfileCommand,
     },
     /// Internal: remove Envarly install directory from PATH. Called by the uninstaller.
     #[command(name = "path-cleanup", hide = true)]
@@ -361,6 +373,38 @@ enum StrategyArg {
 }
 
 #[derive(Subcommand)]
+enum ProfileCommand {
+    /// List profiles; `*` marks the one in effect in this terminal
+    List,
+    /// Show what `profile use` would change in this terminal
+    Show { name: String },
+    /// Create a profile file to edit, optionally from this terminal's values
+    New {
+        name: String,
+        /// Variables to copy from this terminal, comma-separated
+        /// (`--from JAVA_HOME,MAVEN_HOME`). PATH is edited in [path] instead.
+        #[arg(long, value_delimiter = ',')]
+        from: Vec<String>,
+        /// Overwrite an existing profile of that name
+        #[arg(long)]
+        force: bool,
+    },
+    /// Print statements that apply a profile to this terminal, undoing the
+    /// one in effect first. Evaluate the output in the shell.
+    Use {
+        name: String,
+        #[arg(long, value_enum)]
+        shell: ShellArg,
+    },
+    /// Print statements that undo the profile in effect in this terminal.
+    /// Evaluate the output in the shell.
+    Off {
+        #[arg(long, value_enum)]
+        shell: ShellArg,
+    },
+}
+
+#[derive(Subcommand)]
 enum ProcessCommand {
     /// List running processes: PID, parent PID and name
     List {
@@ -511,8 +555,10 @@ fn execute(command: Command) -> Result<(), crate::error::EnvarlyError> {
 
         Command::Process { action } => run_process(action)?,
 
+        Command::Profile { action } => run_profile(action)?,
+
         Command::ShellSync { shell, all } => {
-            use crate::shell_sync::{self, Shell};
+            use crate::shell_sync;
 
             let vars = env_store::read_all()?;
             let values = crate::diagnostics::effective_values(
@@ -521,12 +567,7 @@ fn execute(command: Command) -> Result<(), crate::error::EnvarlyError> {
             );
             let current = |name: &str| std::env::var(name).ok();
             let updates = shell_sync::select(&values, &current, all);
-            let shell = match shell {
-                ShellArg::Pwsh => Shell::Pwsh,
-                ShellArg::Bash => Shell::Bash,
-                ShellArg::Cmd => Shell::Cmd,
-            };
-            print!("{}", shell_sync::render(shell, &updates));
+            print!("{}", shell_sync::render(shell.into(), &updates));
         }
 
         Command::PathCleanup { dry_run } => {
@@ -1018,6 +1059,165 @@ fn run_snapshot(action: SnapshotCommand) -> Result<(), crate::error::EnvarlyErro
         }
     }
     Ok(())
+}
+
+impl From<ShellArg> for crate::shell_sync::Shell {
+    fn from(shell: ShellArg) -> Self {
+        match shell {
+            ShellArg::Pwsh => Self::Pwsh,
+            ShellArg::Bash => Self::Bash,
+            ShellArg::Cmd => Self::Cmd,
+        }
+    }
+}
+
+fn run_profile(action: ProfileCommand) -> Result<(), crate::error::EnvarlyError> {
+    use crate::error::EnvarlyError;
+    use crate::profile;
+    use crate::shell_sync::{self, Shell};
+
+    let dir = profile::profiles_dir();
+    let current = |name: &str| std::env::var(name).ok();
+    let script = |shell: Shell, title: String, plan: &profile::Plan| {
+        shell_sync::script(shell, &title, &plan.statements(), &plan.skipped, true)
+    };
+    let count = |n: usize| format!("{n} variable{}", if n == 1 { "" } else { "s" });
+
+    match action {
+        ProfileCommand::List => {
+            let names = profile::list(&dir)?;
+            if names.is_empty() {
+                println!(
+                    "No profiles in {}. Create one with `envarly profile new <name>`.",
+                    dir.display()
+                );
+                return Ok(());
+            }
+            let active = current(profile::ACTIVE_VAR);
+            let width = names.iter().map(String::len).max().unwrap_or(0);
+            println!("Profiles in {}:", dir.display());
+            for name in names {
+                let mark = if active.as_deref() == Some(name.as_str()) {
+                    '*'
+                } else {
+                    ' '
+                };
+                // The file's own problem, without the directory printed above.
+                let parsed = std::fs::read_to_string(profile::profile_path(&dir, &name))
+                    .map_err(EnvarlyError::from)
+                    .and_then(|text| profile::parse(&text));
+                let about = match parsed {
+                    Ok(p) => p.description.unwrap_or_default(),
+                    Err(EnvarlyError::InvalidInput(message)) => {
+                        format!("(cannot be used: {message})")
+                    }
+                    Err(e) => format!("(cannot be used: {e})"),
+                };
+                println!("{mark} {name:<width$}  {about}");
+            }
+        }
+
+        ProfileCommand::Show { name } => {
+            let loaded = profile::load(&dir, &name)?;
+            let plan = profile::plan_use(&name, &loaded, &current, &|_, _| None);
+            if let Some(about) = loaded.description.filter(|d| !d.is_empty()) {
+                println!("{name}: {about}");
+            }
+            if let Some(active) = current(profile::ACTIVE_VAR).filter(|a| *a != name) {
+                println!("Undoes profile {active:?} first.");
+            }
+            if plan.changes.is_empty() {
+                println!("Nothing changes in this terminal.");
+            }
+            for change in &plan.changes {
+                print_profile_change(change);
+            }
+        }
+
+        ProfileCommand::New { name, from, force } => {
+            profile::check_name(&name)?;
+            let mut values = Vec::new();
+            for var in &from {
+                profile::check_var_name(var)?;
+                let value = current(var).ok_or_else(|| {
+                    EnvarlyError::InvalidInput(format!("{var} is not set in this terminal"))
+                })?;
+                if crate::secrets::is_secret(var, &value) {
+                    eprintln!(
+                        "Warning: {var} looks like a secret. Profiles are plain text files; \
+                         consider removing it from the profile."
+                    );
+                }
+                values.push((var.clone(), value));
+            }
+            let path = profile::profile_path(&dir, &name);
+            if path.exists() && !force {
+                return Err(EnvarlyError::InvalidInput(format!(
+                    "{} already exists; pass --force to overwrite it",
+                    path.display()
+                )));
+            }
+            std::fs::create_dir_all(&dir)?;
+            std::fs::write(&path, profile::template(&name, &values))?;
+            println!("Created {}", path.display());
+        }
+
+        ProfileCommand::Use { name, shell } => {
+            let shell = Shell::from(shell);
+            let loaded = profile::load(&dir, &name)?;
+            let can_set = |n: &str, v: &str| shell_sync::skip_reason(shell, n, v);
+            let plan = profile::plan_use(&name, &loaded, &current, &can_set);
+            let title = format!("envarly profile use {name}: {}", count(plan.changes.len()));
+            print!("{}", script(shell, title, &plan));
+        }
+
+        ProfileCommand::Off { shell } => {
+            let shell = Shell::from(shell);
+            match profile::plan_off(&current) {
+                Some(plan) => {
+                    let title = format!("envarly profile off: {}", count(plan.changes.len()));
+                    print!("{}", script(shell, title, &plan));
+                }
+                None => print!(
+                    "{}",
+                    shell_sync::script(
+                        shell,
+                        "envarly profile off: no profile is in effect",
+                        &[],
+                        &[],
+                        true
+                    )
+                ),
+            }
+        }
+    }
+    Ok(())
+}
+
+/// One line per variable `profile show` would change; PATH-like values list
+/// the entries added and removed.
+fn print_profile_change(change: &crate::profile::Change) {
+    let name = &change.name;
+    match (&change.old, &change.new) {
+        (Some(old), Some(new)) => match crate::path_edit::entry_diff(old, new) {
+            Some((added, removed)) => {
+                println!("{name}:");
+                if added.is_empty() && removed.is_empty() {
+                    println!("  (same entries in a different order)");
+                }
+                for e in added {
+                    println!("  + {e}");
+                }
+                for e in removed {
+                    println!("  - {e}");
+                }
+            }
+            None => println!("{name}: {} -> {}", shown(name, old), shown(name, new)),
+        },
+        (None, Some(new)) => println!("{name}: (not set) -> {}", shown(name, new)),
+        (Some(old), None) => println!("{name}: {} -> (removed)", shown(name, old)),
+        (None, None) => {}
+    }
 }
 
 fn run_process(action: ProcessCommand) -> Result<(), crate::error::EnvarlyError> {

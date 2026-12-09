@@ -53,10 +53,11 @@ src-tauri/src/          Rust backend
   diagnostics.rs        Environment diagnostics shared by the GUI panel and `envarly doctor`
   path_edit.rs          Entry-level PATH add/remove/clean for `envarly path`
   shell_sync.rs         Shell statements for `envarly shell-sync` (PowerShell, POSIX sh, cmd quoting)
+  profile.rs            Terminal profiles: TOML files, the plan for `profile use`/`off`, and the record that undoes them
   process_env.rs        Reads a running process's environment block (PEB) and compares it with the registry
   secrets.rs            Secret detection mirrored from src/lib/secrets.ts, to mask CLI output
   en_locale.rs          The GUI's English strings (en.json), so CLI output matches the GUI
-  cli.rs                CLI subcommands (clap): get/list/export/doctor/check/path list/snapshot list/diff/shell-sync/process are read-only; import/set/delete, path add/remove/dedup/clean and snapshot restore write behind --apply
+  cli.rs                CLI subcommands (clap): get/list/export/doctor/check/path list/snapshot list/diff/shell-sync/process/profile are read-only (profile new writes only a profile file); import/set/delete, path add/remove/dedup/clean and snapshot restore write behind --apply
   error.rs              EnvarlyError (thiserror)
 ```
 
@@ -200,7 +201,7 @@ No other files are written. Settings are kept in Tauri's default store if added 
 
 When launched with arguments, `try_run_cli()` intercepts before the GUI starts and exits the process after the command completes.
 
-`get`/`list`/`export`/`doctor`/`check`/`path list`/`snapshot list`/`snapshot diff`/`shell-sync`/`process list`/`process diff` read the registry and never write; `snapshot create` writes only a snapshot file. `import`/`set`/`delete` and `path add`/`remove`/`dedup`/`clean` are dry-run by default and only call `env_store::apply_changes()` when `--apply` is passed. This is the GUI's shared apply path with best-effort rollback of completed mutations. Restoration checks for conflicting external changes and reports unresolved entries; it does not provide crash safety or transactional isolation.
+`get`/`list`/`export`/`doctor`/`check`/`path list`/`snapshot list`/`snapshot diff`/`shell-sync`/`process list`/`process diff` read the registry and never write, and neither do `profile list`/`show`/`use`/`off`; `snapshot create` writes only a snapshot file, and `profile new` only a profile file. `import`/`set`/`delete` and `path add`/`remove`/`dedup`/`clean` are dry-run by default and only call `env_store::apply_changes()` when `--apply` is passed. This is the GUI's shared apply path with best-effort rollback of completed mutations. Restoration checks for conflicting external changes and reports unresolved entries; it does not provide crash safety or transactional isolation.
 
 ```
 envarly get <NAME> [--scope user|system]
@@ -223,12 +224,19 @@ envarly snapshot restore <ID|latest> [--scope all|user|system] [--apply]
 envarly snapshot delete <ID|latest> [--apply]
 envarly shell-sync --shell pwsh|bash|cmd [--all]
 envarly process list [FILTER] [--format text|json]
+envarly profile list
+envarly profile show <NAME>
+envarly profile new <NAME> [--from VAR,VAR] [--force]
+envarly profile use <NAME> --shell pwsh|bash|cmd
+envarly profile off --shell pwsh|bash|cmd
 envarly process diff <PID|NAME> [--format text|json]
 ```
 
-`shell-sync` prints statements for the calling shell to evaluate, setting each variable whose effective value (`diagnostics::effective_values`: personal over System, PATH joined, `REG_EXPAND_SZ` expanded by Windows' reference rules) differs from the shell's own environment. Values are single-quoted for PowerShell and POSIX shells and `%`-escaped for cmd, so no value can run as code. Names Windows sets at logon (`USERNAME`, `USERPROFILE`, …) are left out, and variables deleted from the registry are not unset: the shell's environment cannot tell them apart from variables it was given some other way.
+`shell-sync` prints statements for the calling shell to evaluate, setting each variable whose effective value (`diagnostics::effective_values`: personal over System, PATH joined, `REG_EXPAND_SZ` expanded by Windows' reference rules) differs from the shell's own environment. Values are single-quoted for PowerShell and POSIX shells and escaped character by character for cmd (`%%`, then `^` before `^&|<>"`), so no value can run as code. Names Windows sets at logon (`USERNAME`, `USERPROFILE`, …) are left out, and variables deleted from the registry are not unset: the shell's environment cannot tell them apart from variables it was given some other way.
 
 `process diff` reads another process's environment without changing it: `process_env.rs` opens the process with `PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_VM_READ`, finds the environment block through the PEB (`NtQueryInformationProcess`, then `ReadProcessMemory`), and parses the UTF-16 block. Only 64-bit processes are read; WOW64 processes are refused rather than guessed at. The block is compared with the same `effective_values` as `shell-sync`, and every variable lands in one group: stale (the registry value changed after the process started), missing (added to the registry since), set by the process or whatever launched it, or provided by Windows at logon. Elevated or protected processes need Envarly to run as administrator, and some cannot be read at all; that case is reported as an error, never retried with more rights. The GUI inspector (`commands/process.rs`, Processes in the header menu, the command palette, or the post-apply banner) calls the same functions and refuses while another account is selected, since running processes carry the signed-in user's environment.
+
+`profile use` changes one terminal, never the registry. A profile is a plain TOML file in `%APPDATA%\Envarly\profiles\` (or `%ENVARLY_PROFILES_DIR%`): `[set]` values, an `unset` list, and `[path]` `prepend`/`append`/`remove` entries that compare like `path add`/`remove` and never replace PATH as a whole. Plain text was chosen over DPAPI so profiles can be read, edited and kept in dotfiles. Profiles are for paths and proxy URLs, so `profile new --from` warns when it copies a value that looks like a secret. `profile.rs` plans against the terminal's environment, which Envarly inherits from the shell, and prints statements through `shell_sync::script`. In Git Bash, PATH arrives converted to Windows form, so it is converted back whole with `cygpath -u -p`. Next to the changes, the script records what they replaced in the shell itself: `ENVARLY_PROFILE`, `ENVARLY_PROFILE_VARS`, and `ENVARLY_PROFILE_OLD_<NAME>` for each variable that was set before. `profile off` restores from that record, and `profile use` restores first too, so switching profiles never stacks PATH entries. A variable changed by hand after `use` is still put back by `off`. Nothing outside the shell holds state, so closing the terminal discards the profile.
 
 Text output that shows values for a person to read (`list`, and the change previews of `set`/`import`/`snapshot diff`/`snapshot restore`) prints `********` for secrets, detected by `secrets.rs` with the same rules as the GUI (`src/lib/secrets.ts`). `--show-secrets` turns this off. Output meant for programs (`get`, `export`, `--format json`, `shell-sync`) always carries real values.
 
