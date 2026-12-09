@@ -118,12 +118,12 @@ export const enCopy: LandingCopy = {
       {
         id: 'terminal',
         question: 'Why are my changed environment variables not reflected in the terminal?',
-        answer: 'An already running process keeps its own environment. Envarly notifies Windows after applying changes, but it cannot replace the environment of an existing shell. Restart the terminal or the application that launches it, such as your editor; opening a new tab in an existing terminal may not be enough.',
+        answer: 'An already running process keeps its own environment. Envarly notifies Windows after applying changes, so apps started afterwards from the Start menu or Explorer see the new values, but it cannot replace the environment of an existing shell. After applying, Envarly shows a one-line command that refreshes an open PowerShell, Git Bash, or cmd window in place (envarly shell-sync). For other apps, the Running processes view shows which variables still have old values; restart those apps, or the editor that launched them.',
       },
       {
         id: 'cli',
         question: 'Can I use Envarly from the command line or scripts?',
-        answer: 'Yes. Envarly provides get, list, and export commands for reading, plus set, delete, and import for changes. These write commands default to a dry run and only modify the registry when you add --apply. Run envarly --help to see the commands and options.',
+        answer: 'Yes. get, list, export, doctor, and check read; set, delete, import, path, and snapshot restore make changes. Write commands default to a dry run and only modify the registry when you add --apply. shell-sync refreshes an open terminal, process diff compares a running app with the registry, and profile switches a set of variables in one terminal. Run envarly --help to see the commands and options.',
       },
     ],
     cliSetup: 'Run these commands from a terminal. Add the Envarly installation folder to PATH using the app, or invoke envarly.exe by its full path.',
@@ -227,6 +227,16 @@ export const enCopy: LandingCopy = {
       title: 'Command-line interface',
       desc: 'Read, export, and edit environment variables from scripts. Write commands default to a dry run and require --apply to save changes.',
     },
+    {
+      icon: '⟳',
+      title: 'Refresh open terminals',
+      desc: 'After applying, copy a one-line command that brings an open PowerShell, Git Bash, or cmd window up to date without a restart. The Running processes view shows which running apps still have old values.',
+    },
+    {
+      icon: '⇋',
+      title: 'Terminal profiles',
+      desc: 'Switch a set of variables in one terminal, such as a JDK version or proxy on and off, from a plain TOML file, and switch back with one command. Nothing is written to the registry.',
+    },
   ],
   audience: {
     heading: 'Who is it for?',
@@ -280,12 +290,12 @@ export const jaCopy: LandingCopy = {
       {
         id: 'terminal',
         question: '変更した環境変数がターミナルに反映されないのはなぜですか？',
-        answer: '起動済みのプロセスは、それぞれの環境変数を保持しているためです。Envarly は適用後に Windows へ変更を通知しますが、実行中のシェルの環境変数を置き換えることはできません。ターミナルや、その起動元のエディターなどを再起動してください。既存のターミナルで新しいタブを開くだけでは反映されない場合があります。',
+        answer: '起動済みのプロセスは、それぞれの環境変数を保持しているためです。Envarly は適用後に Windows へ変更を通知するので、その後スタートメニューやエクスプローラーから起動したアプリには新しい値が反映されます。ただし、実行中のシェルの環境変数を置き換えることはできません。適用後に表示される 1 行のコマンド（envarly shell-sync）を実行すると、開いている PowerShell・Git Bash・cmd をその場で最新にできます。そのほかのアプリは「実行中のプロセス」画面で古い値のままの変数を確認し、アプリやその起動元のエディターを再起動してください。',
       },
       {
         id: 'cli',
         question: 'Envarly をコマンドラインやスクリプトから使えますか？',
-        answer: 'はい。読み取り用の get・list・export と、変更用の set・delete・import を利用できます。変更用コマンドは既定ではドライランになり、--apply を付けたときだけレジストリへ書き込みます。envarly --help でコマンドとオプションを確認できます。',
+        answer: 'はい。読み取り用の get・list・export・doctor・check と、変更用の set・delete・import・path・snapshot restore を利用できます。変更用コマンドは既定ではドライランになり、--apply を付けたときだけレジストリへ書き込みます。shell-sync は開いているターミナルを最新にし、process diff は実行中のアプリとレジストリを比較し、profile は 1 つのターミナルで変数のセットを切り替えます。envarly --help でコマンドとオプションを確認できます。',
       },
     ],
     cliSetup: 'ターミナルから実行してください。アプリで Envarly のインストール先を PATH に追加するか、envarly.exe をフルパスで指定します。',
@@ -389,6 +399,16 @@ export const jaCopy: LandingCopy = {
       title: 'コマンドライン操作',
       desc: 'スクリプトから環境変数を読み取り・エクスポート・編集できます。変更用コマンドは既定ではドライランになり、--apply で書き込みます。',
     },
+    {
+      icon: '⟳',
+      title: '開いているターミナルを更新',
+      desc: '適用後に表示される 1 行のコマンドを実行すると、開いている PowerShell・Git Bash・cmd を再起動せずに最新にできます。古い値のままのアプリは「実行中のプロセス」画面で確認できます。',
+    },
+    {
+      icon: '⇋',
+      title: 'ターミナル用プロファイル',
+      desc: 'JDK の切り替えやプロキシの ON/OFF など、変数のセットを 1 つのターミナルだけで切り替え、コマンド 1 つで元に戻せます。設定は TOML ファイルで、レジストリには書き込みません。',
+    },
   ],
   audience: {
     heading: '誰のためのアプリ？',
@@ -442,12 +462,12 @@ export const zhCNCopy: LandingCopy = {
       {
         id: 'terminal',
         question: '为什么修改后的环境变量没有在终端中生效？',
-        answer: '已经运行的进程保留自己的环境变量。Envarly 会在应用更改后通知 Windows，但无法替换现有 shell 的环境。请重新启动终端或启动它的应用，例如编辑器；仅在现有终端中打开新标签页可能不够。',
+        answer: '已经运行的进程保留自己的环境变量。Envarly 会在应用更改后通知 Windows，因此之后从开始菜单或资源管理器启动的应用会看到新值，但无法替换现有 shell 的环境。应用后，Envarly 会显示一行命令（envarly shell-sync），可就地刷新已打开的 PowerShell、Git Bash 或 cmd。对于其他应用，可在“正在运行的进程”窗口中查看哪些变量仍是旧值，然后重新启动该应用或启动它的编辑器。',
       },
       {
         id: 'cli',
         question: '可以从命令行或脚本使用 Envarly 吗？',
-        answer: '可以。get、list 和 export 用于读取，set、delete 和 import 用于修改。修改命令默认为试运行，只有添加 --apply 才会写入注册表。运行 envarly --help 可查看命令和选项。',
+        answer: '可以。get、list、export、doctor 和 check 用于读取，set、delete、import、path 和 snapshot restore 用于修改。修改命令默认为试运行，只有添加 --apply 才会写入注册表。shell-sync 刷新已打开的终端，process diff 将正在运行的应用与注册表比较，profile 在单个终端中切换一组变量。运行 envarly --help 可查看命令和选项。',
       },
     ],
     cliSetup: '请在终端中运行。通过应用将 Envarly 安装目录添加到 PATH，或使用 envarly.exe 的完整路径。',
@@ -551,6 +571,16 @@ export const zhCNCopy: LandingCopy = {
       title: '命令行界面',
       desc: '通过脚本读取、导出和编辑环境变量。修改命令默认为试运行，需要 --apply 才会保存更改。',
     },
+    {
+      icon: '⟳',
+      title: '刷新已打开的终端',
+      desc: '应用后复制一行命令，即可在不重启的情况下更新已打开的 PowerShell、Git Bash 或 cmd。“正在运行的进程”窗口会显示哪些应用仍使用旧值。',
+    },
+    {
+      icon: '⇋',
+      title: '终端配置文件',
+      desc: '在单个终端中切换一组变量（例如 JDK 版本或代理开关），并用一条命令恢复。配置是普通的 TOML 文件，不会写入注册表。',
+    },
   ],
   audience: {
     heading: '适合谁使用？',
@@ -604,12 +634,12 @@ export const ruCopy: LandingCopy = {
       {
         id: 'terminal',
         question: 'Почему изменённые переменные среды не появились в терминале?',
-        answer: 'Уже запущенный процесс сохраняет собственное окружение. Envarly уведомляет Windows после применения изменений, но не может заменить окружение работающей оболочки. Перезапустите терминал или запускающее его приложение, например редактор. Открытия новой вкладки в работающем терминале может быть недостаточно.',
+        answer: 'Уже запущенный процесс сохраняет собственное окружение. Envarly уведомляет Windows после применения изменений, поэтому приложения, запущенные затем из меню «Пуск» или Проводника, получают новые значения, но заменить окружение работающей оболочки нельзя. После применения Envarly показывает однострочную команду (envarly shell-sync), которая обновляет открытое окно PowerShell, Git Bash или cmd на месте. Для других приложений окно «Запущенные процессы» показывает, какие переменные устарели; перезапустите такие приложения или запустивший их редактор.',
       },
       {
         id: 'cli',
         question: 'Можно ли использовать Envarly из командной строки или скриптов?',
-        answer: 'Да. Команды get, list и export читают данные, а set, delete и import подготавливают изменения. По умолчанию команды изменения работают в пробном режиме и записывают в реестр только с флагом --apply. Команда envarly --help показывает доступные команды и параметры.',
+        answer: 'Да. Команды get, list, export, doctor и check читают данные, а set, delete, import, path и snapshot restore вносят изменения. По умолчанию команды изменения работают в пробном режиме и записывают в реестр только с флагом --apply. shell-sync обновляет открытый терминал, process diff сравнивает запущенное приложение с реестром, а profile переключает набор переменных в одном терминале. Команда envarly --help показывает доступные команды и параметры.',
       },
     ],
     cliSetup: 'Запускайте команды из терминала. Добавьте папку установки Envarly в PATH через приложение или укажите полный путь к envarly.exe.',
@@ -713,6 +743,16 @@ export const ruCopy: LandingCopy = {
       title: 'Командная строка',
       desc: 'Читайте, экспортируйте и редактируйте переменные из скриптов. Команды изменения по умолчанию работают в пробном режиме; для записи нужен --apply.',
     },
+    {
+      icon: '⟳',
+      title: 'Обновление открытых терминалов',
+      desc: 'После применения скопируйте однострочную команду, и открытое окно PowerShell, Git Bash или cmd обновится без перезапуска. Окно «Запущенные процессы» показывает, у каких приложений остались старые значения.',
+    },
+    {
+      icon: '⇋',
+      title: 'Профили терминала',
+      desc: 'Переключайте набор переменных в одном терминале, например версию JDK или прокси, из обычного TOML-файла и возвращайте всё одной командой. В реестр ничего не записывается.',
+    },
   ],
   audience: {
     heading: 'Для кого это?',
@@ -766,12 +806,12 @@ export const koCopy: LandingCopy = {
       {
         id: 'terminal',
         question: '변경한 환경 변수가 터미널에 반영되지 않는 이유는 무엇인가요?',
-        answer: '이미 실행 중인 프로세스는 자신의 환경을 유지하기 때문입니다. Envarly는 적용 후 Windows에 변경을 알리지만 실행 중인 셸의 환경을 바꿀 수는 없습니다. 터미널이나 터미널을 실행한 편집기 등의 앱을 다시 시작하세요. 기존 터미널에서 새 탭만 여는 것으로는 부족할 수 있습니다.',
+        answer: '이미 실행 중인 프로세스는 자신의 환경을 유지하기 때문입니다. Envarly는 적용 후 Windows에 변경을 알리므로 이후 시작 메뉴나 파일 탐색기에서 실행한 앱에는 새 값이 반영되지만, 실행 중인 셸의 환경을 바꿀 수는 없습니다. 적용 후 표시되는 한 줄 명령(envarly shell-sync)을 실행하면 열려 있는 PowerShell, Git Bash, cmd를 그 자리에서 최신 상태로 만들 수 있습니다. 다른 앱은 \'실행 중인 프로세스\' 창에서 이전 값이 남은 변수를 확인한 뒤, 해당 앱이나 앱을 실행한 편집기를 다시 시작하세요.',
       },
       {
         id: 'cli',
         question: '명령줄이나 스크립트에서 Envarly를 사용할 수 있나요?',
-        answer: '네. get, list, export는 읽기에, set, delete, import는 변경에 사용합니다. 변경 명령은 기본적으로 미리 실행만 하며 --apply를 추가할 때만 레지스트리에 기록합니다. envarly --help로 명령과 옵션을 확인할 수 있습니다.',
+        answer: '네. get, list, export, doctor, check는 읽기에, set, delete, import, path, snapshot restore는 변경에 사용합니다. 변경 명령은 기본적으로 미리 실행만 하며 --apply를 추가할 때만 레지스트리에 기록합니다. shell-sync는 열려 있는 터미널을 최신 상태로 만들고, process diff는 실행 중인 앱을 레지스트리와 비교하며, profile은 하나의 터미널에서 변수 묶음을 전환합니다. envarly --help로 명령과 옵션을 확인할 수 있습니다.',
       },
     ],
     cliSetup: '터미널에서 실행하세요. 앱에서 Envarly 설치 폴더를 PATH에 추가하거나 envarly.exe의 전체 경로를 지정하세요.',
@@ -875,6 +915,16 @@ export const koCopy: LandingCopy = {
       title: '명령줄 인터페이스',
       desc: '스크립트에서 환경 변수를 읽고 내보내고 편집하세요. 변경 명령은 기본적으로 미리 실행만 하며 --apply를 추가해야 기록합니다.',
     },
+    {
+      icon: '⟳',
+      title: '열린 터미널 새로 고침',
+      desc: '적용 후 한 줄 명령을 복사해 실행하면 열려 있는 PowerShell, Git Bash, cmd를 다시 시작하지 않고 최신 상태로 만들 수 있습니다. 이전 값을 쓰는 앱은 \'실행 중인 프로세스\' 창에서 확인할 수 있습니다.',
+    },
+    {
+      icon: '⇋',
+      title: '터미널 프로필',
+      desc: 'JDK 버전이나 프록시 켜기/끄기처럼 변수 묶음을 하나의 터미널에서만 전환하고, 명령 하나로 되돌립니다. 설정은 일반 TOML 파일이며 레지스트리에는 기록하지 않습니다.',
+    },
   ],
   audience: {
     heading: '누구를 위한 도구인가요?',
@@ -928,12 +978,12 @@ export const viCopy: LandingCopy = {
       {
         id: 'terminal',
         question: 'Tại sao biến môi trường đã thay đổi chưa được cập nhật trong terminal?',
-        answer: 'Tiến trình đang chạy giữ môi trường riêng của nó. Envarly thông báo cho Windows sau khi áp dụng, nhưng không thể thay môi trường của shell đang chạy. Hãy khởi động lại terminal hoặc ứng dụng mở terminal, chẳng hạn trình soạn thảo; chỉ mở tab mới trong terminal hiện tại có thể chưa đủ.',
+        answer: 'Tiến trình đang chạy giữ môi trường riêng của nó. Envarly thông báo cho Windows sau khi áp dụng, nên các ứng dụng mở sau đó từ menu Start hoặc File Explorer sẽ thấy giá trị mới, nhưng không thể thay môi trường của shell đang chạy. Sau khi áp dụng, Envarly hiển thị một lệnh một dòng (envarly shell-sync) để cập nhật ngay cửa sổ PowerShell, Git Bash hoặc cmd đang mở. Với các ứng dụng khác, cửa sổ “Tiến trình đang chạy” cho biết biến nào vẫn còn giá trị cũ; hãy khởi động lại ứng dụng đó hoặc trình soạn thảo đã mở nó.',
       },
       {
         id: 'cli',
         question: 'Tôi có thể dùng Envarly từ dòng lệnh hoặc script không?',
-        answer: 'Có. get, list và export dùng để đọc; set, delete và import dùng để thay đổi. Các lệnh thay đổi mặc định chỉ chạy thử và chỉ ghi vào registry khi thêm --apply. Chạy envarly --help để xem các lệnh và tùy chọn.',
+        answer: 'Có. get, list, export, doctor và check dùng để đọc; set, delete, import, path và snapshot restore dùng để thay đổi. Các lệnh thay đổi mặc định chỉ chạy thử và chỉ ghi vào registry khi thêm --apply. shell-sync cập nhật terminal đang mở, process diff so sánh ứng dụng đang chạy với registry, và profile chuyển một nhóm biến trong một terminal. Chạy envarly --help để xem các lệnh và tùy chọn.',
       },
     ],
     cliSetup: 'Chạy từ terminal. Thêm thư mục cài đặt Envarly vào PATH bằng ứng dụng, hoặc dùng đường dẫn đầy đủ tới envarly.exe.',
@@ -1036,6 +1086,16 @@ export const viCopy: LandingCopy = {
       icon: '>_',
       title: 'Giao diện dòng lệnh',
       desc: 'Đọc, xuất và chỉnh sửa biến môi trường từ script. Các lệnh thay đổi mặc định chỉ chạy thử và cần --apply để ghi.',
+    },
+    {
+      icon: '⟳',
+      title: 'Cập nhật terminal đang mở',
+      desc: 'Sau khi áp dụng, sao chép lệnh một dòng để cập nhật cửa sổ PowerShell, Git Bash hoặc cmd đang mở mà không cần khởi động lại. Cửa sổ “Tiến trình đang chạy” cho biết ứng dụng nào vẫn dùng giá trị cũ.',
+    },
+    {
+      icon: '⇋',
+      title: 'Hồ sơ terminal',
+      desc: 'Chuyển một nhóm biến trong một terminal, như phiên bản JDK hoặc bật/tắt proxy, từ một tệp TOML thông thường và hoàn tác bằng một lệnh. Không ghi gì vào registry.',
     },
   ],
   audience: {
