@@ -5,6 +5,8 @@ import { resolveSecret } from "../../lib/secrets";
 import { Button } from "../ui/Button";
 import { Icon } from "../ui/Icon";
 import { type FlatVar, varKey } from "./types";
+import { Checkbox } from "../ui/Checkbox";
+import { Tooltip } from "../ui/Tooltip";
 
 export function SecretBanner({ count }: { count: number }) {
   const { t } = useI18n();
@@ -62,11 +64,9 @@ export function VarTable({ vars, checked, onToggle, onToggleAll }: VarTableProps
           <thead>
             <tr className="border-b border-rim bg-surface text-muted uppercase text-[10px] tracking-wide">
               <th className="w-8 px-2 py-2 text-center">
-                <input
-                  type="checkbox"
-                  checked={allChecked}
-                  onChange={(e) => onToggleAll(e.target.checked)}
-                  className="accent-accent"
+                <Checkbox
+                  checked={allChecked ? true : noneChecked ? false : "mixed"}
+                  onChange={onToggleAll}
                   aria-label="Select all"
                 />
               </th>
@@ -82,7 +82,11 @@ export function VarTable({ vars, checked, onToggle, onToggleAll }: VarTableProps
               return (
                 <tr
                   key={key}
-                  onClick={() => onToggle(key)}
+                  onClick={(e) => {
+                    // The checkbox toggles the row itself; don't toggle it twice.
+                    if ((e.target as Element).closest('[role="checkbox"]')) return;
+                    onToggle(key);
+                  }}
                   className={cn(
                     "border-b border-rim-subtle last:border-0 cursor-pointer transition-colors",
                     checked[key]
@@ -91,12 +95,9 @@ export function VarTable({ vars, checked, onToggle, onToggleAll }: VarTableProps
                   )}
                 >
                   <td className="px-2 py-2 text-center">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={!!checked[key]}
                       onChange={() => onToggle(key)}
-                      onClick={(e) => e.stopPropagation()}
-                      className="accent-accent"
                       aria-label={v.name}
                     />
                   </td>
@@ -104,13 +105,12 @@ export function VarTable({ vars, checked, onToggle, onToggleAll }: VarTableProps
                     <Text className="flex items-center gap-1">
                       {v.name}
                       {secret && (
-                        <span
-                          title={secret.label}
-                          className="inline-flex items-center gap-1 text-warn text-[10px] font-medium shrink-0"
-                        >
-                          <Icon name="warning" size={12} />
-                          {secret.service}
-                        </span>
+                        <Tooltip content={secret.label}>
+                          <span className="inline-flex items-center gap-1 text-warn text-[10px] font-medium shrink-0">
+                            <Icon name="warning" size={12} />
+                            {secret.service}
+                          </span>
+                        </Tooltip>
                       )}
                     </Text>
                   </td>

@@ -3,6 +3,7 @@ import { cn } from "../../lib/cn";
 import type { DiffEntry } from "../../lib/diff";
 import { RevealToggle, SecretBadge, useEntrySecret } from "../ValueDiff/EntrySecret";
 import { ValueDiff } from "../ValueDiff/ValueDiff";
+import { Checkbox } from "../ui/Checkbox";
 
 const KIND_LABEL: Record<DiffEntry["kind"], string> = {
   added: "Added",
@@ -39,11 +40,9 @@ export function EntryRow({ entry, accepted, onToggle }: EntryRowProps) {
       )}
     >
       <View className="flex flex-row shrink items-center gap-2 px-3 py-2">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={accepted}
-          onChange={onToggle}
-          className="shrink-0 accent-accent w-3.5 h-3.5 cursor-pointer"
+          onChange={() => onToggle()}
           aria-label={`${entry.kind} ${entry.name}`}
         />
         <Text className={cn("w-1.5 h-1.5 rounded-full shrink-0", KIND_DOT[entry.kind])} />
