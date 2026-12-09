@@ -23,7 +23,7 @@ Or download the installer, MSI, or portable ZIP from [Releases](https://github.c
 
 ## Features
 
-- **Stage, review, apply** — edits are staged first; the apply dialog shows an ordered diff (PATH entry by entry), and the registry is written only when you confirm. Running apps pick up changes without a restart (`WM_SETTINGCHANGE`).
+- **Stage, review, apply** — edits are staged first; the apply dialog shows an ordered diff (PATH entry by entry), and the registry is written only when you confirm. Apps started afterwards from the Start menu or Explorer see the new values (`WM_SETTINGCHANGE`). Apps already running, terminals and editors included, keep their old environment until restarted, and so does anything they launch; after applying, Envarly offers a one-line command that refreshes an open terminal in place (`envarly shell-sync`).
 - **PATH and list editing** — drag to reorder PATH, PATHEXT, and any `;`/`,` list; flags missing directories and unresolvable `%VAR%` references; multi-step undo.
 - **Check command** — find which `PATH` entry a command resolves to, and which copies it shadows.
 - **Process inspector** — pick a running app to see which variables it still has old values for, read-only (also `envarly process diff`).
@@ -33,7 +33,7 @@ Or download the installer, MSI, or portable ZIP from [Releases](https://github.c
 - **Secret detection** — recognizes API keys and tokens (35+ formats) by name and value, masks them in snapshot and external-change diffs, and warns before exporting them.
 - **Import / export** — `.json`, `.reg` and `.env`, plus PowerShell, DSC v2/v3, and Ansible exports.
 - **System and other accounts** — restart elevated to edit System variables, or another local account's variables.
-- **CLI** — `get`, `list`, `export`, and dry-run-by-default `import`, `set`, `delete`.
+- **CLI** — read with `get`, `list`, `export`, `doctor`, `check`; change with dry-run-by-default `import`, `set`, `delete`, `path`, `snapshot restore`; refresh or inspect terminals with `shell-sync` and `process`. Text output masks secrets.
 - **6 languages** — English, 日本語, 简体中文, Русский, 한국어, Tiếng Việt, including descriptions of ~160 common variables.
 
 ## Privacy
