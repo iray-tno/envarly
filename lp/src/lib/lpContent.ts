@@ -1,4 +1,5 @@
 export const GITHUB_URL = 'https://github.com/iray-tno/envarly';
+export const PORTAL_URL = 'https://iray-tno.github.io/';
 export const RELEASE_URL = 'https://github.com/iray-tno/envarly/releases/latest';
 export const STORYBOOK_URL = '/envarly/storybook/';
 export const REPORTS_URL = '/envarly/reports/';
@@ -81,6 +82,7 @@ export type LandingCopy = {
     copyright: string;
     releases: string;
     license: string;
+    breadcrumb: string;
   };
 };
 
@@ -242,6 +244,7 @@ export const enCopy: LandingCopy = {
     copyright: '© 2026 Envarly · MIT License',
     releases: 'Releases',
     license: 'License',
+    breadcrumb: 'Breadcrumb',
   },
 };
 
@@ -403,6 +406,7 @@ export const jaCopy: LandingCopy = {
     copyright: '© 2026 Envarly · MIT License',
     releases: 'リリース',
     license: 'ライセンス',
+    breadcrumb: 'パンくずリスト',
   },
 };
 
@@ -564,6 +568,7 @@ export const zhCNCopy: LandingCopy = {
     copyright: '© 2026 Envarly · MIT License',
     releases: '发行版',
     license: '许可证',
+    breadcrumb: '面包屑导航',
   },
 };
 
@@ -725,6 +730,7 @@ export const ruCopy: LandingCopy = {
     copyright: '© 2026 Envarly · MIT License',
     releases: 'Релизы',
     license: 'Лицензия',
+    breadcrumb: 'Навигационная цепочка',
   },
 };
 
@@ -886,6 +892,7 @@ export const koCopy: LandingCopy = {
     copyright: '© 2026 Envarly · MIT License',
     releases: '릴리스',
     license: '라이선스',
+    breadcrumb: '이동 경로',
   },
 };
 
@@ -1047,5 +1054,6 @@ export const viCopy: LandingCopy = {
     copyright: '© 2026 Envarly · MIT License',
     releases: 'Bản phát hành',
     license: 'Giấy phép',
+    breadcrumb: 'Đường dẫn',
   },
 };
