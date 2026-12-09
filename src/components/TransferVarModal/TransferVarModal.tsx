@@ -1,5 +1,6 @@
-import { Paragraph, Text, View } from "@hozo/core";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { TextInput as HozoTextInput, Paragraph, Text, View } from "@hozo/core";
+import { Field, Form } from "@hozo/form";
+import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../../hooks/useI18n";
 import { cn } from "../../lib/cn";
 import {
@@ -60,8 +61,7 @@ export function TransferVarModal({
     if (!input.closest("dialog")) input.focus();
   }, []);
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = () => {
     if (problem) return;
     onConfirm(targetName, targetScope);
   };
@@ -70,39 +70,40 @@ export function TransferVarModal({
   const summaryKey = `transfer.summary_${mode}` as const;
 
   return (
-    <form onSubmit={handleSubmit} className="px-6 py-5 flex flex-col gap-4">
+    <Form onSubmit={handleSubmit} className="px-6 py-5 flex flex-col gap-4">
       {editsName ? (
-        <View className="flex flex-col shrink gap-1">
-          <label
-            className="text-xs font-semibold text-muted uppercase tracking-wide"
-            htmlFor="transfer-name"
-          >
-            {t("transfer.new_name")}
-          </label>
-          <input
-            id="transfer-name"
-            ref={nameInputRef}
-            type="text"
-            value={name}
-            aria-invalid={showProblem}
-            aria-describedby={showProblem ? "transfer-name-error" : undefined}
-            onChange={(e) => {
-              setName(e.target.value);
-              setEdited(true);
-            }}
-            spellCheck={false}
-            className={cn(
-              "px-2 py-2 bg-surface border rounded font-mono text-sm text-fg",
-              "focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:border-accent",
-              showProblem ? "border-danger" : "border-rim",
-            )}
-          />
-          {showProblem && problem && (
-            <Paragraph nativeID="transfer-name-error" className="text-xs text-danger">
-              {t(`transfer.problem_${problem}`, { name, scope: scopeLabel(targetScope) })}
-            </Paragraph>
+        <Field
+          label={t("transfer.new_name")}
+          controlId="transfer-name"
+          error={
+            showProblem && problem
+              ? t(`transfer.problem_${problem}`, { name, scope: scopeLabel(targetScope) })
+              : undefined
+          }
+          className="flex flex-col shrink gap-1"
+          labelClassName="text-xs font-semibold text-muted uppercase tracking-wide"
+          errorClassName="block text-xs text-danger"
+        >
+          {(control) => (
+            <HozoTextInput
+              nativeID={control.id}
+              aria-describedby={control["aria-describedby"]}
+              aria-invalid={control["aria-invalid"]}
+              ref={nameInputRef}
+              value={name}
+              onChangeText={(text) => {
+                setName(text);
+                setEdited(true);
+              }}
+              spellCheck={false}
+              className={cn(
+                "px-2 py-2 bg-surface border rounded font-mono text-sm text-fg",
+                "focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:border-accent",
+                showProblem ? "border-danger" : "border-rim",
+              )}
+            />
           )}
-        </View>
+        </Field>
       ) : (
         <View className="flex flex-row shrink gap-2 items-center text-sm">
           <Text className="text-dim">{t("transfer.target_scope")}</Text>
@@ -149,6 +150,6 @@ export function TransferVarModal({
           {overwrites ? t("transfer.stage_overwrite") : t("transfer.stage")}
         </Button>
       </View>
-    </form>
+    </Form>
   );
 }

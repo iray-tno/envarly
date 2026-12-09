@@ -1,5 +1,6 @@
-import { Paragraph, View } from "@hozo/core";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { TextInput as HozoTextInput, Paragraph, View } from "@hozo/core";
+import { Field, Form } from "@hozo/form";
+import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../../hooks/useI18n";
 import { cn } from "../../lib/cn";
 import { validateEnvInput } from "../../lib/envValidation";
@@ -18,6 +19,14 @@ interface NewVarModalProps {
   onStage: (name: string, scope: VarScope, value: string, valueKind: EnvValueKindSelection) => void;
   onClose: () => void;
 }
+
+const FIELD = "flex flex-col shrink gap-1";
+const LABEL = "text-xs font-semibold text-muted uppercase tracking-wide";
+const ERROR = "block text-xs text-danger";
+const INPUT = cn(
+  "px-2 py-2 bg-surface border rounded font-mono text-sm text-fg",
+  "focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:border-accent",
+);
 
 export function NewVarModal({
   vars,
@@ -51,78 +60,71 @@ export function NewVarModal({
     if (!input.closest("dialog")) input.focus();
   }, []);
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
+  const nameError = alreadyExists
+    ? t("new_var.exists", { name, scope })
+    : inputError === "invalid_name"
+      ? t("validation.invalid_name")
+      : undefined;
+  const valueError = inputError === "invalid_value" ? t("validation.invalid_value") : undefined;
+
+  const handleSubmit = () => {
     if (!canSubmit) return;
     onStage(name, scope, value, valueKind);
   };
 
   return (
-    <form onSubmit={handleSubmit} className="px-6 py-5 flex flex-col gap-4">
-      <View className="flex flex-col shrink gap-1">
-        <label
-          className="text-xs font-semibold text-muted uppercase tracking-wide"
-          htmlFor="newvar-name"
-        >
-          {t("new_var.name")}
-        </label>
-        <input
-          id="newvar-name"
-          ref={nameInputRef}
-          type="text"
-          value={name}
-          aria-invalid={inputError === "invalid_name" || alreadyExists}
-          aria-describedby={
-            inputError === "invalid_name" || alreadyExists ? "newvar-name-error" : undefined
-          }
-          onChange={(e) => setName(e.target.value)}
-          spellCheck={false}
-          placeholder={t("new_var.placeholder_name")}
-          className={cn(
-            "px-2 py-2 bg-surface border rounded font-mono text-sm text-fg",
-            "focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:border-accent",
-            alreadyExists ? "border-danger" : "border-rim",
-          )}
-        />
-        {alreadyExists && (
-          <Paragraph nativeID="newvar-name-error" className="text-xs text-danger">
-            {t("new_var.exists", { name, scope })}
-          </Paragraph>
+    <Form onSubmit={handleSubmit} className="px-6 py-5 flex flex-col gap-4">
+      <Field
+        label={t("new_var.name")}
+        controlId="newvar-name"
+        error={nameError}
+        className={FIELD}
+        labelClassName={LABEL}
+        errorClassName={ERROR}
+      >
+        {(control) => (
+          <HozoTextInput
+            nativeID={control.id}
+            aria-describedby={control["aria-describedby"]}
+            aria-invalid={control["aria-invalid"]}
+            ref={nameInputRef}
+            value={name}
+            onChangeText={setName}
+            spellCheck={false}
+            placeholder={t("new_var.placeholder_name")}
+            className={cn(INPUT, nameError ? "border-danger" : "border-rim")}
+          />
         )}
-        {!alreadyExists && inputError === "invalid_name" && (
-          <Paragraph nativeID="newvar-name-error" className="text-xs text-danger">
-            {t("validation.invalid_name")}
-          </Paragraph>
-        )}
-      </View>
+      </Field>
 
-      <View className="flex flex-col shrink gap-1">
-        <label
-          className="text-xs font-semibold text-muted uppercase tracking-wide"
-          htmlFor="newvar-value-kind"
-        >
-          {t("new_var.value_kind")}
-        </label>
-        <Select
-          id="newvar-value-kind"
-          options={[
-            {
-              value: "Auto",
-              label: t("value_kind.auto_current", {
-                kind: t(
-                  `value_kind.${inferEnvValueKind(value) === "String" ? "string" : "expand_string"}`,
-                ),
-              }),
-            },
-            { value: "String", label: t("value_kind.string") },
-            { value: "ExpandString", label: t("value_kind.expand_string") },
-          ]}
-          value={valueKind}
-          onValueChange={setValueKind}
-          containerClassName="w-full"
-          className="w-full px-2 py-2 bg-surface border border-rim text-sm text-fg"
-        />
-      </View>
+      <Field
+        label={t("new_var.value_kind")}
+        controlId="newvar-value-kind"
+        className={FIELD}
+        labelClassName={LABEL}
+      >
+        {(control) => (
+          <Select
+            id={control.id}
+            options={[
+              {
+                value: "Auto",
+                label: t("value_kind.auto_current", {
+                  kind: t(
+                    `value_kind.${inferEnvValueKind(value) === "String" ? "string" : "expand_string"}`,
+                  ),
+                }),
+              },
+              { value: "String", label: t("value_kind.string") },
+              { value: "ExpandString", label: t("value_kind.expand_string") },
+            ]}
+            value={valueKind}
+            onValueChange={setValueKind}
+            containerClassName="w-full"
+            className="w-full px-2 py-2 bg-surface border border-rim text-sm text-fg"
+          />
+        )}
+      </Field>
 
       <View className="flex flex-col shrink gap-1">
         <Paragraph className="text-xs font-semibold text-muted uppercase tracking-wide">
@@ -146,33 +148,29 @@ export function NewVarModal({
         />
       </View>
 
-      <View className="flex flex-col shrink gap-1">
-        <label
-          className="text-xs font-semibold text-muted uppercase tracking-wide"
-          htmlFor="newvar-value"
-        >
-          {t("new_var.value")}
-        </label>
-        <textarea
-          id="newvar-value"
-          value={value}
-          aria-invalid={inputError === "invalid_value"}
-          aria-describedby={inputError === "invalid_value" ? "newvar-value-error" : undefined}
-          onChange={(e) => setValue(e.target.value)}
-          spellCheck={false}
-          rows={3}
-          placeholder={t("new_var.placeholder_value")}
-          className={cn(
-            "px-2 py-2 bg-surface border border-rim rounded font-mono text-sm text-fg resize-none",
-            "focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:border-accent",
-          )}
-        />
-        {inputError === "invalid_value" && (
-          <Paragraph nativeID="newvar-value-error" className="text-xs text-danger">
-            {t("validation.invalid_value")}
-          </Paragraph>
+      <Field
+        label={t("new_var.value")}
+        controlId="newvar-value"
+        error={valueError}
+        className={FIELD}
+        labelClassName={LABEL}
+        errorClassName={ERROR}
+      >
+        {(control) => (
+          <HozoTextInput
+            multiline
+            numberOfLines={3}
+            nativeID={control.id}
+            aria-describedby={control["aria-describedby"]}
+            aria-invalid={control["aria-invalid"]}
+            value={value}
+            onChangeText={setValue}
+            spellCheck={false}
+            placeholder={t("new_var.placeholder_value")}
+            className={cn(INPUT, "border-rim resize-none")}
+          />
         )}
-      </View>
+      </Field>
 
       <View className="flex flex-row shrink gap-2 justify-end pt-1">
         <Button variant="ghost" size="md" type="button" onClick={onClose}>
@@ -182,6 +180,6 @@ export function NewVarModal({
           {t("new_var.stage")}
         </Button>
       </View>
-    </form>
+    </Form>
   );
 }

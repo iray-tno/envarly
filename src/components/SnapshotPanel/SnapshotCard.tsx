@@ -1,5 +1,6 @@
-import { Paragraph, Text, View } from "@hozo/core";
-import { type FormEvent, useEffect, useRef } from "react";
+import { TextInput as HozoTextInput, Paragraph, Text, View } from "@hozo/core";
+import { Form } from "@hozo/form";
+import { useEffect, useRef } from "react";
 import { useI18n } from "../../hooks/useI18n";
 import { cn } from "../../lib/cn";
 import type { SnapshotMeta } from "../../types";
@@ -20,7 +21,7 @@ interface Props {
   canCompare: boolean;
   formatDate: (iso: string) => string;
   onSetEditingLabel: (label: string) => void;
-  onRename: (e: FormEvent, id: string) => void;
+  onRename: (id: string) => void;
   onCancelRename: () => void;
   onPreview: () => void;
   onStartCompare: () => void;
@@ -65,6 +66,21 @@ export function SnapshotCard({
     renameInputRef.current?.select();
   }, [isEditing]);
 
+  // Escape cancels the rename. A native listener, because a compiled Hozo
+  // TextInput attaches `onKeyPress` to `keypress`, which Escape never fires,
+  // and takes no `onKeyDown` (iray-tno/hozo#2660).
+  useEffect(() => {
+    const input = renameInputRef.current;
+    if (!isEditing || !input) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      onCancelRename();
+    };
+    input.addEventListener("keydown", onKeyDown);
+    return () => input.removeEventListener("keydown", onKeyDown);
+  }, [isEditing, onCancelRename]);
+
   return (
     <div
       data-snapshot-id={snap.id}
@@ -74,18 +90,12 @@ export function SnapshotCard({
       )}
     >
       {isEditing ? (
-        <form className="flex items-center gap-1" onSubmit={(e) => onRename(e, snap.id)}>
-          <input
+        <Form className="flex flex-row items-center gap-1" onSubmit={() => onRename(snap.id)}>
+          <HozoTextInput
             ref={renameInputRef}
-            aria-label={t("snapshot.rename_label")}
+            accessibilityLabel={t("snapshot.rename_label")}
             value={editingLabel}
-            onChange={(e) => onSetEditingLabel(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") {
-                e.preventDefault();
-                onCancelRename();
-              }
-            }}
+            onChangeText={onSetEditingLabel}
             className="h-8 min-w-0 flex-1 rounded border border-rim bg-surface px-2 text-sm text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           />
           <IconButton
@@ -102,7 +112,7 @@ export function SnapshotCard({
             disabled={renamingId === snap.id}
             title={t("snapshot.cancel_rename")}
           />
-        </form>
+        </Form>
       ) : (
         <p className="text-sm font-medium leading-snug text-fg break-words" title={snap.label}>
           {snap.label}

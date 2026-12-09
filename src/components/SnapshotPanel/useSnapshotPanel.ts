@@ -1,4 +1,4 @@
-import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../../api";
 import { useI18n } from "../../hooks/useI18n";
 import type { DiffEntry } from "../../lib/diff";
@@ -149,8 +149,7 @@ export function useSnapshotPanel(onStageSnapshot: (snap: EnvSnapshot) => void) {
     setEditingLabel("");
   };
 
-  const handleRename = async (event: FormEvent, id: string) => {
-    event.preventDefault();
+  const handleRename = async (id: string) => {
     const nextLabel = editingLabel.trim();
     if (!nextLabel) return;
 
