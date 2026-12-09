@@ -1,11 +1,11 @@
-import { Heading, Paragraph, Text, View } from "@hozo/core";
+import { Heading, TextInput as HozoTextInput, Paragraph, Text, View } from "@hozo/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useMemo, useState } from "react";
 import packageMetadata from "../../../package.json";
 import licensesData from "../../assets/oss-licenses.json";
 import { cn } from "../../lib/cn";
-import { Icon } from "../ui/Icon";
 import { ButtonHost } from "../ui/Button";
+import { Icon } from "../ui/Icon";
 
 type TopTab = "envarly" | "third-party";
 type Ecosystem = "npm" | "rust";
@@ -163,10 +163,11 @@ export function LicensesPanel() {
                   </ButtonHost>
                 ))}
               </View>
-              <input
+              <HozoTextInput
                 type="search"
+                accessibilityLabel="Filter by name or license"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChangeText={setQuery}
                 placeholder="Filter by name or license…"
                 className="flex-1 min-w-0 rounded border border-rim bg-canvas px-3 py-1 text-xs text-fg placeholder:text-dim focus:outline-none focus:border-accent"
               />

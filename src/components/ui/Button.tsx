@@ -1,4 +1,5 @@
 import { Button as HozoButton } from "@hozo/core";
+import { SubmitButton } from "@hozo/form";
 import type { MouseEventHandler, ReactNode } from "react";
 import { cn } from "../../lib/cn";
 import { Icon, type IconName } from "./Icon";
@@ -15,9 +16,8 @@ export interface ButtonBaseProps {
   /** Shown as a tooltip on hover and focus, and read as the button's description. */
   title?: string;
   /**
-   * `submit` renders a native submit button: Hozo's Button is always
-   * `type="button"`, and its SubmitButton submits Hozo's own Form, not a
-   * native `<form>`.
+   * `submit` renders Hozo's SubmitButton, which submits the enclosing Hozo
+   * `Form`. It takes no `onClick`: the form's `onSubmit` runs instead.
    */
   type?: "button" | "submit";
   id?: string;
@@ -68,21 +68,16 @@ export function ButtonHost({
 }: ButtonBaseProps) {
   const button =
     type === "submit" ? (
-      <button
-        type="submit"
-        id={id}
+      <SubmitButton
+        nativeID={id}
         className={className}
-        onClick={onClick}
         disabled={disabled}
-        aria-label={ariaLabel}
-        aria-description={title}
-        aria-expanded={ariaExpanded}
-        aria-controls={ariaControls}
-        aria-current={ariaCurrent}
-        data-testid={testId}
+        accessibilityLabel={ariaLabel}
+        accessibilityHint={title}
+        testID={testId}
       >
         {children}
-      </button>
+      </SubmitButton>
     ) : (
       <HozoButton
         nativeID={id}
