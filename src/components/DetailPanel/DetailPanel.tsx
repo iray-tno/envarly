@@ -10,7 +10,7 @@ import { resolveEnvValueKind } from "../../lib/envValueKind";
 import { findReferrers } from "../../lib/references";
 import { otherScope, type TransferMode } from "../../lib/varTransfer";
 import type { EnvValueKindSelection, EnvVar, VarScope } from "../../types";
-import { Button } from "../ui/Button";
+import { Button, ButtonHost } from "../ui/Button";
 import { Icon } from "../ui/Icon";
 import { Select } from "../ui/Select";
 import { DetailHeader, type HeaderAction } from "./DetailHeader";
@@ -330,41 +330,37 @@ export function DetailPanel({
                 {editorLabel}
               </Paragraph>
               {showAddToPathHint && (
-                <button
-                  type="button"
+                <ButtonHost
                   onClick={() => onStageAddToPath(variable.scope as "User" | "System")}
                   className="text-[10px] text-accent hover:text-accent-hi px-2 py-1 rounded hover:bg-accent/10 transition-colors"
                   title="Stage adding Envarly install directory to this PATH variable"
                 >
                   {t("detail.add_to_path")}
-                </button>
+                </ButtonHost>
               )}
             </View>
             <View className="flex-row shrink flex gap-1">
               {effectiveSeparator !== null ? (
-                <button
-                  type="button"
+                <ButtonHost
                   onClick={() => setOverrideSeparator("plain")}
                   className="text-[10px] text-dim hover:text-muted px-2 py-1 rounded hover:bg-hover transition-colors"
                 >
                   {t("detail.plain_text")}
-                </button>
+                </ButtonHost>
               ) : (
                 <>
-                  <button
-                    type="button"
+                  <ButtonHost
                     onClick={() => setOverrideSeparator(";")}
                     className="text-[10px] text-dim hover:text-muted px-2 py-1 rounded hover:bg-hover transition-colors"
                   >
                     {t("detail.list_semicolon")}
-                  </button>
-                  <button
-                    type="button"
+                  </ButtonHost>
+                  <ButtonHost
                     onClick={() => setOverrideSeparator(",")}
                     className="text-[10px] text-dim hover:text-muted px-2 py-1 rounded hover:bg-hover transition-colors"
                   >
                     {t("detail.list_comma")}
-                  </button>
+                  </ButtonHost>
                 </>
               )}
             </View>

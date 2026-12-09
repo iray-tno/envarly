@@ -163,6 +163,7 @@
     "changed": "~{{count}} changed",
     "view_delta": "delta",
     "view_full": "full",
+    "view_mode": "Diff view",
     "cancel": "Cancel",
     "apply_one": "Apply {{count}} change to registry",
     "apply_other": "Apply {{count}} changes to registry",
