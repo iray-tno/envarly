@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { LANGUAGES, VERSION, type LandingLang } from '../lib/lpContent';
+import { LANGUAGES, PORTAL_URL, VERSION, type LandingLang } from '../lib/lpContent';
 
 interface Props {
   title: string;
@@ -40,6 +40,16 @@ const jsonLd = {
   inLanguage: lang,
 };
 
+// Matches the footer breadcrumb: the developer portal, then this page.
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'iray-tno', item: PORTAL_URL },
+    { '@type': 'ListItem', position: 2, name: 'Envarly', item: canonicalURL.toString() },
+  ],
+};
+
 const GA_ID = 'G-SEWBF5H9Y0';
 const CLARITY_ID = 'xeh50yh8uq';
 ---
@@ -51,6 +61,7 @@ const CLARITY_ID = 'xeh50yh8uq';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href={canonicalURL} />
     {alternateURLs.map(({ code, url }) => <link rel="alternate" hreflang={code} href={url} />)}
     <link rel="alternate" hreflang="x-default" href={englishURL} />
@@ -71,6 +82,7 @@ const CLARITY_ID = 'xeh50yh8uq';
 
     <!-- JSON-LD structured data -->
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
 
     <!-- Google Search Console -->
     <meta name="google-site-verification" content="Bi3E2hIYlL4dUq-rWPnj6Qklwt7RR4_kLA4KZCpN3xI" />
