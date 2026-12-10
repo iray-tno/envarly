@@ -1,3 +1,4 @@
+import { View } from "@hozo/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../api";
@@ -197,30 +198,30 @@ export function PathEditor({
       }}
     >
       {hasWhitespace && (
-        <div
+        <View
           className="px-2 py-2 rounded border border-warn/30 bg-warn/10 text-warn text-xs"
           role="alert"
         >
           Some entries have leading or trailing spaces — remove them to avoid lookup failures
-        </div>
+        </View>
       )}
       {unresolvedRefs.length > 0 && (
-        <div
+        <View
           className="px-2 py-2 rounded border border-warn/30 bg-warn/10 text-warn text-xs"
           role="alert"
         >
           {unresolvedRefs.length} unresolvable{" "}
           {unresolvedRefs.length === 1 ? "reference" : "references"}:{" "}
           {unresolvedRefs.map((v) => `%${v}%`).join(", ")}
-        </div>
+        </View>
       )}
       {invalidCount > 0 && (
-        <div
+        <View
           className="px-2 py-2 rounded border border-warn/30 bg-warn/10 text-warn text-xs"
           role="alert"
         >
           {invalidCount} path{invalidCount > 1 ? "s" : ""} not found on disk
-        </div>
+        </View>
       )}
       <SortableListEditor
         separator=";"

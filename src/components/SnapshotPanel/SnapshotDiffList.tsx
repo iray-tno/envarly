@@ -1,4 +1,4 @@
-import { Text, View } from "@hozo/core";
+import { ScrollView, Text, View } from "@hozo/core";
 import { cn } from "../../lib/cn";
 import type { DiffEntry } from "../../lib/diff";
 import { RevealToggle, SecretBadge, useEntrySecret } from "../ValueDiff/EntrySecret";
@@ -53,17 +53,18 @@ export function SnapshotDiffList({ diff }: { diff: DiffEntry[] }) {
         {changed > 0 && <Text className="text-warn">~{changed} changed</Text>}
       </View>
 
-      <section
-        data-testid="snapshot-diff-scroll"
-        aria-label="Snapshot differences"
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: Scrollable content must be keyboard reachable.
+      <ScrollView
+        testID="snapshot-diff-scroll"
+        role="region"
+        accessibilityLabel="Snapshot differences"
+        // Scrollable content must be keyboard reachable.
         tabIndex={0}
         className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overflow-x-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         {diff.map((entry) => (
           <SnapshotDiffCard key={`${entry.scope}:${entry.name}`} entry={entry} />
         ))}
-      </section>
+      </ScrollView>
     </View>
   );
 }

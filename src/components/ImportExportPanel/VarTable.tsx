@@ -1,12 +1,21 @@
-import { Text, View } from "@hozo/core";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Text,
+  View,
+} from "@hozo/core";
 import { useI18n } from "../../hooks/useI18n";
 import { cn } from "../../lib/cn";
 import { resolveSecret } from "../../lib/secrets";
 import { Button } from "../ui/Button";
-import { Icon } from "../ui/Icon";
-import { type FlatVar, varKey } from "./types";
 import { Checkbox } from "../ui/Checkbox";
+import { Icon } from "../ui/Icon";
 import { Tooltip } from "../ui/Tooltip";
+import { type FlatVar, varKey } from "./types";
 
 export function SecretBanner({ count }: { count: number }) {
   const { t } = useI18n();
@@ -60,26 +69,28 @@ export function VarTable({ vars, checked, onToggle, onToggleAll }: VarTableProps
       </View>
 
       <View className="block shrink rounded border border-rim overflow-hidden max-h-72 overflow-y-auto">
-        <table className="w-full text-xs">
-          <thead>
-            <tr className="border-b border-rim bg-surface text-muted uppercase text-[10px] tracking-wide">
-              <th className="w-8 px-2 py-2 text-center">
+        <Table className="w-full text-xs">
+          <TableHeader>
+            <TableRow className="border-b border-rim bg-surface text-muted uppercase text-[10px] tracking-wide">
+              <TableHead className="w-8 px-2 py-2 text-center">
                 <Checkbox
                   checked={allChecked ? true : noneChecked ? false : "mixed"}
                   onChange={onToggleAll}
                   aria-label="Select all"
                 />
-              </th>
-              <th className="px-3 py-2 text-left">{t("var_table.col_name")}</th>
-              <th className="px-3 py-2 text-left">{t("var_table.col_scope")}</th>
-              <th className="px-3 py-2 text-left">{t("var_table.col_value")}</th>
-            </tr>
-          </thead>
-          <tbody>
+              </TableHead>
+              <TableHead className="px-3 py-2 text-left">{t("var_table.col_name")}</TableHead>
+              <TableHead className="px-3 py-2 text-left">{t("var_table.col_scope")}</TableHead>
+              <TableHead className="px-3 py-2 text-left">{t("var_table.col_value")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {vars.map((v) => {
               const key = varKey(v);
               const secret = resolveSecret(v.name, v.value);
               return (
+                // A native row: Hozo's TableRow takes no press handler yet
+                // (iray-tno/hozo#2681).
                 <tr
                   key={key}
                   onClick={(e) => {
@@ -94,14 +105,14 @@ export function VarTable({ vars, checked, onToggle, onToggleAll }: VarTableProps
                       : "bg-canvas opacity-40 hover:opacity-60",
                   )}
                 >
-                  <td className="px-2 py-2 text-center">
+                  <TableCell className="px-2 py-2 text-center">
                     <Checkbox
                       checked={!!checked[key]}
                       onChange={() => onToggle(key)}
                       aria-label={v.name}
                     />
-                  </td>
-                  <td className="px-3 py-2 font-mono font-semibold text-fg">
+                  </TableCell>
+                  <TableCell className="px-3 py-2 font-mono font-semibold text-fg">
                     <Text className="flex items-center gap-1">
                       {v.name}
                       {secret && (
@@ -113,16 +124,16 @@ export function VarTable({ vars, checked, onToggle, onToggleAll }: VarTableProps
                         </Tooltip>
                       )}
                     </Text>
-                  </td>
-                  <td className="px-3 py-2 text-muted">{v.scope}</td>
-                  <td className="px-3 py-2 font-mono text-muted truncate max-w-xs">
+                  </TableCell>
+                  <TableCell className="px-3 py-2 text-muted">{v.scope}</TableCell>
+                  <TableCell className="px-3 py-2 font-mono text-muted truncate max-w-xs">
                     {secret ? "••••••••" : v.value}
-                  </td>
+                  </TableCell>
                 </tr>
               );
             })}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </View>
     </View>
   );

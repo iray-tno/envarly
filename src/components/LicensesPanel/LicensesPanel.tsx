@@ -1,4 +1,16 @@
-import { Heading, TextInput as HozoTextInput, Paragraph, Text, View } from "@hozo/core";
+import {
+  Heading,
+  TextInput as HozoTextInput,
+  Paragraph,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Text,
+  View,
+} from "@hozo/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useMemo, useState } from "react";
 import packageMetadata from "../../../package.json";
@@ -140,9 +152,9 @@ export function LicensesPanel() {
               <Icon name="external-link" size={12} />
             </ButtonHost>
           </View>
-          <pre className="rounded border border-rim bg-surface px-4 py-3 text-[11px] font-mono text-muted leading-relaxed whitespace-pre-wrap select-text">
+          <Paragraph className="rounded border border-rim bg-surface px-4 py-3 text-[11px] font-mono text-muted leading-relaxed whitespace-pre-wrap select-text">
             {MIT_TEXT}
-          </pre>
+          </Paragraph>
         </View>
       ) : (
         <>
@@ -184,39 +196,45 @@ export function LicensesPanel() {
                 No packages match "{query}"
               </Paragraph>
             ) : (
-              <table className="text-xs border-collapse">
-                <thead className="sticky top-0 bg-panel z-10">
-                  <tr className="border-b border-rim text-muted uppercase text-[10px] tracking-wide">
-                    <th className="px-5 py-2 text-left font-medium whitespace-nowrap">Package</th>
-                    <th className="px-3 py-2 text-left font-medium whitespace-nowrap">Version</th>
-                    <th className="px-3 py-2 text-left font-medium whitespace-nowrap">License</th>
-                    <th className="px-5 py-2 text-left font-medium whitespace-nowrap">
+              <Table className="text-xs border-collapse">
+                <TableHeader className="sticky top-0 bg-panel z-10">
+                  <TableRow className="border-b border-rim text-muted uppercase text-[10px] tracking-wide">
+                    <TableHead className="px-5 py-2 text-left font-medium whitespace-nowrap">
+                      Package
+                    </TableHead>
+                    <TableHead className="px-3 py-2 text-left font-medium whitespace-nowrap">
+                      Version
+                    </TableHead>
+                    <TableHead className="px-3 py-2 text-left font-medium whitespace-nowrap">
+                      License
+                    </TableHead>
+                    <TableHead className="px-5 py-2 text-left font-medium whitespace-nowrap">
                       Repository
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {filtered.map((p) => (
-                    <tr
+                    <TableRow
                       key={`${p.name}@${p.version}`}
                       className="border-b border-rim-subtle last:border-0 hover:bg-hover transition-colors"
                     >
-                      <td className="px-5 py-2 font-mono font-semibold text-fg whitespace-nowrap">
+                      <TableCell className="px-5 py-2 font-mono font-semibold text-fg whitespace-nowrap">
                         {p.name}
-                      </td>
-                      <td className="px-3 py-2 font-mono text-dim whitespace-nowrap">
+                      </TableCell>
+                      <TableCell className="px-3 py-2 font-mono text-dim whitespace-nowrap">
                         {p.version}
-                      </td>
-                      <td className="px-3 py-2 whitespace-nowrap">
+                      </TableCell>
+                      <TableCell className="px-3 py-2 whitespace-nowrap">
                         <Text className={licenseColor(p.license)}>{p.license}</Text>
-                      </td>
-                      <td className="px-5 py-2">
+                      </TableCell>
+                      <TableCell className="px-5 py-2">
                         <RepoLink url={p.repository} />
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             )}
           </View>
         </>

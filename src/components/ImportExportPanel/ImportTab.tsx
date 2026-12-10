@@ -1,11 +1,12 @@
 import { Paragraph, Text, View } from "@hozo/core";
-import { useRef, useState } from "react";
+import { FileDropzone, type HozoPickedFile as PickedFile } from "@hozo/form";
+import { useState } from "react";
 import { api } from "../../api";
 import { useI18n } from "../../hooks/useI18n";
 import { validateEnvInput } from "../../lib/envValidation";
 import { resolveSecret } from "../../lib/secrets";
 import type { EnvValueKind, VarScope } from "../../types";
-import { Button } from "../ui/Button";
+import { Button, buttonClassName } from "../ui/Button";
 import { Icon } from "../ui/Icon";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { Textarea } from "../ui/Textarea";
@@ -36,7 +37,6 @@ interface ImportTabProps {
 
 export function ImportTab({ onStage, onStatus }: ImportTabProps) {
   const { t } = useI18n();
-  const fileRef = useRef<HTMLInputElement>(null);
   const [format, setFormat] = useState<ExportFormat>("json");
   // .env has no scopes; its variables go to the scope picked here.
   const [dotenvScope, setDotenvScope] = useState<"User" | "System">("User");
@@ -47,13 +47,11 @@ export function ImportTab({ onStage, onStatus }: ImportTabProps) {
   const [parsing, setParsing] = useState(false);
   const [applying, setApplying] = useState(false);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const handleFiles = async (files: PickedFile[]) => {
+    const file = files[0]?.file;
     if (!file) return;
     setFormat(formatForFile(file.name));
-    const reader = new FileReader();
-    reader.onload = (ev) => setText((ev.target?.result as string) ?? "");
-    reader.readAsText(file, "utf-8");
+    setText(await file.text());
     setPreview(null);
     onStatus(null);
   };
@@ -158,9 +156,16 @@ export function ImportTab({ onStage, onStatus }: ImportTabProps) {
   return (
     <View className="shrink flex flex-col gap-4">
       <View className="flex-row shrink flex items-center gap-3">
-        <Button variant="secondary" onClick={() => fileRef.current?.click()}>
+        {/* Opens the file picker, and takes a file dropped on it. No `accept`:
+            .env files are often named .env.local or .env.production. */}
+        <FileDropzone
+          accessibilityLabel={t("import.choose_file")}
+          onFilesSelected={handleFiles}
+          className={buttonClassName("secondary")}
+          activeClassName="ring-2 ring-accent"
+        >
           {t("import.choose_file")}
-        </Button>
+        </FileDropzone>
         <SegmentedControl
           aria-label="Import format"
           options={importFormatOptions}
@@ -187,14 +192,6 @@ export function ImportTab({ onStage, onStatus }: ImportTabProps) {
             />
           </View>
         )}
-        <input
-          ref={fileRef}
-          type="file"
-          // No filter: .env files are often named .env.local or .env.production.
-          className="hidden"
-          onChange={handleFileChange}
-          aria-label="Import file"
-        />
       </View>
 
       <Textarea
@@ -222,12 +219,12 @@ export function ImportTab({ onStage, onStatus }: ImportTabProps) {
         <View className="shrink flex flex-col gap-3">
           <SecretBanner count={secretCount} />
           {invalidSelected.map((v) => (
-            <p key={varKey(v)} role="alert" className="text-xs text-danger">
+            <Text key={varKey(v)} role="alert" className="block text-xs text-danger">
               {t("validation.variable_error", {
                 name: v.name,
                 error: t(`validation.${validateEnvInput(v.name, v.value)}`),
               })}
-            </p>
+            </Text>
           ))}
           {hasUnresolvedTypes && (
             <Paragraph className="flex items-center gap-2 text-xs text-warn">
