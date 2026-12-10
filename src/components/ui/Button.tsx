@@ -51,7 +51,7 @@ const sizeCls: Record<Size, string> = {
   md: "px-5 py-3 text-sm font-medium",
 };
 
-/** The element under Button and IconButton: Hozo's Button, or a native submit button. */
+/** The element under Button and IconButton: Hozo's Button, or its SubmitButton. */
 export function ButtonHost({
   className,
   children,
@@ -97,6 +97,18 @@ export function ButtonHost({
   return <Tooltip content={title}>{button}</Tooltip>;
 }
 
+/** Button's look, for a control that is not a Button but should read as one. */
+export function buttonClassName(variant: Variant = "ghost", size: Size = "sm", className?: string) {
+  return cn(
+    "inline-flex items-center gap-1 rounded font-medium transition-colors whitespace-nowrap shrink-0",
+    "focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-canvas",
+    "disabled:opacity-50 disabled:cursor-not-allowed",
+    variantCls[variant],
+    sizeCls[size],
+    className,
+  );
+}
+
 export function Button({
   variant = "ghost",
   size = "sm",
@@ -107,17 +119,7 @@ export function Button({
   ...props
 }: Props) {
   return (
-    <ButtonHost
-      {...props}
-      className={cn(
-        "inline-flex items-center gap-1 rounded font-medium transition-colors whitespace-nowrap shrink-0",
-        "focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-canvas",
-        "disabled:opacity-50 disabled:cursor-not-allowed",
-        variantCls[variant],
-        sizeCls[size],
-        className,
-      )}
-    >
+    <ButtonHost {...props} className={buttonClassName(variant, size, className)}>
       {icon && iconPosition === "left" && <Icon name={icon} size={14} />}
       {children}
       {icon && iconPosition === "right" && <Icon name={icon} size={14} />}
