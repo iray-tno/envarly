@@ -207,27 +207,27 @@ pub fn render(shell: Shell, updates: &[(String, String)]) -> String {
     out
 }
 
-/// The one-liner a user pastes into an open terminal: run `exe shell-sync`
+/// The one-liner a user pastes into an open terminal: run an Envarly command
 /// and evaluate its output there. `exe` is quoted for the shell, so a path
 /// with spaces (`C:\Program Files\…`) works.
-pub fn refresh_command(shell: Shell, exe: &str) -> String {
+fn shell_command(shell: Shell, exe: &str, action: &str) -> String {
     match shell {
         Shell::Pwsh => format!(
-            "& {} shell-sync --shell pwsh | Out-String | Invoke-Expression",
+            "& {} {action} --shell pwsh | Out-String | Invoke-Expression",
             pwsh_quote(exe)
         ),
         // MSYS runs `C:/…` paths; forward slashes avoid any backslash handling.
         Shell::Bash => format!(
-            "eval \"$({} shell-sync --shell bash)\"",
+            "eval \"$({} {action} --shell bash)\"",
             sh_quote(&exe.replace('\\', "/"))
         ),
         Shell::Cmd => format!(
-            "\"{exe}\" shell-sync --shell cmd > \"%TEMP%\\envarly-sync.cmd\" && call \"%TEMP%\\envarly-sync.cmd\""
+            "\"{exe}\" {action} --shell cmd > \"%TEMP%\\envarly-sync.cmd\" && call \"%TEMP%\\envarly-sync.cmd\""
         ),
     }
 }
 
-/// [`refresh_command`] for each shell, for the GUI's copy buttons.
+/// One-liners for each shell, for the GUI's copy buttons.
 #[derive(Debug, serde::Serialize, PartialEq, Eq)]
 pub struct RefreshCommands {
     pub pwsh: String,
@@ -236,16 +236,33 @@ pub struct RefreshCommands {
 }
 
 pub fn refresh_commands(exe: &str) -> RefreshCommands {
+    shell_commands(exe, "shell-sync")
+}
+
+// Only pass fixed actions and names validated by profile::check_name.
+pub(crate) fn shell_commands(exe: &str, action: &str) -> RefreshCommands {
     RefreshCommands {
-        pwsh: refresh_command(Shell::Pwsh, exe),
-        bash: refresh_command(Shell::Bash, exe),
-        cmd: refresh_command(Shell::Cmd, exe),
+        pwsh: shell_command(Shell::Pwsh, exe, action),
+        bash: shell_command(Shell::Bash, exe, action),
+        cmd: shell_command(Shell::Cmd, exe, action),
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn profile_commands_use_the_requested_action_for_each_shell() {
+        for action in ["profile use java21", "profile off"] {
+            let commands = shell_commands(r"C:\Program Files\envarly.exe", action);
+            assert!(commands
+                .pwsh
+                .contains(&format!("' {action} --shell pwsh |")));
+            assert!(commands.bash.contains(&format!("' {action} --shell bash)")));
+            assert!(commands.cmd.contains(&format!("\" {action} --shell cmd >")));
+        }
+    }
 
     #[test]
     fn refresh_commands_quote_the_exe_path() {

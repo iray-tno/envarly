@@ -128,3 +128,14 @@ export interface CheckCommandResult {
   hits: CommandHit[];
   fullPathStatus: FullPathStatus | null;
 }
+
+export interface ProfileSummary {
+  name: string;
+  description: string | null;
+  error: string | null;
+}
+
+export interface ProfileInspection {
+  description: string | null;
+  hasSecrets: boolean;
+}

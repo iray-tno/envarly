@@ -39,6 +39,7 @@ function context(overrides: Partial<PaletteContext> = {}): PaletteContext {
     onShowChanges: vi.fn(),
     onImportExport: vi.fn(),
     onCheckCommand: vi.fn(),
+    onProfiles: vi.fn(),
     onProcessInspector: vi.fn(),
     onEffectiveEnv: vi.fn(),
     onToggleSnapshots: vi.fn(),
@@ -54,6 +55,13 @@ function context(overrides: Partial<PaletteContext> = {}): PaletteContext {
 const ids = (ctx: PaletteContext) => buildPaletteCommands(ctx, t).map((c) => c.id);
 
 describe("buildPaletteCommands", () => {
+  it("opens the terminal profiles dialog from the palette", () => {
+    const ctx = context();
+    const command = buildPaletteCommands(ctx, t).find((c) => c.id === "action:profiles");
+    command?.onSelect?.();
+    expect(ctx.onProfiles).toHaveBeenCalledOnce();
+  });
+
   it("offers apply and discard only when something is staged", () => {
     expect(ids(context())).not.toContain("action:apply");
     const staged = new Map<string, StagedChange>([

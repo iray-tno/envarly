@@ -22,6 +22,7 @@ interface AppHeaderProps {
   onImportExport: () => void;
   onCheckCommand: () => void;
   onEffectiveEnv: () => void;
+  onProfiles: () => void;
   onProcessInspector: () => void;
   onToggleSnapshots: () => void;
   onToggleTheme: () => void;
@@ -47,6 +48,7 @@ export function AppHeader({
   onImportExport,
   onCheckCommand,
   onEffectiveEnv,
+  onProfiles,
   onProcessInspector,
   onToggleSnapshots,
   onToggleTheme,
@@ -129,6 +131,10 @@ export function AppHeader({
 
               <Button variant="ghost" size="sm" onClick={onCheckCommand}>
                 {t("header.check_command")}
+              </Button>
+
+              <Button variant="ghost" size="sm" onClick={onProfiles}>
+                {t("profiles.menu")}
               </Button>
 
               <Button variant="ghost" size="sm" onClick={onEffectiveEnv}>
@@ -293,6 +299,12 @@ export function AppHeader({
                   className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg"
                 >
                   {t("header.effective_env")}
+                </HozoButton>
+                <HozoButton
+                  onPress={onProfiles}
+                  className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg"
+                >
+                  {t("profiles.menu")}
                 </HozoButton>
                 <HozoButton
                   onPress={onProcessInspector}

@@ -101,12 +101,12 @@ export const Narrow: Story = {
     );
     trigger.click();
     const panel = await waitFor(() => canvas.getByRole("dialog"));
-    // 7 buttons (import/export, check command, effective env, processes, GitHub,
+    // 8 buttons (import/export, check command, effective env, profiles, processes, GitHub,
     // theme, licenses) + the language <select>; minimal adds the update notice
     // and the command palette before them.
     const buttons = within(panel).getAllByRole("button");
     const moved = minimal ? 2 : 0;
-    expect(buttons).toHaveLength(7 + moved);
+    expect(buttons).toHaveLength(8 + moved);
     expect(within(panel).getByRole("combobox")).toBeVisible();
     // Import / Export is the first of the secondary actions in every locale.
     buttons[moved].click();
