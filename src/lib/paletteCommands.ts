@@ -20,6 +20,7 @@ export interface PaletteContext {
   onShowChanges: () => void;
   onImportExport: () => void;
   onCheckCommand: () => void;
+  onProfiles: () => void;
   onProcessInspector: () => void;
   onEffectiveEnv: () => void;
   onToggleSnapshots: () => void;
@@ -58,6 +59,7 @@ export function buildPaletteCommands(ctx: PaletteContext, t: Translate): Command
   add("refresh", t("header.refresh"), ctx.onRefresh, ["reload"]);
   add("effective", t("header.effective_env"), ctx.onEffectiveEnv, ["path", "merged"]);
   add("check", t("header.check_command"), ctx.onCheckCommand, ["which", "where"]);
+  add("profiles", t("profiles.title"), ctx.onProfiles, ["profiles", "terminal", "shell", "toml"]);
   add("processes", t("header.process_inspector"), ctx.onProcessInspector, [
     "process",
     "running",

@@ -107,6 +107,7 @@ export function createDemoApi(
   fixture: DemoFixture,
   fallbackApi: EnvarlyApi,
 ): EnvarlyApi {
+  const profiles = new Map<string, { name: string; text: string; description: string | null }>();
   const current = clone(fixture.current);
   // What the demo processes "started" with: changes applied in the demo show
   // up as stale in the process inspector.
@@ -233,6 +234,28 @@ export function createDemoApi(
     },
     // The real command for this executable: it only reads the registry.
     getRefreshCommands: () => fallbackApi.getRefreshCommands(),
+    listProfiles: async () =>
+      Array.from(profiles.values(), ({ name, description }) => ({
+        name,
+        description,
+        error: null,
+      })),
+    profileTemplate: fallbackApi.profileTemplate,
+    inspectProfile: fallbackApi.inspectProfile,
+    profileCommands: fallbackApi.profileCommands,
+    openProfile: async () => {},
+    readProfile: async (name) => {
+      const profile = profiles.get(name.toLowerCase());
+      if (!profile) throw new Error("Unknown profile");
+      return profile.text;
+    },
+    saveProfile: async (name, text, original) => {
+      const key = name.toLowerCase();
+      if ((profiles.get(key)?.text ?? null) !== original)
+        throw new Error("Profile already exists or changed");
+      const { description } = await fallbackApi.inspectProfile(text);
+      profiles.set(key, { name, text, description });
+    },
     listProcesses: async () => clone(DEMO_PROCESSES),
     inspectProcess: async (pid) => {
       if (!DEMO_PROCESSES.some((p) => p.pid === pid)) {

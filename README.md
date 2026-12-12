@@ -25,6 +25,7 @@ Or download the installer, MSI, or portable ZIP from [Releases](https://github.c
 
 - **Stage, review, apply** — edits are staged first; the apply dialog shows an ordered diff (PATH entry by entry), and the registry is written only when you confirm. Apps started afterwards from the Start menu or Explorer see the new values (`WM_SETTINGCHANGE`). Apps already running, terminals and editors included, keep their old environment until restarted, and so does anything they launch; after applying, Envarly offers a one-line command that refreshes an open terminal in place (`envarly shell-sync`).
 - **PATH and list editing** — drag to reorder PATH, PATHEXT, and any `;`/`,` list; flags missing directories and unresolvable `%VAR%` references; multi-step undo.
+- **Terminal profiles** — open Profiles from the header or Ctrl+K, select variables and edit the TOML file. Copy the use or off command into PowerShell, Git Bash or cmd to switch or restore that terminal’s environment. Profiles are stored in plain text.
 - **Check command** — find which `PATH` entry a command resolves to, and which copies it shadows.
 - **Process inspector** — pick a running app to see which variables it still has old values for, read-only (also `envarly process diff`).
 - **Terminal profiles** — switch a set of variables in one terminal (a JDK, proxy on and off) from a plain TOML file, and switch back; nothing is written to the registry (`envarly profile`).

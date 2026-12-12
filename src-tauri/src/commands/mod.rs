@@ -4,6 +4,7 @@ pub mod export;
 pub mod launch;
 pub mod path;
 pub mod process;
+pub mod profiles;
 pub mod snapshot;
 pub mod update;
 pub mod users;

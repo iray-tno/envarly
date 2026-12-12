@@ -49,6 +49,7 @@ const context: PaletteContext = {
   onShowChanges: fn(),
   onImportExport: fn(),
   onCheckCommand: fn(),
+  onProfiles: fn(),
   onProcessInspector: fn(),
   onEffectiveEnv: fn(),
   onToggleSnapshots: fn(),

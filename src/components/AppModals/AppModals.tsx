@@ -17,6 +17,7 @@ import { EffectiveEnvPanel } from "../EffectiveEnvPanel/EffectiveEnvPanel";
 import { ImportExportPanel } from "../ImportExportPanel/ImportExportPanel";
 import { LicensesPanel } from "../LicensesPanel/LicensesPanel";
 import { NewVarModal } from "../NewVarModal/NewVarModal";
+import { ProfilesPanel } from "../ProfilesPanel/ProfilesPanel";
 import { ProcessInspector } from "../ProcessInspector/ProcessInspector";
 import { StagedModal } from "../StagedModal/StagedModal";
 import { TransferVarModal } from "../TransferVarModal/TransferVarModal";
@@ -31,6 +32,7 @@ type Dialog =
   | "checkcommand"
   | "effective"
   | "processes"
+  | "profiles"
   | null;
 
 interface Props {
@@ -123,6 +125,15 @@ export function AppModals({
         size="lg"
       >
         <CheckCommandPanel />
+      </Modal>
+
+      <Modal
+        open={dialog === "profiles"}
+        onClose={() => setDialog(null)}
+        title={t("profiles.title")}
+        size="xl"
+      >
+        <ProfilesPanel vars={effectiveVars} />
       </Modal>
 
       <Modal

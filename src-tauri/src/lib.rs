@@ -19,6 +19,7 @@ mod path_edit;
 mod path_manage;
 mod process_env;
 mod profile;
+mod profile_files;
 mod secrets;
 mod shell_sync;
 #[cfg(windows)]
@@ -63,6 +64,13 @@ pub fn run() {
             commands::path::expand_paths,
             commands::path::get_refresh_commands,
             commands::path::open_folder,
+            commands::profiles::list_profiles,
+            commands::profiles::read_profile,
+            commands::profiles::profile_template,
+            commands::profiles::inspect_profile,
+            commands::profiles::save_profile,
+            commands::profiles::open_profile,
+            commands::profiles::profile_commands,
             commands::process::list_processes,
             commands::process::inspect_process,
             commands::export::export_vars,

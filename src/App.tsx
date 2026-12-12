@@ -44,6 +44,7 @@ type Dialog =
   | "checkcommand"
   | "effective"
   | "processes"
+  | "profiles"
   | null;
 
 export default function App() {
@@ -227,6 +228,7 @@ export default function App() {
           onImportExport: () => setDialog("importexport"),
           onCheckCommand: () => setDialog("checkcommand"),
           onEffectiveEnv: () => setDialog("effective"),
+          onProfiles: () => setDialog("profiles"),
           onProcessInspector: () => setDialog("processes"),
           onToggleSnapshots: () => setSnapshotsOpen((o) => !o),
           onToggleTheme: toggleTheme,
@@ -263,6 +265,7 @@ export default function App() {
           onImportExport={() => setDialog("importexport")}
           onCheckCommand={() => setDialog("checkcommand")}
           onEffectiveEnv={() => setDialog("effective")}
+          onProfiles={() => setDialog("profiles")}
           onProcessInspector={() => setDialog("processes")}
           onToggleSnapshots={() => setSnapshotsOpen((o) => !o)}
           onToggleTheme={toggleTheme}

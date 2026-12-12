@@ -12,6 +12,8 @@ import type {
   LocalAccount,
   ProcessEnvDiff,
   ProcessInfo,
+  ProfileInspection,
+  ProfileSummary,
   RefreshCommands,
   SnapshotMeta,
   UnsupportedEnvValue,
@@ -73,6 +75,13 @@ export interface EnvarlyApi {
   /** One-liners that refresh an already-open terminal from the registry
    * (`envarly shell-sync`), one per shell. */
   getRefreshCommands: () => Promise<RefreshCommands>;
+  listProfiles: () => Promise<ProfileSummary[]>;
+  readProfile: (name: string) => Promise<string>;
+  profileTemplate: (name: string, values: [string, string][]) => Promise<string>;
+  inspectProfile: (text: string) => Promise<ProfileInspection>;
+  saveProfile: (name: string, text: string, original: string | null) => Promise<void>;
+  openProfile: (name: string | null) => Promise<void>;
+  profileCommands: (name: string | null) => Promise<RefreshCommands>;
   listProcesses: () => Promise<ProcessInfo[]>;
   inspectProcess: (pid: number) => Promise<ProcessEnvDiff>;
   checkForUpdate: () => Promise<UpdateInfo | null>;
@@ -129,6 +138,13 @@ const normalApi: EnvarlyApi = {
   getPathProposal: (scope) => invoke<string | null>("get_path_proposal", { scope }),
   checkCommand: (input) => invoke<CheckCommandResult>("check_command", { input }),
   getRefreshCommands: () => invoke<RefreshCommands>("get_refresh_commands"),
+  listProfiles: () => invoke<ProfileSummary[]>("list_profiles"),
+  readProfile: (name) => invoke<string>("read_profile", { name }),
+  profileTemplate: (name, values) => invoke<string>("profile_template", { name, values }),
+  inspectProfile: (text) => invoke<ProfileInspection>("inspect_profile", { text }),
+  saveProfile: (name, text, original) => invoke<void>("save_profile", { name, text, original }),
+  openProfile: (name) => invoke<void>("open_profile", { name }),
+  profileCommands: (name) => invoke<RefreshCommands>("profile_commands", { name }),
   listProcesses: () => invoke<ProcessInfo[]>("list_processes"),
   inspectProcess: (pid) => invoke<ProcessEnvDiff>("inspect_process", { pid }),
   checkForUpdate: () => invoke<UpdateInfo | null>("check_for_update"),
@@ -204,6 +220,13 @@ export const api: EnvarlyApi = {
   getPathProposal: async (scope) => (await getApi()).getPathProposal(scope),
   checkCommand: async (input) => (await getApi()).checkCommand(input),
   getRefreshCommands: async () => (await getApi()).getRefreshCommands(),
+  listProfiles: async () => (await getApi()).listProfiles(),
+  readProfile: async (name) => (await getApi()).readProfile(name),
+  profileTemplate: async (name, values) => (await getApi()).profileTemplate(name, values),
+  inspectProfile: async (text) => (await getApi()).inspectProfile(text),
+  saveProfile: async (name, text, original) => (await getApi()).saveProfile(name, text, original),
+  openProfile: async (name) => (await getApi()).openProfile(name),
+  profileCommands: async (name) => (await getApi()).profileCommands(name),
   listProcesses: async () => (await getApi()).listProcesses(),
   inspectProcess: async (pid) => (await getApi()).inspectProcess(pid),
   checkForUpdate: async () => (await getApi()).checkForUpdate(),
