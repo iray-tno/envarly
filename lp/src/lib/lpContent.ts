@@ -3,7 +3,7 @@ export const PORTAL_URL = 'https://iray-tno.github.io/';
 export const RELEASE_URL = 'https://github.com/iray-tno/envarly/releases/latest';
 export const STORYBOOK_URL = '/envarly/storybook/';
 export const REPORTS_URL = '/envarly/reports/';
-export const VERSION = '1.8.0';
+export const VERSION = '1.9.0';
 export const WINGET_COMMAND = 'winget install Envarly.Envarly';
 
 export type LandingLang = 'en' | 'ja' | 'zh-CN' | 'ru' | 'ko' | 'vi';
