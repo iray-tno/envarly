@@ -43,7 +43,7 @@ function context(overrides: Partial<PaletteContext> = {}): PaletteContext {
     onProcessInspector: vi.fn(),
     onEffectiveEnv: vi.fn(),
     onToggleSnapshots: vi.fn(),
-    onToggleTheme: vi.fn(),
+    onThemeChange: vi.fn(),
     onLicenses: vi.fn(),
     onRestartAsAdmin: vi.fn(),
     onSelectAccount: vi.fn(),
@@ -55,6 +55,16 @@ function context(overrides: Partial<PaletteContext> = {}): PaletteContext {
 const ids = (ctx: PaletteContext) => buildPaletteCommands(ctx, t).map((c) => c.id);
 
 describe("buildPaletteCommands", () => {
+  it("offers every other theme, including returning to system", () => {
+    const ctx = context({ theme: "light" });
+    expect(ids(ctx)).not.toContain("action:theme:light");
+    expect(ids(ctx)).toContain("action:theme:dark");
+    buildPaletteCommands(ctx, t)
+      .find((c) => c.id === "action:theme:system")
+      ?.onSelect?.();
+    expect(ctx.onThemeChange).toHaveBeenCalledWith("system");
+  });
+
   it("opens the terminal profiles dialog from the palette", () => {
     const ctx = context();
     const command = buildPaletteCommands(ctx, t).find((c) => c.id === "action:profiles");

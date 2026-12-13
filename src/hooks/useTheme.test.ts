@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useTheme } from "./useTheme";
 
 describe("useTheme", () => {
@@ -13,9 +13,35 @@ describe("useTheme", () => {
     document.documentElement.className = "";
   });
 
-  it("defaults to dark when no localStorage value and prefers-color-scheme is dark", () => {
-    const { result } = renderHook(() => useTheme());
-    expect(["dark", "light"]).toContain(result.current.theme);
+  it("tracks OS changes, respects an override and can resume following the OS", () => {
+    const media = Object.assign(new EventTarget(), { matches: true });
+    const mock = vi.spyOn(window, "matchMedia").mockReturnValue(media as unknown as MediaQueryList);
+    const change = (matches: boolean) =>
+      act(() => {
+        media.matches = matches;
+        media.dispatchEvent(new Event("change"));
+      });
+    try {
+      const { result, unmount } = renderHook(() => useTheme());
+      expect(result.current.preference).toBe("system");
+      expect(result.current.theme).toBe("dark");
+      change(false);
+      expect(result.current.theme).toBe("light");
+      expect(localStorage.getItem("envarly-theme")).toBe("system");
+      act(() => result.current.setPreference("light"));
+      change(true);
+      expect(result.current.theme).toBe("light");
+      act(() => result.current.setPreference("system"));
+      expect(result.current.theme).toBe("dark");
+      unmount();
+      change(false);
+      const restored = renderHook(() => useTheme());
+      expect(restored.result.current.preference).toBe("system");
+      expect(restored.result.current.theme).toBe("light");
+      restored.unmount();
+    } finally {
+      mock.mockRestore();
+    }
   });
 
   it("reads initial theme from localStorage", () => {
@@ -24,29 +50,29 @@ describe("useTheme", () => {
     expect(result.current.theme).toBe("light");
   });
 
-  it("toggle switches from dark to light", () => {
+  it("switches from dark to light", () => {
     localStorage.setItem("envarly-theme", "dark");
     const { result } = renderHook(() => useTheme());
     act(() => {
-      result.current.toggle();
+      result.current.setPreference("light");
     });
     expect(result.current.theme).toBe("light");
   });
 
-  it("toggle switches from light to dark", () => {
+  it("switches from light to dark", () => {
     localStorage.setItem("envarly-theme", "light");
     const { result } = renderHook(() => useTheme());
     act(() => {
-      result.current.toggle();
+      result.current.setPreference("dark");
     });
     expect(result.current.theme).toBe("dark");
   });
 
-  it("persists theme to localStorage on toggle", () => {
+  it("persists theme to localStorage on selection", () => {
     localStorage.setItem("envarly-theme", "dark");
     const { result } = renderHook(() => useTheme());
     act(() => {
-      result.current.toggle();
+      result.current.setPreference("light");
     });
     expect(localStorage.getItem("envarly-theme")).toBe("light");
   });
@@ -56,7 +82,7 @@ describe("useTheme", () => {
     const { result } = renderHook(() => useTheme());
     expect(document.documentElement.classList.contains("dark")).toBe(true);
     act(() => {
-      result.current.toggle();
+      result.current.setPreference("light");
     });
     expect(document.documentElement.classList.contains("light")).toBe(true);
     expect(document.documentElement.classList.contains("dark")).toBe(false);

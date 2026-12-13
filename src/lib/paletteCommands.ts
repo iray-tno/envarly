@@ -1,5 +1,6 @@
 import type { Command } from "@hozo/core";
 import { type StagedChange, stagedKey } from "../hooks/useStaged";
+import type { ThemePreference } from "../hooks/useTheme";
 import type { EnvVar, LocalAccount, VarScope } from "../types";
 
 type Translate = (key: string, params?: Record<string, unknown>) => string;
@@ -10,7 +11,7 @@ export interface PaletteContext {
   diffCount: number;
   elevated: boolean;
   snapshotsOpen: boolean;
-  theme: "dark" | "light";
+  theme: ThemePreference;
   accounts: LocalAccount[];
   selectedAccount: LocalAccount | null;
   onNewVar: () => void;
@@ -24,7 +25,7 @@ export interface PaletteContext {
   onProcessInspector: () => void;
   onEffectiveEnv: () => void;
   onToggleSnapshots: () => void;
-  onToggleTheme: () => void;
+  onThemeChange: (theme: ThemePreference) => void;
   onLicenses: () => void;
   onRestartAsAdmin: () => void;
   onSelectAccount: (sid: string | null) => void;
@@ -72,12 +73,14 @@ export function buildPaletteCommands(ctx: PaletteContext, t: Translate): Command
     ctx.onToggleSnapshots,
     ["history", "restore"],
   );
-  add(
-    "theme",
-    ctx.theme === "dark" ? t("header.light_mode") : t("header.dark_mode"),
-    ctx.onToggleTheme,
-    ["theme", "dark", "light"],
-  );
+  for (const mode of ["system", "light", "dark"] as const) {
+    if (ctx.theme !== mode) {
+      add(`theme:${mode}`, t(`header.${mode}_mode`), () => ctx.onThemeChange(mode), [
+        "theme",
+        mode,
+      ]);
+    }
+  }
   if (!ctx.elevated) {
     add("admin", t("header.run_as_admin"), ctx.onRestartAsAdmin, ["elevate", "system"]);
   }

@@ -15,7 +15,7 @@ src/                    React frontend (TypeScript)
     useUndoStack.ts     Generic undo/redo stack (stage-level Ctrl+Z/Y)
     useStagingHandlers.ts  Orchestrates all stage operations and undo pushes
     useEnvVars.ts       Registry polling + refresh
-    useTheme.ts         Dark/light theme persistence
+    useTheme.ts         System, light and dark preferences; live OS theme tracking
   lib/
     diff.ts             Pure snapshot diff — no side effects
     listDiff.ts         Ordered (LCS) entry diff for ;-separated values, with context folding

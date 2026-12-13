@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import i18n from "../../i18n";
 import { AppHeader } from "./AppHeader";
 
 const meta: Meta<typeof AppHeader> = {
@@ -12,7 +13,8 @@ const meta: Meta<typeof AppHeader> = {
     diffCount: 0,
     elevated: false,
     snapshotsOpen: false,
-    theme: "dark",
+    theme: "system",
+    onThemeChange: fn(),
     updateInfo: null,
     accounts: [],
     selectedAccount: null,
@@ -25,7 +27,7 @@ const meta: Meta<typeof AppHeader> = {
     diffCount: { control: "number" },
     elevated: { control: "boolean" },
     snapshotsOpen: { control: "boolean" },
-    theme: { control: "radio", options: ["dark", "light"] },
+    theme: { control: "radio", options: ["system", "light", "dark"] },
   },
   parameters: { layout: "fullscreen" },
 };
@@ -74,10 +76,7 @@ export const WithAccounts: Story = {
   },
 };
 
-/** Narrower than even the compact layout needs with these buttons showing, so
- * the "minimal" layout is used: the secondary actions, the update notice and
- * the palette entry collapse into the "more options" dropdown. Verifies that
- * neither the always-visible items nor the collapsed group break here. */
+/** Check the overflow controls even when the optional buttons take up space. */
 export const Narrow: Story = {
   args: {
     onImportExport: fn(),
@@ -94,24 +93,15 @@ export const Narrow: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const trigger = await waitFor(() => canvas.getByTestId("header-more-trigger"));
-    // Whether this is the compact or the minimal layout depends on the fonts the
-    // browser has, so read it from the header: minimal drops the Ctrl+K hint.
-    const minimal = !visibleHeaderButtonElements(canvasElement).some(
-      (button) => button.textContent === "Ctrl+K",
-    );
+    expectNoOverlap(visibleHeaderButtons(canvasElement));
     trigger.click();
     const panel = await waitFor(() => canvas.getByRole("dialog"));
-    // 8 buttons (import/export, check command, effective env, profiles, processes, GitHub,
-    // theme, licenses) + the language <select>; minimal adds the update notice
-    // and the command palette before them.
-    const buttons = within(panel).getAllByRole("button");
-    const moved = minimal ? 2 : 0;
-    expect(buttons).toHaveLength(8 + moved);
-    expect(within(panel).getByRole("combobox")).toBeVisible();
-    // Import / Export is the first of the secondary actions in every locale.
-    buttons[moved].click();
-    // And nothing in the header itself overlaps.
-    expectNoOverlap(visibleHeaderButtons(canvasElement));
+    const picker = within(panel).getByRole("combobox", { name: i18n.t("header.theme") });
+    expect(picker).toHaveValue("system");
+    await userEvent.selectOptions(picker, "dark");
+    expect(args.onThemeChange).toHaveBeenCalledWith("dark");
+    const action = canvas.getByRole("button", { name: i18n.t("header.import_export") });
+    action.click();
     await expect(args.onImportExport).toHaveBeenCalledOnce();
   },
 };
@@ -141,9 +131,7 @@ function expectNoOverlap(rects: DOMRect[]) {
   }
 }
 
-/** Wide enough for every locale (the longest needs about 1850px with every
- * optional button showing) that every action sits in the header itself: the
- * groups that only appear here must lay out in one row without overlapping. */
+/** Even the longest locale fits with the optional controls. */
 export const Wide: Story = {
   args: {
     accounts: [{ sid: "S-1-5-21-2", username: "bob", hasProfile: true, currentlyLoggedIn: false }],
@@ -151,7 +139,7 @@ export const Wide: Story = {
   },
   decorators: [
     (Story) => (
-      <div className="w-[1920px]">
+      <div className="w-[2400px]">
         <Story />
       </div>
     ),
@@ -159,6 +147,8 @@ export const Wide: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     expect(canvas.queryByTestId("header-more-trigger")).not.toBeInTheDocument();
+    expect(canvas.getByRole("button", { name: i18n.t("header.process_inspector") })).toBeVisible();
+    expect(canvas.getByRole("combobox", { name: i18n.t("header.theme") })).toHaveValue("system");
     // Every visible header button, in whatever locale the browser runs.
     const row = visibleHeaderButtons(canvasElement);
     expectNoOverlap(row);
@@ -190,5 +180,51 @@ export const InBetween: Story = {
     const canvas = within(canvasElement);
     await waitFor(() => expect(canvas.getByTestId("header-more-trigger")).toBeVisible());
     expectNoOverlap(visibleHeaderButtons(canvasElement));
+  },
+};
+
+/** Resize the actual header until only part of the priority list fits. */
+export const Progressive: Story = {
+  args: { elevated: true, onCheckCommand: fn() },
+  decorators: [
+    (Story) => (
+      <div data-testid="resizable-header" style={{ width: 2400 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const container = canvas.getByTestId("resizable-header");
+    const labels = [
+      "header.import_export",
+      "header.check_command",
+      "profiles.menu",
+      "header.effective_env",
+      "header.process_inspector",
+    ].map((key) => i18n.t(key));
+    const visible = () => labels.filter((name) => canvas.queryByRole("button", { name }));
+    const widths = labels.map(
+      (name) => canvas.getByRole("button", { name }).getBoundingClientRect().width,
+    );
+    container.style.width = "900px";
+    await waitFor(() => canvas.getByTestId("header-more-trigger"));
+    const before = visible();
+    expect(before).toEqual(labels.slice(0, before.length));
+    expect(before.length).toBeGreaterThan(0);
+    expectNoOverlap(visibleHeaderButtons(canvasElement));
+    container.style.width = `${900 + Math.ceil(widths[before.length] ?? 0) + 8}px`;
+    if (before.length < labels.length) {
+      await waitFor(() => expect(visible().length).toBeGreaterThan(before.length));
+    }
+    expectNoOverlap(visibleHeaderButtons(canvasElement));
+    const trigger = canvas.queryByTestId("header-more-trigger");
+    if (trigger) {
+      trigger.click();
+      await waitFor(() => canvas.getByRole("dialog"));
+      for (const name of labels) expect(canvas.getAllByRole("button", { name })).toHaveLength(1);
+    }
+    canvas.getByRole("button", { name: labels[1] }).click();
+    expect(args.onCheckCommand).toHaveBeenCalledOnce();
   },
 };
