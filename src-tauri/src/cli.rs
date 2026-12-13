@@ -764,7 +764,19 @@ fn run_path(action: PathCommand) -> Result<(), crate::error::EnvarlyError> {
     use crate::{diagnostics, env_store, path_edit};
 
     let vars = env_store::read_all()?;
-    let key = |entry: &str| diagnostics::path_key(entry, &vars, &SystemHost);
+    let path_scope = match &action {
+        PathCommand::Add { scope, .. }
+        | PathCommand::Remove { scope, .. }
+        | PathCommand::Dedup { scope, .. }
+        | PathCommand::Clean { scope, .. }
+            if matches!(scope, WriteScopeArg::System) =>
+        {
+            VarScope::System
+        }
+        _ => VarScope::User,
+    };
+    let target = |entry: &str| diagnostics::expand_for_scope(entry.trim(), &vars, &path_scope);
+    let key = |entry: &str| diagnostics::path_key(&target(entry), &SystemHost);
 
     match action {
         PathCommand::List { scope, format } => {
@@ -837,7 +849,7 @@ fn run_path(action: PathCommand) -> Result<(), crate::error::EnvarlyError> {
                 }
             })
         }
-        PathCommand::Dedup { scope, apply } => clean_path(scope, apply, true, false, &key),
+        PathCommand::Dedup { scope, apply } => clean_path(scope, apply, true, false, &key, &target),
         PathCommand::Clean {
             scope,
             missing,
@@ -846,7 +858,14 @@ fn run_path(action: PathCommand) -> Result<(), crate::error::EnvarlyError> {
         } => {
             // Neither flag means both.
             let both = !missing && !duplicates;
-            clean_path(scope, apply, duplicates || both, missing || both, &key)
+            clean_path(
+                scope,
+                apply,
+                duplicates || both,
+                missing || both,
+                &key,
+                &target,
+            )
         }
     }
 }
@@ -857,12 +876,13 @@ fn clean_path(
     duplicates: bool,
     missing: bool,
     key: &dyn Fn(&str) -> String,
+    target: &dyn Fn(&str) -> String,
 ) -> Result<(), crate::error::EnvarlyError> {
     use crate::diagnostics::DiagnosticsHost;
     use crate::path_edit::{self, Removal};
 
     let host = crate::commands::diagnostics::SystemHost;
-    let exists = |entry: &str| host.path_exists(entry);
+    let exists = |entry: &str| host.path_exists(&target(entry));
     edit_path(scope, apply, |before, label| {
         match path_edit::clean(before, duplicates, missing, key, &exists) {
             Some((value, removed)) => {

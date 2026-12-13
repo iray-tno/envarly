@@ -22,9 +22,15 @@ export function applyValidation(
   entries: ListEntry[],
   paths: string[],
   results: (boolean | null)[],
+  targets: string[] = paths,
 ): ListEntry[] {
-  const byPath = new Map(paths.map((path, i) => [path, results[i] ?? ("unknown" as const)]));
-  return entries.map((e) => (byPath.has(e.value) ? { ...e, exists: byPath.get(e.value) } : e));
+  const byPath = new Map(
+    paths.map((path, i) => [
+      path,
+      { exists: results[i] ?? ("unknown" as const), checkedPath: targets[i] },
+    ]),
+  );
+  return entries.map((e) => (byPath.has(e.value) ? { ...e, ...byPath.get(e.value) } : e));
 }
 
 interface Props {
@@ -85,23 +91,6 @@ export function PathEditor({
     });
   }, [rawValue]);
 
-  // Asynchronously validate filesystem existence for unverified path entries.
-  useEffect(() => {
-    if (skipPathValidation || entries.length === 0) return;
-    if (entries.every((e) => e.exists !== null && e.exists !== undefined)) return;
-    let cancelled = false;
-    const paths = entries.map((e) => e.value);
-    api
-      .validatePaths(paths)
-      .then((results) => {
-        if (!cancelled) setEntries((prev) => applyValidation(prev, paths, results));
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [skipPathValidation, entries]);
-
   // Where each %VAR% entry points: first through the variables shown here
   // (so staged edits count), then through Windows for what is left, such as
   // %USERPROFILE% or %SystemRoot%.
@@ -113,6 +102,24 @@ export function PathEditor({
         .map((e) => [e.value, expandWithVars(e.value.trim(), vars)] as const),
     );
   }, [entries, allVars, skipPathValidation]);
+  // Check the same target we display, but keep the raw entry as the edit identity.
+  useEffect(() => {
+    if (skipPathValidation || entries.length === 0) return;
+    const paths = entries.map((e) => e.value);
+    const targets = paths.map((path) => preExpanded.get(path) ?? path);
+    if (entries.every((e, i) => e.exists != null && e.checkedPath === targets[i])) return;
+    let cancelled = false;
+    api
+      .validatePaths(targets)
+      .then((results) => {
+        if (!cancelled) setEntries((prev) => applyValidation(prev, paths, results, targets));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [skipPathValidation, entries, preExpanded]);
+
   const [windowsExpanded, setWindowsExpanded] = useState<Map<string, string>>(new Map());
 
   useEffect(() => {
@@ -139,14 +146,19 @@ export function PathEditor({
     () =>
       entries.map((e) => {
         const pre = preExpanded.get(e.value);
-        return { ...e, expanded: pre === undefined ? null : (windowsExpanded.get(pre) ?? pre) };
+        const exists = e.checkedPath === (pre ?? e.value) ? e.exists : null;
+        return {
+          ...e,
+          exists,
+          expanded: pre === undefined ? null : (windowsExpanded.get(pre) ?? pre),
+        };
       }),
     [entries, preExpanded, windowsExpanded],
   );
 
   const handleOpenEntry = (entry: ListEntry) => {
     api
-      .openFolder(expandWithVars(entry.value.trim(), allVars ?? []))
+      .openFolder(preExpanded.get(entry.value) ?? entry.value.trim())
       .catch((e) => console.error("Failed to open folder", e));
   };
 
@@ -173,7 +185,7 @@ export function PathEditor({
     return typeof selected === "string" ? selected : null;
   };
 
-  const invalidCount = entries.filter((e) => e.exists === false).length;
+  const invalidCount = viewEntries.filter((e) => e.exists === false).length;
 
   const { unresolvedRefs, hasWhitespace } = useMemo(() => {
     if (!allVars) return { unresolvedRefs: [], hasWhitespace: false };

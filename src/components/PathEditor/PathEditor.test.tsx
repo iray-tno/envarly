@@ -276,6 +276,23 @@ describe("PathEditor expansion and Explorer", () => {
     expect(screen.queryByText(/→ C:\\Tools/)).not.toBeInTheDocument();
   });
 
+  it("rechecks an unchanged PATH when a displayed variable changes", async () => {
+    const git = { ...javaHome, name: "GIT_HOME", scope: "System" as const, value: "D:\\old" };
+    const props = { rawValue: "%git_home%\\bin", onChange: vi.fn() };
+    vi.mocked(api.validatePaths).mockImplementation(async (paths) =>
+      paths.map((path) => path === "D:\\Git-2.56.1\\bin"),
+    );
+    const { rerender } = render(<PathEditor {...props} allVars={[git]} />);
+    await screen.findByTitle("Not found on disk");
+    expect(api.validatePaths).toHaveBeenCalledWith(["D:\\old\\bin"]);
+
+    rerender(<PathEditor {...props} allVars={[{ ...git, value: "D:\\Git-2.56.1" }]} />);
+    await screen.findByTitle("Exists");
+    expect(api.validatePaths).toHaveBeenLastCalledWith(["D:\\Git-2.56.1\\bin"]);
+    expect(screen.getByDisplayValue(props.rawValue)).toBeInTheDocument();
+    expect(props.onChange).not.toHaveBeenCalled();
+  });
+
   it("offers Explorer only for entries that exist, and opens the expanded path", async () => {
     const user = userEvent.setup();
     vi.mocked(api.validatePaths).mockResolvedValue([true, false]);

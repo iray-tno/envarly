@@ -26,6 +26,8 @@ export interface ListEntry {
   value: string;
   /** Optional: true = exists on disk, false = missing, unknown = check failed, null/undefined = unchecked */
   exists?: boolean | "unknown" | null;
+  /** Expanded target the disk status belongs to, which may change independently of the entry. */
+  checkedPath?: string;
   /** Optional: the entry with %VAR% references expanded, when that differs from the value. */
   expanded?: string | null;
 }
