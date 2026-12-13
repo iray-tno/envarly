@@ -8,6 +8,7 @@ const meta: Meta<typeof DiagnosticsPanel> = {
   parameters: { layout: "fullscreen" },
   args: {
     elevated: true,
+    onSelect: fn(),
     onStageAction: fn(),
     diagnostics: [
       {

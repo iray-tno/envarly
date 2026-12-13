@@ -37,7 +37,17 @@ pub fn diagnose_environment(
     path_exists: Option<HashMap<String, bool>>,
 ) -> Vec<Diagnostic> {
     match path_exists {
-        Some(known) => diagnostics::diagnose(&vars, &unsupported, &KnownPathsHost(known)),
-        None => diagnostics::diagnose(&vars, &unsupported, &SystemHost),
+        Some(known) => diagnostics::diagnose(
+            diagnostics::DiagnosticView::Panel,
+            &vars,
+            &unsupported,
+            &KnownPathsHost(known),
+        ),
+        None => diagnostics::diagnose(
+            diagnostics::DiagnosticView::Panel,
+            &vars,
+            &unsupported,
+            &SystemHost,
+        ),
     }
 }

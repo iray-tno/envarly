@@ -1,9 +1,9 @@
-import { Details, Paragraph, Summary, Text, View } from "@hozo/core";
+import { Details, Summary, Text, View } from "@hozo/core";
 import { useI18n } from "../../hooks/useI18n";
 import type { DiagnosticAction, EnvironmentDiagnostic } from "../../lib/environmentDiagnostics";
 import type { VarScope } from "../../types";
 import { Badge } from "../ui/Badge";
-import { Button } from "../ui/Button";
+import { Button, ButtonHost } from "../ui/Button";
 import { Icon } from "../ui/Icon";
 
 const BADGE_VARIANT = {
@@ -17,6 +17,7 @@ interface Props {
   elevated: boolean;
   /** Label for the OtherUser scope (the selected account's name). */
   personalScopeLabel?: string;
+  onSelect: (diagnostic: EnvironmentDiagnostic) => void;
   onStageAction: (diagnostic: EnvironmentDiagnostic, action: DiagnosticAction) => void;
 }
 
@@ -24,6 +25,7 @@ export function DiagnosticsPanel({
   diagnostics,
   elevated,
   personalScopeLabel,
+  onSelect,
   onStageAction,
 }: Props) {
   const { t } = useI18n();
@@ -50,30 +52,43 @@ export function DiagnosticsPanel({
       <View className="block max-h-64 overflow-y-auto border-t border-warn/20">
         {diagnostics.map((diagnostic) => {
           const canStage = diagnostic.scope === "User" || elevated;
-          return (
-            <View
-              key={diagnostic.id}
-              className="flex flex-row items-start gap-3 px-4 py-2 border-b border-rim-subtle last:border-0"
-            >
+          const selectable = diagnostic.kind !== "unsupported-registry-type";
+          const content = (
+            <>
               <Badge variant={BADGE_VARIANT[diagnostic.scope]}>
                 {diagnostic.scope === "OtherUser"
                   ? (personalScopeLabel ?? diagnostic.scope)
                   : diagnostic.scope}
               </Badge>
-              <View className="block min-w-0 flex-1">
-                <Paragraph className="text-xs text-fg">
-                  <Text className="font-mono font-semibold">{diagnostic.name}</Text>
-                  {" — "}
-                  {t(`diagnostics.kind.${diagnostic.kind}`, {
-                    detail: diagnostic.detail ?? "",
-                  })}
-                </Paragraph>
+              <Text className="block min-w-0 flex-1 text-xs text-fg break-words">
+                <Text className="font-mono font-semibold">{diagnostic.name}</Text>
+                {" — "}
+                {t(`diagnostics.kind.${diagnostic.kind}`, { detail: diagnostic.detail ?? "" })}
                 {diagnostic.severity === "info" && (
-                  <Paragraph className="text-[10px] text-dim mt-0.5">
+                  <Text className="block text-[10px] text-dim mt-0.5">
                     {t("diagnostics.information")}
-                  </Paragraph>
+                  </Text>
                 )}
-              </View>
+              </Text>
+            </>
+          );
+          return (
+            <View
+              key={diagnostic.id}
+              className="flex flex-row items-center gap-3 pr-4 border-b border-rim-subtle last:border-0"
+            >
+              {selectable ? (
+                <ButtonHost
+                  onClick={() => onSelect(diagnostic)}
+                  className="flex min-w-0 flex-1 flex-row items-start gap-3 px-4 py-2 text-left hover:bg-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+                >
+                  {content}
+                </ButtonHost>
+              ) : (
+                <View className="flex min-w-0 flex-1 flex-row items-start gap-3 px-4 py-2">
+                  {content}
+                </View>
+              )}
               {diagnostic.action && canStage && (
                 <Button
                   variant="ghost"

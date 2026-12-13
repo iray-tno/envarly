@@ -1,5 +1,5 @@
 import { Main, useCommandShortcut, View } from "@hozo/core";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { api } from "./api";
 import { AppHeader } from "./components/AppHeader/AppHeader";
 import { AppLoading } from "./components/AppLoading/AppLoading";
@@ -9,7 +9,7 @@ import { DetailPanel } from "./components/DetailPanel/DetailPanel";
 import { DiagnosticsPanel } from "./components/DiagnosticsPanel/DiagnosticsPanel";
 import { PathBanner } from "./components/PathBanner/PathBanner";
 import { RefreshBanner } from "./components/RefreshBanner/RefreshBanner";
-import { Sidebar } from "./components/Sidebar/Sidebar";
+import { Sidebar, type SidebarHandle } from "./components/Sidebar/Sidebar";
 import { SnapshotPanelDock } from "./components/SnapshotPanel/SnapshotPanelDock";
 import { ThemeContext } from "./context/ThemeContext";
 import { useUndo } from "./contexts/UndoContext";
@@ -51,6 +51,7 @@ export default function App() {
   const { t } = useI18n();
   const { theme, toggle: toggleTheme } = useTheme();
   const { vars, loading, error, refresh } = useEnvVars();
+  const sidebarRef = useRef<SidebarHandle>(null);
   const [selected, setSelected] = useState<EnvVar | null>(null);
   const [elevated, setElevated] = useState(false);
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -302,6 +303,12 @@ export default function App() {
           diagnostics={diagnostics}
           elevated={elevated}
           personalScopeLabel={selectedAccount?.username}
+          onSelect={(diagnostic) => {
+            const variable = effectiveVars.find(
+              (v) => v.scope === diagnostic.scope && v.name === diagnostic.name,
+            );
+            if (variable) sidebarRef.current?.reveal(variable);
+          }}
           onStageAction={handleDiagnosticAction}
         />
 
@@ -319,6 +326,7 @@ export default function App() {
 
         <Main className="flex flex-row flex-1 min-h-0 overflow-hidden">
           <Sidebar
+            ref={sidebarRef}
             vars={effectiveVars}
             selected={selected}
             onSelect={setSelected}

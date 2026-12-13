@@ -1,9 +1,10 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { StagedChange } from "../../hooks/useStaged";
 import type { EnvVar } from "../../types";
-import { Sidebar } from "./Sidebar";
+import { createRef, useState } from "react";
+import { Sidebar, type SidebarHandle } from "./Sidebar";
 
 const noStaged = new Map<string, StagedChange>();
 
@@ -37,6 +38,35 @@ describe("Sidebar", () => {
     for (const v of vars) {
       expect(screen.getByText(v.name)).toBeInTheDocument();
     }
+  });
+
+  it("reveals and focuses the requested scope even through active filters", async () => {
+    const ref = createRef<SidebarHandle>();
+    const target = makeVar("PATH", "System");
+    function Harness() {
+      const [selected, setSelected] = useState<EnvVar | null>(null);
+      return (
+        <Sidebar
+          ref={ref}
+          selected={selected}
+          onSelect={setSelected}
+          vars={[...vars, target]}
+          onCreateNew={vi.fn()}
+          loading={false}
+          staged={noStaged}
+          personalScope="User"
+        />
+      );
+    }
+    render(<Harness />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("radio", { name: /^user/i }));
+    await user.type(screen.getByPlaceholderText("Search variables..."), "JAVA");
+    act(() => ref.current?.reveal(target));
+    const button = screen.getByText("PATH").closest("button");
+    expect(button).toHaveAttribute("aria-current", "true");
+    expect(button).toHaveFocus();
+    expect(screen.getByRole("radio", { name: /^system/i })).toBeChecked();
   });
 
   it("filters by search query", async () => {
