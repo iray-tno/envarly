@@ -64,6 +64,17 @@
     "effective_env": "Effective env",
     "process_inspector": "Processes"
   },
+  "path_editor": {
+    "whitespace": "Some entries have leading or trailing spaces — remove them to avoid lookup failures",
+    "not_found": "Not found on disk",
+    "exists": "Exists",
+    "unknown": "Could not verify this path",
+    "add": "Add new path…",
+    "missing_one": "{{count}} path not found on disk",
+    "unresolved_one": "{{count}} unresolvable reference: {{refs}}",
+    "missing_other": "{{count}} paths not found on disk",
+    "unresolved_other": "{{count}} unresolvable references: {{refs}}"
+  },
   "path_banner": {
     "prefix": "Envarly is not in your {{scope}} PATH — add it to run",
     "suffix": "from a terminal.",

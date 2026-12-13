@@ -64,6 +64,17 @@
     "effective_env": "実効環境",
     "process_inspector": "プロセス"
   },
+  "path_editor": {
+    "whitespace": "前後に空白がある項目があります。検索に失敗することがあるため、空白を削除してください",
+    "not_found": "ディスク上に見つかりません",
+    "exists": "存在します",
+    "unknown": "パスを確認できませんでした",
+    "add": "新しいパスを追加…",
+    "missing_one": "ディスク上に見つからないパスが {{count}} 件あります",
+    "unresolved_one": "解決できない参照が {{count}} 件あります（{{refs}}）",
+    "missing_other": "ディスク上に見つからないパスが {{count}} 件あります",
+    "unresolved_other": "解決できない参照が {{count}} 件あります（{{refs}}）"
+  },
   "path_banner": {
     "prefix": "Envarly が {{scope}} の PATH に含まれていません — ターミナルから",
     "suffix": "コマンドを使うには追加してください。",

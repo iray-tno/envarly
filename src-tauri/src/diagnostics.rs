@@ -128,7 +128,7 @@ impl Diagnostic {
 
 /// What diagnostics need from the machine.
 pub trait DiagnosticsHost {
-    /// Whether a PATH entry or TEMP value (as stored, possibly with `%VAR%`)
+    /// Whether a PATH entry or TEMP value (possibly with remaining `%VAR%`)
     /// names an existing directory.
     fn path_exists(&self, raw: &str) -> bool;
     /// Expands the `%VAR%` references left after registry variables are
@@ -276,12 +276,19 @@ fn references(value: &str) -> Vec<String> {
 /// personal scope winning over System as Windows does. Names not in `vars`
 /// are left as they are.
 pub fn expand_with_vars(value: &str, vars: &[EnvVar]) -> String {
+    expand_for_scope(value, vars, &VarScope::User)
+}
+
+/// Resolve the displayed variables before asking Windows for remaining names.
+/// A personal override must not redirect a System PATH entry.
+pub fn expand_for_scope(value: &str, vars: &[EnvVar], scope: &VarScope) -> String {
     if !value.contains('%') {
         return value.to_string();
     }
     let lookup = |name: &str| {
         let wanted = upper(name);
         vars.iter()
+            .filter(|v| *scope != VarScope::System || v.scope == VarScope::System)
             .filter(|v| upper(&v.name) == wanted)
             .max_by_key(|v| is_personal(v))
             .map(|v| v.value.clone())
@@ -291,8 +298,8 @@ pub fn expand_with_vars(value: &str, vars: &[EnvVar]) -> String {
 
 /// A PATH entry as the duplicate checks compare it: expanded, trimmed,
 /// without a trailing slash, case-insensitive.
-pub fn path_key(entry: &str, vars: &[EnvVar], host: &dyn DiagnosticsHost) -> String {
-    let expanded = host.expand_remaining(&expand_with_vars(entry.trim(), vars));
+pub fn path_key(entry: &str, host: &dyn DiagnosticsHost) -> String {
+    let expanded = host.expand_remaining(entry.trim());
     expanded.trim().trim_end_matches(['\\', '/']).to_lowercase()
 }
 
@@ -463,12 +470,12 @@ fn cross_scope_duplicates(vars: &[EnvVar], host: &dyn DiagnosticsHost) -> Vec<Di
         .value
         .split(';')
         .filter(|entry| !entry.trim().is_empty())
-        .map(|entry| path_key(entry, vars, host))
+        .map(|entry| path_key(&expand_for_scope(entry, vars, &system.scope), host))
         .collect();
     let entries: Vec<&str> = personal.value.split(';').collect();
     let keys: Vec<String> = entries
         .iter()
-        .map(|entry| path_key(entry, vars, host))
+        .map(|entry| path_key(&expand_with_vars(entry, vars), host))
         .collect();
     let mut reported = HashSet::new();
     let mut result = Vec::new();
@@ -877,9 +884,13 @@ fn path_entry_problems(
         .split(';')
         .filter(|entry| !entry.trim().is_empty())
         .collect();
-    let keys: Vec<String> = entries
+    let targets: Vec<String> = entries
         .iter()
-        .map(|entry| path_key(entry, vars, host))
+        .map(|entry| expand_for_scope(entry.trim(), vars, &var.scope))
+        .collect();
+    let keys: Vec<String> = targets
+        .iter()
+        .map(|target| path_key(target, host))
         .collect();
 
     // Some System PATHs contain both the literal Windows directory and
@@ -922,8 +933,8 @@ fn path_entry_problems(
     }
 
     let mut checked = HashSet::new();
-    for (&entry, key) in entries.iter().zip(&keys) {
-        if !checked.insert(key) || host.path_exists(entry) {
+    for ((&entry, key), target) in entries.iter().zip(&keys).zip(&targets) {
+        if !checked.insert(key) || host.path_exists(target) {
             continue;
         }
         let remaining = entries
@@ -1188,6 +1199,30 @@ mod tests {
             found[0].action,
             set_value(r"%LOCALAPPDATA%\agy\bin;%TOOLS%\bin")
         );
+    }
+
+    #[test]
+    fn path_checks_use_displayed_values_and_keep_the_original_entry_for_fixes() {
+        let vars = [
+            system("GIT_HOME", r"D:\Git"),
+            user("GIT_HOME", r"D:\old"),
+            system_x("Path", r"%git_home%\bin"),
+            user_x("Path", r"%git_home%\bin;C:\keep"),
+        ];
+        let host = FakeHost {
+            missing: vec![r"%git_home%\bin", r"D:\old\bin"],
+            ..Default::default()
+        };
+        for view in [DiagnosticView::Panel, DiagnosticView::Doctor] {
+            let missing: Vec<_> = diagnose(view, &vars, &[], &host)
+                .into_iter()
+                .filter(|d| d.kind == DiagnosticKind::MissingPathEntry)
+                .collect();
+            assert_eq!(missing.len(), 1);
+            assert_eq!(missing[0].scope, VarScope::User);
+            assert_eq!(missing[0].detail.as_deref(), Some(r"%git_home%\bin"));
+            assert_eq!(missing[0].action, set_value(r"C:\keep"));
+        }
     }
 
     #[test]

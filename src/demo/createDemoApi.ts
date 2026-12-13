@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { EnvarlyApi, LaunchOptions } from "../api";
 import { inferEnvValueKind } from "../lib/envValueKind";
+import { expandWithVars } from "../lib/expand";
 import type {
   EnvSnapshot,
   EnvVar,
@@ -175,7 +176,11 @@ export function createDemoApi(
     diagnoseEnvironment: async (vars, unsupported) => {
       const candidates = vars.flatMap((variable) => {
         const upper = variable.name.toUpperCase();
-        if (upper === "PATH") return variable.value.split(";");
+        if (upper === "PATH") {
+          const visible =
+            variable.scope === "System" ? vars.filter((v) => v.scope === "System") : vars;
+          return variable.value.split(";").map((entry) => expandWithVars(entry.trim(), visible));
+        }
         if (upper === "TEMP" || upper === "TMP") return [variable.value];
         return [];
       });

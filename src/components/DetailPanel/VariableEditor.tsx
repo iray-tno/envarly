@@ -82,7 +82,9 @@ export function VariableEditor({
         rawValue={value}
         onChange={onChange}
         readOnly={readOnly}
-        allVars={allVars}
+        allVars={
+          variable.scope === "System" ? allVars.filter((v) => v.scope === "System") : allVars
+        }
         skipPathValidation={variable.name.toUpperCase() === "PATHEXT"}
         allowFolderBrowse={variable.name.toUpperCase() !== "PATHEXT"}
         onBeforeReorder={onBeforeReorder}
