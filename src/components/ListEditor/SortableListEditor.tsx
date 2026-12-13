@@ -14,6 +14,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { List, ListItem, Text, View } from "@hozo/core";
+import { useI18n } from "../../hooks/useI18n";
 import { cn } from "../../lib/cn";
 import { Button } from "../ui/Button";
 import { Icon } from "../ui/Icon";
@@ -23,8 +24,8 @@ import { useSortableListEditor } from "./useSortableListEditor";
 export interface ListEntry {
   id: string;
   value: string;
-  /** Optional: true = exists on disk, false = missing, null/undefined = unchecked */
-  exists?: boolean | null;
+  /** Optional: true = exists on disk, false = missing, unknown = check failed, null/undefined = unchecked */
+  exists?: boolean | "unknown" | null;
   /** Optional: the entry with %VAR% references expanded, when that differs from the value. */
   expanded?: string | null;
 }
@@ -63,6 +64,7 @@ function SortableRow({
   onMoveDown,
   reducedMotion,
 }: RowProps) {
+  const { t } = useI18n();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: entry.id,
     transition: reducedMotion
@@ -162,13 +164,18 @@ function SortableRow({
 
       {entry.exists !== undefined && (
         <View className="w-6 flex flex-row items-center justify-center shrink-0 text-xs">
+          {entry.exists === "unknown" && (
+            <span title={t("path_editor.unknown")}>
+              <Icon name="info" size={14} />
+            </span>
+          )}
           {entry.exists === false && (
-            <span title="Not found on disk">
+            <span title={t("path_editor.not_found")}>
               <Icon name="x" size={14} className="text-danger" />
             </span>
           )}
           {entry.exists === true && (
-            <span title="Exists">
+            <span title={t("path_editor.exists")}>
               <Icon name="check" size={14} className="text-success" />
             </span>
           )}

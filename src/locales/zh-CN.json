@@ -64,6 +64,17 @@
     "effective_env": "实际环境",
     "process_inspector": "进程"
   },
+  "path_editor": {
+    "whitespace": "部分条目的开头或结尾有空格，请删除这些空格以免查找失败",
+    "not_found": "在磁盘上未找到",
+    "exists": "已存在",
+    "unknown": "无法验证此路径",
+    "add": "添加新路径…",
+    "missing_one": "在磁盘上未找到 {{count}} 个路径",
+    "unresolved_one": "有 {{count}} 个无法解析的引用：{{refs}}",
+    "missing_other": "在磁盘上未找到 {{count}} 个路径",
+    "unresolved_other": "有 {{count}} 个无法解析的引用：{{refs}}"
+  },
   "path_banner": {
     "prefix": "Envarly 不在你的 {{scope}} PATH 中 — 如果要从终端使用",
     "suffix": "命令，请将其添加进去。",

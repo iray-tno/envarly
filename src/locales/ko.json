@@ -64,6 +64,17 @@
     "effective_env": "유효 환경",
     "process_inspector": "프로세스"
   },
+  "path_editor": {
+    "whitespace": "일부 항목의 앞뒤에 공백이 있습니다. 검색 오류를 방지하려면 공백을 제거하세요",
+    "not_found": "디스크에서 찾을 수 없음",
+    "exists": "존재함",
+    "unknown": "경로를 확인할 수 없습니다",
+    "add": "새 경로 추가…",
+    "missing_one": "디스크에서 경로 {{count}}개를 찾을 수 없습니다",
+    "unresolved_one": "확인할 수 없는 참조 {{count}}개: {{refs}}",
+    "missing_other": "디스크에서 경로 {{count}}개를 찾을 수 없습니다",
+    "unresolved_other": "확인할 수 없는 참조 {{count}}개: {{refs}}"
+  },
   "path_banner": {
     "prefix": "Envarly가 {{scope}} PATH에 없습니다 — 터미널에서",
     "suffix": "명령을 실행하려면 추가하세요.",

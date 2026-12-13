@@ -64,6 +64,17 @@
     "effective_env": "Môi trường hiệu lực",
     "process_inspector": "Tiến trình"
   },
+  "path_editor": {
+    "whitespace": "Một số mục có khoảng trắng ở đầu hoặc cuối. Hãy xóa chúng để tránh lỗi tìm kiếm",
+    "not_found": "Không tìm thấy trên đĩa",
+    "exists": "Tồn tại",
+    "unknown": "Không thể xác minh đường dẫn này",
+    "add": "Thêm đường dẫn mới…",
+    "missing_one": "Không tìm thấy {{count}} đường dẫn trên đĩa",
+    "unresolved_one": "Không thể phân giải {{count}} tham chiếu: {{refs}}",
+    "missing_other": "Không tìm thấy {{count}} đường dẫn trên đĩa",
+    "unresolved_other": "Không thể phân giải {{count}} tham chiếu: {{refs}}"
+  },
   "path_banner": {
     "prefix": "Envarly chưa có trong PATH ({{scope}}) — để chạy lệnh",
     "suffix": "từ terminal, hãy thêm vào.",

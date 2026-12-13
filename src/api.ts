@@ -42,7 +42,7 @@ export interface EnvarlyApi {
   listSnapshots: () => Promise<SnapshotMeta[]>;
   renameSnapshot: (id: string, label: string) => Promise<SnapshotMeta>;
   deleteSnapshot: (id: string) => Promise<void>;
-  validatePaths: (paths: string[]) => Promise<boolean[]>;
+  validatePaths: (paths: string[]) => Promise<(boolean | null)[]>;
   /** Diagnoses `vars` in the backend. `pathExists` replaces the filesystem
    * check, keyed by trimmed PATH entry or TEMP value (demo mode only). */
   diagnoseEnvironment: (
@@ -113,7 +113,7 @@ const normalApi: EnvarlyApi = {
   listSnapshots: () => invoke<SnapshotMeta[]>("list_snapshots"),
   renameSnapshot: (id, label) => invoke<SnapshotMeta>("rename_snapshot", { id, label }),
   deleteSnapshot: (id) => invoke<void>("delete_snapshot", { id }),
-  validatePaths: (paths) => invoke<boolean[]>("validate_paths", { paths }),
+  validatePaths: (paths) => invoke<(boolean | null)[]>("validate_paths", { paths }),
   diagnoseEnvironment: (vars, unsupported, pathExists) =>
     invoke<EnvironmentDiagnostic[]>("diagnose_environment", {
       vars,

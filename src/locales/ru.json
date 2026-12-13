@@ -72,6 +72,21 @@
     "effective_env": "Итоговая среда",
     "process_inspector": "Процессы"
   },
+  "path_editor": {
+    "whitespace": "В начале или конце некоторых записей есть пробелы. Удалите их, чтобы избежать ошибок поиска",
+    "not_found": "Не найдено на диске",
+    "exists": "Существует",
+    "unknown": "Не удалось проверить путь",
+    "add": "Добавить путь…",
+    "missing_one": "На диске не найден {{count}} путь",
+    "unresolved_one": "Не удалось разрешить {{count}} ссылку: {{refs}}",
+    "missing_few": "На диске не найдено {{count}} пути",
+    "unresolved_few": "Не удалось разрешить {{count}} ссылки: {{refs}}",
+    "missing_many": "На диске не найдено {{count}} путей",
+    "unresolved_many": "Не удалось разрешить {{count}} ссылок: {{refs}}",
+    "missing_other": "На диске не найдено {{count}} пути",
+    "unresolved_other": "Не удалось разрешить {{count}} ссылки: {{refs}}"
+  },
   "path_banner": {
     "prefix": "Envarly отсутствует в PATH ({{scope}}) — чтобы запускать",
     "suffix": "из терминала, добавьте её туда.",

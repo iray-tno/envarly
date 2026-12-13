@@ -3,6 +3,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../../api";
+import i18n from "../../i18n";
+import zhCN from "../../locales/zh-CN.json";
 import type { EnvVar } from "../../types";
 import { applyValidation, PathEditor } from "./PathEditor";
 
@@ -28,6 +30,29 @@ describe("PathEditor", () => {
     vi.clearAllMocks();
     vi.mocked(api.validatePaths).mockResolvedValue([true, false, true]);
     vi.mocked(open).mockResolvedValue(null);
+  });
+
+  it("localizes path validation and row status in Simplified Chinese", async () => {
+    const language = i18n.language;
+    i18n.addResourceBundle("zh-CN", "translation", zhCN);
+    await i18n.changeLanguage("zh-CN");
+    try {
+      render(<PathEditor rawValue={RAW} onChange={vi.fn()} />);
+      expect(await screen.findByText("在磁盘上未找到 1 个路径")).toBeInTheDocument();
+      expect(screen.getByTitle("在磁盘上未找到")).toBeInTheDocument();
+      expect(screen.getAllByTitle("已存在")).toHaveLength(2);
+    } finally {
+      await i18n.changeLanguage(language);
+    }
+  });
+
+  it("keeps inconclusive checks separate from missing paths without retrying in a loop", async () => {
+    vi.mocked(api.validatePaths).mockResolvedValue([null]);
+    render(<PathEditor rawValue={A} onChange={vi.fn()} />);
+    expect(await screen.findByTitle("Could not verify this path")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.queryByTitle("Exists")).not.toBeInTheDocument();
+    expect(api.validatePaths).toHaveBeenCalledTimes(1);
   });
 
   it("renders each path entry", () => {

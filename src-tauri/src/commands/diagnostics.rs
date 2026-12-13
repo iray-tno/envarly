@@ -1,4 +1,4 @@
-use crate::commands::path::{clean_path, dir_exists, expand_env_vars};
+use crate::commands::path::{expand_env_vars, path_status};
 use crate::diagnostics::{self, Diagnostic, DiagnosticsHost};
 use crate::model::{EnvVar, UnsupportedEnvValue};
 use std::collections::HashMap;
@@ -8,7 +8,8 @@ pub(crate) struct SystemHost;
 
 impl DiagnosticsHost for SystemHost {
     fn path_exists(&self, raw: &str) -> bool {
-        dir_exists(&expand_env_vars(clean_path(raw)))
+        // Do not suggest removing an entry that Windows could not verify.
+        path_status(raw) != Some(false)
     }
     fn expand_remaining(&self, value: &str) -> String {
         expand_env_vars(value)

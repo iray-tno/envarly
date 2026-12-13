@@ -2,6 +2,7 @@ import { View } from "@hozo/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../api";
+import { useI18n } from "../../hooks/useI18n";
 import { expandWithVars } from "../../lib/expand";
 import { lintPathValue } from "../../lib/lint";
 import type { EnvVar } from "../../types";
@@ -20,9 +21,9 @@ export type PathEntry = ListEntry;
 export function applyValidation(
   entries: ListEntry[],
   paths: string[],
-  results: boolean[],
+  results: (boolean | null)[],
 ): ListEntry[] {
-  const byPath = new Map(paths.map((path, i) => [path, results[i] ?? null]));
+  const byPath = new Map(paths.map((path, i) => [path, results[i] ?? ("unknown" as const)]));
   return entries.map((e) => (byPath.has(e.value) ? { ...e, exists: byPath.get(e.value) } : e));
 }
 
@@ -49,6 +50,7 @@ export function PathEditor({
   allowFolderBrowse = true,
   onBeforeReorder,
 }: Props) {
+  const { t } = useI18n();
   const [entries, setEntries] = useState<ListEntry[]>([]);
   // Linting operates on `lintedValue`, updated on blur or when external changes occur while unfocused.
   const [lintedValue, setLintedValue] = useState(rawValue);
@@ -202,7 +204,7 @@ export function PathEditor({
           className="px-2 py-2 rounded border border-warn/30 bg-warn/10 text-warn text-xs"
           role="alert"
         >
-          Some entries have leading or trailing spaces — remove them to avoid lookup failures
+          {t("path_editor.whitespace")}
         </View>
       )}
       {unresolvedRefs.length > 0 && (
@@ -210,9 +212,10 @@ export function PathEditor({
           className="px-2 py-2 rounded border border-warn/30 bg-warn/10 text-warn text-xs"
           role="alert"
         >
-          {unresolvedRefs.length} unresolvable{" "}
-          {unresolvedRefs.length === 1 ? "reference" : "references"}:{" "}
-          {unresolvedRefs.map((v) => `%${v}%`).join(", ")}
+          {t("path_editor.unresolved", {
+            count: unresolvedRefs.length,
+            refs: unresolvedRefs.map((v) => `%${v}%`).join(", "),
+          })}
         </View>
       )}
       {invalidCount > 0 && (
@@ -220,7 +223,7 @@ export function PathEditor({
           className="px-2 py-2 rounded border border-warn/30 bg-warn/10 text-warn text-xs"
           role="alert"
         >
-          {invalidCount} path{invalidCount > 1 ? "s" : ""} not found on disk
+          {t("path_editor.missing", { count: invalidCount })}
         </View>
       )}
       <SortableListEditor
@@ -232,7 +235,7 @@ export function PathEditor({
         onBrowseNewEntry={readOnly || !allowFolderBrowse ? undefined : handleBrowseNewEntry}
         onOpenEntry={skipPathValidation || !allowFolderBrowse ? undefined : handleOpenEntry}
         readOnly={readOnly}
-        addPlaceholder="Add new path…"
+        addPlaceholder={t("path_editor.add")}
       />
     </fieldset>
   );
