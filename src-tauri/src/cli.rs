@@ -525,6 +525,7 @@ fn execute(command: Command) -> Result<(), crate::error::EnvarlyError> {
             let vars = env_store::read_all()?;
             let unsupported = env_store::read_unsupported_values()?;
             let found = diagnostics::diagnose(
+                diagnostics::DiagnosticView::Doctor,
                 &vars,
                 &unsupported,
                 &crate::commands::diagnostics::SystemHost,

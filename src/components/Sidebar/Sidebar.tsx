@@ -1,5 +1,14 @@
 import { Aside, List, Paragraph, Text, View } from "@hozo/core";
-import { useCallback, useId, useMemo, useRef, useState } from "react";
+import {
+  type Ref,
+  useCallback,
+  useId,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useI18n } from "../../hooks/useI18n";
 import { useResizableWidth } from "../../hooks/useResizableWidth";
 import type { StagedChange } from "../../hooks/useStaged";
@@ -23,7 +32,12 @@ const SIDEBAR_WIDTH = {
   max: 480,
 } as const;
 
+export interface SidebarHandle {
+  reveal: (variable: EnvVar) => void;
+}
+
 interface Props {
+  ref?: Ref<SidebarHandle>;
   vars: EnvVar[];
   selected: EnvVar | null;
   onSelect: (v: EnvVar) => void;
@@ -43,6 +57,7 @@ type ScopeFilter = "All" | VarScope;
 type SortOrder = "name-asc" | "name-desc" | "scope" | "staged";
 
 export function Sidebar({
+  ref,
   vars,
   selected,
   onSelect,
@@ -60,6 +75,30 @@ export function Sidebar({
   const [scopeFilter, setScopeFilter] = useState<ScopeFilter>("All");
   const [secretsOnly, setSecretsOnly] = useState(false);
   const itemRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const [revealKey, setRevealKey] = useState<string | null>(null);
+
+  useImperativeHandle(ref, () => ({
+    reveal(variable) {
+      const { name, scope, value } = variable;
+      const query = search.toLowerCase();
+      if (!name.toLowerCase().includes(query) && !value.toLowerCase().includes(query))
+        setSearch("");
+      if (scopeFilter !== "All" && scopeFilter !== scope) setScopeFilter(scope);
+      if (!resolveSecret(name, value)) setSecretsOnly(false);
+      onSelect(variable);
+      setRevealKey(stagedKey(name, scope));
+    },
+  }));
+
+  // Wait for any filter changes to mount the row before moving focus.
+  useLayoutEffect(() => {
+    if (!revealKey) return;
+    const row = itemRefs.current.get(revealKey);
+    row?.focus({ preventScroll: true });
+    row?.scrollIntoView?.({ block: "nearest" });
+    setRevealKey(null);
+  }, [revealKey]);
+
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 

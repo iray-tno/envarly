@@ -702,9 +702,16 @@ fn sort_diagnostics(diagnostics: &mut [Diagnostic]) {
     });
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum DiagnosticView {
+    Panel,
+    Doctor,
+}
+
 /// Every problem found in `vars` (one personal scope plus System), sorted
 /// most severe first, then by scope and name.
 pub fn diagnose(
+    view: DiagnosticView,
     vars: &[EnvVar],
     unsupported: &[UnsupportedEnvValue],
     host: &dyn DiagnosticsHost,
@@ -803,7 +810,7 @@ pub fn diagnose(
         }
 
         if upper_name == "PATH" {
-            diagnostics.extend(path_entry_problems(var, vars, host));
+            diagnostics.extend(path_entry_problems(var, vars, host, view));
         }
 
         if (upper_name == "TEMP" || upper_name == "TMP") && !host.path_exists(&var.value) {
@@ -842,11 +849,27 @@ pub fn diagnose(
     diagnostics
 }
 
+fn is_windows_path_alias(entry: &str) -> bool {
+    let normalized = entry
+        .trim()
+        .trim_end_matches(['\\', '/'])
+        .to_ascii_lowercase();
+    matches!(
+        normalized.as_str(),
+        r"%systemroot%"
+            | r"%systemroot%\system32"
+            | r"%systemroot%\system32\wbem"
+            | r"%systemroot%\system32\windowspowershell\v1.0"
+            | r"%systemroot%\system32\openssh"
+    )
+}
+
 /// Duplicate and missing entries within one PATH variable.
 fn path_entry_problems(
     var: &EnvVar,
     vars: &[EnvVar],
     host: &dyn DiagnosticsHost,
+    view: DiagnosticView,
 ) -> Vec<Diagnostic> {
     let mut result = Vec::new();
     let entries: Vec<&str> = var
@@ -859,11 +882,23 @@ fn path_entry_problems(
         .map(|entry| path_key(entry, vars, host))
         .collect();
 
+    // Some System PATHs contain both the literal Windows directory and
+    // its %SystemRoot% spelling. In the panel, keep one of each spelling
+    // even when staging cleanup of an unrelated duplicate. Doctor remains exhaustive.
+    let mut literal_paths = HashSet::new();
+    if view == DiagnosticView::Panel && var.scope == VarScope::System {
+        for (entry, key) in entries.iter().zip(&keys) {
+            if !entry.contains('%') {
+                literal_paths.insert(key);
+            }
+        }
+    }
     let mut seen = HashSet::new();
     let mut deduplicated = Vec::new();
     let mut duplicates: Vec<&str> = Vec::new();
     for (&entry, key) in entries.iter().zip(&keys) {
-        if seen.insert(key) {
+        let windows_alias = literal_paths.contains(key) && is_windows_path_alias(entry);
+        if seen.insert((key, windows_alias)) {
             deduplicated.push(entry);
         } else if !duplicates.contains(&entry) {
             duplicates.push(entry);
@@ -1006,7 +1041,7 @@ mod tests {
     }
 
     fn run(vars: &[EnvVar]) -> Vec<Diagnostic> {
-        diagnose(vars, &[], &FakeHost::default())
+        diagnose(DiagnosticView::Doctor, vars, &[], &FakeHost::default())
     }
     fn of_kind(vars: &[EnvVar], kind: DiagnosticKind) -> Vec<Diagnostic> {
         run(vars).into_iter().filter(|d| d.kind == kind).collect()
@@ -1070,7 +1105,12 @@ mod tests {
             scope: VarScope::User,
             registry_type: "REG_BINARY".into(),
         }];
-        let found = diagnose(&[user("OK", "value")], &unsupported, &FakeHost::default());
+        let found = diagnose(
+            DiagnosticView::Doctor,
+            &[user("OK", "value")],
+            &unsupported,
+            &FakeHost::default(),
+        );
         assert_eq!(found.len(), 1);
         assert_eq!(found[0].kind, DiagnosticKind::UnsupportedRegistryType);
         assert_eq!(found[0].name, "BINARY");
@@ -1088,6 +1128,40 @@ mod tests {
     }
 
     #[test]
+    fn panel_preserves_windows_alias_pairs_when_cleaning_other_duplicates() {
+        let host = FakeHost {
+            builtins: HashMap::from([("SYSTEMROOT", r"D:\Win")]),
+            ..Default::default()
+        };
+        let pairs = r"D:\Win;%SystemRoot%;%SYSTEMROOT%\system32\;d:\win\System32;D:\Win\System32\Wbem;%SystemRoot%\system32\wbem;D:\Win\System32\OpenSSH;%SystemRoot%\system32\openssh;D:\Win\System32\WindowsPowerShell\v1.0;%SystemRoot%\system32\WindowsPowerShell\v1.0\";
+        let duplicates = |view, var| {
+            diagnose(view, &[var], &[], &host)
+                .into_iter()
+                .filter(|d| d.kind == DiagnosticKind::DuplicatePathEntry)
+                .collect::<Vec<_>>()
+        };
+        let panel = DiagnosticView::Panel;
+        assert!(duplicates(panel, system_x("Path", pairs)).is_empty());
+        assert_eq!(
+            duplicates(DiagnosticView::Doctor, system_x("Path", pairs)).len(),
+            5
+        );
+        assert_eq!(duplicates(panel, user_x("Path", pairs)).len(), 5);
+        let path = format!(r"{pairs};C:\tools;c:\TOOLS;%SystemRoot%\system32");
+        let found = duplicates(panel, system_x("Path", &path));
+        assert_eq!(found.len(), 2);
+        assert_eq!(found[0].action, set_value(&format!(r"{pairs};C:\tools")));
+        assert_eq!(
+            duplicates(
+                panel,
+                system_x("Path", r"D:\Win\custom;%SystemRoot%\custom")
+            )
+            .len(),
+            1
+        );
+    }
+
+    #[test]
     fn duplicate_path_entries_compare_expanded() {
         let host = FakeHost {
             builtins: HashMap::from([("LOCALAPPDATA", r"C:\Users\me\AppData\Local")]),
@@ -1100,7 +1174,7 @@ mod tests {
                 r"%LOCALAPPDATA%\agy\bin;%TOOLS%\bin;C:\Users\me\AppData\Local\agy\bin\;d:\TOOLS\bin",
             ),
         ];
-        let found: Vec<_> = diagnose(&vars, &[], &host)
+        let found: Vec<_> = diagnose(DiagnosticView::Doctor, &vars, &[], &host)
             .into_iter()
             .filter(|d| d.kind == DiagnosticKind::DuplicatePathEntry)
             .collect();
@@ -1126,7 +1200,7 @@ mod tests {
             user_x("Path", r"C:\Windows;C:\missing"),
             user_x("TEMP", r"C:\missing-temp"),
         ];
-        let found = diagnose(&vars, &[], &host);
+        let found = diagnose(DiagnosticView::Doctor, &vars, &[], &host);
         let missing: Vec<_> = found
             .iter()
             .filter(|d| d.kind == DiagnosticKind::MissingPathEntry)
