@@ -3,6 +3,7 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { useLayoutEffect, useRef, useState } from "react";
 import { api } from "../../api";
 import { useI18n } from "../../hooks/useI18n";
+import type { ThemePreference } from "../../hooks/useTheme";
 import type { LocalAccount, UpdateInfo } from "../../types";
 import { Button } from "../ui/Button";
 import { Dropdown } from "../ui/Dropdown";
@@ -15,7 +16,7 @@ interface AppHeaderProps {
   diffCount: number;
   elevated: boolean;
   snapshotsOpen: boolean;
-  theme: "dark" | "light";
+  theme: ThemePreference;
   onRefresh: () => void;
   onApplyStaged: () => void;
   onShowChanges: () => void;
@@ -25,7 +26,7 @@ interface AppHeaderProps {
   onProfiles: () => void;
   onProcessInspector: () => void;
   onToggleSnapshots: () => void;
-  onToggleTheme: () => void;
+  onThemeChange: (mode: ThemePreference) => void;
   onLicenses: () => void;
   onOpenPalette: () => void;
   updateInfo: UpdateInfo | null;
@@ -51,7 +52,7 @@ export function AppHeader({
   onProfiles,
   onProcessInspector,
   onToggleSnapshots,
-  onToggleTheme,
+  onThemeChange,
   onLicenses,
   onOpenPalette,
   updateInfo,
@@ -79,14 +80,33 @@ export function AppHeader({
 
   const layout = useHeaderLayout();
 
-  // "full": every action sits in the header itself. "compact": the secondary
-  // actions collapse into the "more options" menu. "minimal": so do the
-  // palette hint and the update notice, and "Run as administrator" keeps only
-  // its icon, for narrow windows with many optional buttons showing.
+  const actions = [
+    { label: "header.import_export", run: onImportExport },
+    { label: "header.check_command", run: onCheckCommand },
+    { label: "profiles.menu", run: onProfiles },
+    { label: "header.effective_env", run: onEffectiveEnv },
+    { label: "header.process_inspector", run: onProcessInspector },
+  ];
+  const themePicker = (
+    <Select
+      aria-label={t("header.theme")}
+      title={t("header.theme")}
+      value={theme}
+      options={(["system", "light", "dark"] as const).map((value) => ({
+        value,
+        label: t(`header.theme_${value}`),
+      }))}
+      onValueChange={onThemeChange}
+      density="compact"
+      className="text-xs"
+    />
+  );
+
   // `measuring`: an invisible copy, which must not duplicate test IDs.
   const row = (level: HeaderLevel, measuring = false) => {
     const inline = level === "full";
     const minimal = level === "minimal";
+    const count = typeof level === "number" ? level : inline ? actions.length : 0;
     return (
       <>
         <View
@@ -123,24 +143,17 @@ export function AppHeader({
             {t("header.snapshots")}
           </Button>
 
-          {inline && (
-            <View className="shrink flex flex-row items-center gap-1">
-              <Button variant="ghost" size="sm" onClick={onImportExport}>
-                {t("header.import_export")}
-              </Button>
-
-              <Button variant="ghost" size="sm" onClick={onCheckCommand}>
-                {t("header.check_command")}
-              </Button>
-
-              <Button variant="ghost" size="sm" onClick={onProfiles}>
-                {t("profiles.menu")}
-              </Button>
-
-              <Button variant="ghost" size="sm" onClick={onEffectiveEnv}>
-                {t("header.effective_env")}
-              </Button>
-            </View>
+          {count > 0 && (
+            <div
+              ref={measuring ? layout.actionsRef : undefined}
+              className="flex flex-row items-center gap-1"
+            >
+              {actions.slice(0, count).map(({ label, run }) => (
+                <Button key={label} variant="ghost" size="sm" onClick={run}>
+                  {t(label)}
+                </Button>
+              ))}
+            </div>
           )}
         </View>
 
@@ -215,14 +228,10 @@ export function AppHeader({
                   className="text-xs"
                 />
               </View>
-              <Button
-                variant="ghost"
-                size="xs"
-                icon={theme === "dark" ? "sun" : "moon"}
-                onClick={onToggleTheme}
-                aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-                title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-              />
+              <View className="flex-row items-center gap-1 text-xs text-dim">
+                <Text>{t("header.theme")}</Text>
+                {themePicker}
+              </View>
               <Button
                 variant="ghost"
                 size="xs"
@@ -282,36 +291,15 @@ export function AppHeader({
                     />
                   </View>
                 )}
-                <HozoButton
-                  onPress={onImportExport}
-                  className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg"
-                >
-                  {t("header.import_export")}
-                </HozoButton>
-                <HozoButton
-                  onPress={onCheckCommand}
-                  className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg"
-                >
-                  {t("header.check_command")}
-                </HozoButton>
-                <HozoButton
-                  onPress={onEffectiveEnv}
-                  className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg"
-                >
-                  {t("header.effective_env")}
-                </HozoButton>
-                <HozoButton
-                  onPress={onProfiles}
-                  className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg"
-                >
-                  {t("profiles.menu")}
-                </HozoButton>
-                <HozoButton
-                  onPress={onProcessInspector}
-                  className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg"
-                >
-                  {t("header.process_inspector")}
-                </HozoButton>
+                {actions.slice(count).map(({ label, run }) => (
+                  <HozoButton
+                    key={label}
+                    onPress={run}
+                    className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg"
+                  >
+                    {t(label)}
+                  </HozoButton>
+                ))}
                 <View className="flex-row shrink flex items-center gap-2 px-2 py-1.5">
                   <Icon name="globe" size={14} className="text-dim shrink-0" />
                   <Select
@@ -324,13 +312,10 @@ export function AppHeader({
                     className="w-full"
                   />
                 </View>
-                <HozoButton
-                  onPress={onToggleTheme}
-                  className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg"
-                >
-                  <Icon name={theme === "dark" ? "sun" : "moon"} size={14} />
-                  {theme === "dark" ? t("header.light_mode") : t("header.dark_mode")}
-                </HozoButton>
+                <View className="flex-row items-center justify-between gap-2 px-2 py-1.5">
+                  <Text className="text-sm text-muted">{t("header.theme")}</Text>
+                  {themePicker}
+                </View>
                 <HozoButton
                   onPress={() => openUrl("https://github.com/iray-tno/envarly")}
                   className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg"
@@ -371,40 +356,51 @@ export function AppHeader({
           {row("full", true)}
         </div>
         <div ref={layout.compactRef} className={MEASURE_ROW}>
-          {row("compact", true)}
+          {row(0, true)}
         </div>
       </div>
     </Header>
   );
 }
 
-type HeaderLevel = "full" | "compact" | "minimal";
+// A number is the count of priority actions that fit alongside the overflow menu.
+type HeaderLevel = "full" | number | "minimal";
 
 const MEASURE_ROW = "absolute left-0 top-0 flex h-full w-max flex-row items-center gap-2 px-5";
 
-/** The widest layout whose measured width (`fullRef`, `compactRef`) fits in
- * the header (`boxRef`); "minimal" when neither does. */
 function useHeaderLayout() {
   const boxRef = useRef<HTMLDivElement>(null);
   const fullRef = useRef<HTMLDivElement>(null);
   const compactRef = useRef<HTMLDivElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
   const [level, setLevel] = useState<HeaderLevel>("full");
 
   useLayoutEffect(() => {
     const [box, full, compact] = [boxRef.current, fullRef.current, compactRef.current];
-    if (!box || !full || !compact) return;
+    const actions = actionsRef.current;
+    if (!box || !full || !compact || !actions) return;
+    const buttons = [...actions.querySelectorAll("button")];
     const measure = () => {
-      const room = box.clientWidth;
-      setLevel(
-        full.offsetWidth <= room ? "full" : compact.offsetWidth <= room ? "compact" : "minimal",
-      );
+      const room = box.getBoundingClientRect().width;
+      if (full.getBoundingClientRect().width <= room) return setLevel("full");
+      const spare = room - compact.getBoundingClientRect().width;
+      if (spare < 0) return setLevel("minimal");
+      // The compact row already reserves the menu. Measure each prefix of
+      // actions in the full row, including the gap after Snapshots.
+      const start =
+        actions.getBoundingClientRect().left -
+        Number.parseFloat(getComputedStyle(actions).columnGap);
+      const count = buttons.filter(
+        (button) => button.getBoundingClientRect().right - start <= spare,
+      ).length;
+      setLevel(count);
     };
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
-    for (const el of [box, full, compact]) observer.observe(el);
+    for (const el of [box, full, compact, ...buttons]) observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
-  return { level, boxRef, fullRef, compactRef };
+  return { level, boxRef, fullRef, compactRef, actionsRef };
 }

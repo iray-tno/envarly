@@ -49,7 +49,7 @@ type Dialog =
 
 export default function App() {
   const { t } = useI18n();
-  const { theme, toggle: toggleTheme } = useTheme();
+  const { theme, preference, setPreference } = useTheme();
   const { vars, loading, error, refresh } = useEnvVars();
   const sidebarRef = useRef<SidebarHandle>(null);
   const [selected, setSelected] = useState<EnvVar | null>(null);
@@ -218,7 +218,7 @@ export default function App() {
           diffCount: diffEntries.length,
           elevated,
           snapshotsOpen,
-          theme,
+          theme: preference,
           accounts,
           selectedAccount,
           onNewVar: () => setDialog("newvar"),
@@ -232,7 +232,7 @@ export default function App() {
           onProfiles: () => setDialog("profiles"),
           onProcessInspector: () => setDialog("processes"),
           onToggleSnapshots: () => setSnapshotsOpen((o) => !o),
-          onToggleTheme: toggleTheme,
+          onThemeChange: setPreference,
           onLicenses: () => setDialog("licenses"),
           onRestartAsAdmin: () => api.restartAsAdmin(),
           onSelectAccount: handleSelectAccount,
@@ -259,7 +259,7 @@ export default function App() {
           diffCount={diffEntries.length}
           elevated={elevated}
           snapshotsOpen={snapshotsOpen}
-          theme={theme}
+          theme={preference}
           onRefresh={handleRefresh}
           onApplyStaged={() => setDialog("staged")}
           onShowChanges={() => setDialog("changes")}
@@ -269,7 +269,7 @@ export default function App() {
           onProfiles={() => setDialog("profiles")}
           onProcessInspector={() => setDialog("processes")}
           onToggleSnapshots={() => setSnapshotsOpen((o) => !o)}
-          onToggleTheme={toggleTheme}
+          onThemeChange={setPreference}
           onLicenses={() => setDialog("licenses")}
           onOpenPalette={() => setPaletteOpen(true)}
           updateInfo={updateInfo}

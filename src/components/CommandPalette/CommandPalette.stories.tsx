@@ -53,7 +53,7 @@ const context: PaletteContext = {
   onProcessInspector: fn(),
   onEffectiveEnv: fn(),
   onToggleSnapshots: fn(),
-  onToggleTheme: fn(),
+  onThemeChange: fn(),
   onLicenses: fn(),
   onRestartAsAdmin: fn(),
   onSelectAccount: fn(),
