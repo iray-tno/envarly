@@ -1,4 +1,4 @@
-import { List, Paragraph, Text, View } from "@hozo/core";
+import { List, ListItem, Paragraph, Text, View } from "@hozo/core";
 import { useState } from "react";
 import { api } from "../../api";
 import { useI18n } from "../../hooks/useI18n";
@@ -92,8 +92,8 @@ function CheckCommandResultView({ result }: { result: CheckCommandResult }) {
       </List>
 
       {result.fullPathStatus && (
-        <div
-          data-testid="check-command-full-path-status"
+        <View
+          testID="check-command-full-path-status"
           data-status={result.fullPathStatus.status}
           className={
             "text-xs px-3 py-2 rounded border " +
@@ -116,7 +116,7 @@ function CheckCommandResultView({ result }: { result: CheckCommandResult }) {
               file: result.hits[0].matchedFile,
               name: result.queriedName,
             })}
-        </div>
+        </View>
       )}
     </View>
   );
@@ -125,10 +125,10 @@ function CheckCommandResultView({ result }: { result: CheckCommandResult }) {
 function HitRow({ hit, isActive }: { hit: CommandHit; isActive: boolean }) {
   const { t } = useI18n();
   return (
-    <li
-      data-testid="check-command-hit"
+    <ListItem
+      testID="check-command-hit"
       data-status={isActive ? "active" : "shadowed"}
-      className="flex items-center gap-2 px-3 py-2 rounded border border-rim bg-panel text-sm"
+      className="flex flex-row items-center gap-2 px-3 py-2 rounded border border-rim bg-panel text-sm"
     >
       <Icon
         name={isActive ? "check" : "warning"}
@@ -144,6 +144,6 @@ function HitRow({ hit, isActive }: { hit: CommandHit; isActive: boolean }) {
         </Text>
         <Badge variant={hit.source === "User" ? "user" : "system"}>{hit.source}</Badge>
       </Text>
-    </li>
+    </ListItem>
   );
 }

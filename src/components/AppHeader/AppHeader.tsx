@@ -144,7 +144,7 @@ export function AppHeader({
           </Button>
 
           {count > 0 && (
-            <div
+            <View
               ref={measuring ? layout.actionsRef : undefined}
               className="flex flex-row items-center gap-1"
             >
@@ -153,7 +153,7 @@ export function AppHeader({
                   {t(label)}
                 </Button>
               ))}
-            </div>
+            </View>
           )}
         </View>
 
@@ -345,19 +345,20 @@ export function AppHeader({
       {row(layout.level)}
       {/* The full and compact layouts, invisible and inert, to measure the width
           each needs: it depends on the locale and on which optional buttons are
-          showing, so no fixed breakpoint fits every case (#316). */}
+          showing, so no fixed breakpoint fits every case (#316). A plain div,
+          because Hozo's View takes no `inert` (iray-tno/hozo#2783). */}
       <div
         ref={layout.boxRef}
         aria-hidden="true"
         inert
         className="pointer-events-none invisible absolute inset-0 overflow-hidden"
       >
-        <div ref={layout.fullRef} className={MEASURE_ROW}>
+        <View ref={layout.fullRef} className={MEASURE_ROW}>
           {row("full", true)}
-        </div>
-        <div ref={layout.compactRef} className={MEASURE_ROW}>
+        </View>
+        <View ref={layout.compactRef} className={MEASURE_ROW}>
           {row(0, true)}
-        </div>
+        </View>
       </div>
     </Header>
   );

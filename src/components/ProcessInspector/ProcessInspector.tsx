@@ -1,14 +1,14 @@
-import { List, Paragraph, Text, View } from "@hozo/core";
+import { List, ListItem, Paragraph, Text, View } from "@hozo/core";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../../api";
 import { useI18n } from "../../hooks/useI18n";
 import { resolveSecret } from "../../lib/secrets";
 import type { ProcessEnvDiff, ProcessInfo, StaleProcessVar } from "../../types";
-import { RevealToggle, SecretBadge } from "../ValueDiff/EntrySecret";
+import { ButtonHost } from "../ui/Button";
 import { Icon } from "../ui/Icon";
 import { IconButton } from "../ui/IconButton";
 import { TextInput } from "../ui/TextInput";
-import { ButtonHost } from "../ui/Button";
+import { RevealToggle, SecretBadge } from "../ValueDiff/EntrySecret";
 
 const MASK = "••••••••";
 
@@ -94,7 +94,7 @@ export function ProcessInspector() {
           )}
           <List className="flex flex-col">
             {visible.map((p) => (
-              <li key={p.pid}>
+              <ListItem key={p.pid}>
                 <ButtonHost
                   data-testid="process-row"
                   aria-current={selected?.pid === p.pid ? "true" : undefined}
@@ -107,7 +107,7 @@ export function ProcessInspector() {
                   <Text className="truncate">{p.name}</Text>
                   <Text className="ml-auto shrink-0 font-mono text-[10px] text-dim">{p.pid}</Text>
                 </ButtonHost>
-              </li>
+              </ListItem>
             ))}
           </List>
         </View>
@@ -244,7 +244,7 @@ function StaleRow({ stale }: { stale: StaleProcessVar }) {
   const show = (v: string) => (secret.masked && v ? MASK : v);
   const entries = !secret.masked ? stale.entries : undefined;
   return (
-    <li data-testid="process-stale" data-name={stale.name} className={rowCls}>
+    <ListItem testID="process-stale" data-name={stale.name} className={rowCls}>
       <NameLine name={stale.name} secret={secret} />
       {entries ? (
         <View className="flex flex-col shrink font-mono text-xs">
@@ -272,7 +272,7 @@ function StaleRow({ stale }: { stale: StaleProcessVar }) {
           </Text>
         </View>
       )}
-    </li>
+    </ListItem>
   );
 }
 
@@ -287,11 +287,11 @@ function ValueRow({
 }) {
   const secret = useSecret(name, value);
   return (
-    <li data-testid={`process-${kind}`} data-name={name} className={rowCls}>
+    <ListItem testID={`process-${kind}`} data-name={name} className={rowCls}>
       <NameLine name={name} secret={secret} />
       <Text className="font-mono text-xs text-muted break-all">
         {secret.masked && value ? MASK : value}
       </Text>
-    </li>
+    </ListItem>
   );
 }

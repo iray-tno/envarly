@@ -67,7 +67,7 @@ export function SnapshotCard({
   }, [isEditing]);
 
   return (
-    <div
+    <View
       data-snapshot-id={snap.id}
       className={cn(
         "flex flex-col gap-2 px-4 py-2 bg-panel border rounded",
@@ -174,6 +174,6 @@ export function SnapshotCard({
           )}
         </View>
       )}
-    </div>
+    </View>
   );
 }
