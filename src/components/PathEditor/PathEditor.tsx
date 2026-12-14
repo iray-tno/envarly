@@ -199,16 +199,11 @@ export function PathEditor({
   }, [lintedValue, allVars]);
 
   return (
-    <fieldset
-      className="flex flex-col gap-2 min-w-0 border-0 p-0 m-0"
-      onFocus={() => {
-        hasFocusRef.current = true;
-      }}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-          hasFocusRef.current = false;
-          setLintedValue(rawValue);
-        }
+    <View
+      className="flex flex-col gap-2 min-w-0"
+      onFocusWithinChange={(focused) => {
+        hasFocusRef.current = focused;
+        if (!focused) setLintedValue(rawValue);
       }}
     >
       {hasWhitespace && (
@@ -249,6 +244,6 @@ export function PathEditor({
         readOnly={readOnly}
         addPlaceholder={t("path_editor.add")}
       />
-    </fieldset>
+    </View>
   );
 }

@@ -89,15 +89,10 @@ export function VarTable({ vars, checked, onToggle, onToggleAll }: VarTableProps
               const key = varKey(v);
               const secret = resolveSecret(v.name, v.value);
               return (
-                // A native row: Hozo's TableRow takes no press handler yet
-                // (iray-tno/hozo#2681).
-                <tr
+                // A press on the checkbox is the checkbox's, so it toggles once.
+                <TableRow
                   key={key}
-                  onClick={(e) => {
-                    // The checkbox toggles the row itself; don't toggle it twice.
-                    if ((e.target as Element).closest('[role="checkbox"]')) return;
-                    onToggle(key);
-                  }}
+                  onPress={() => onToggle(key)}
                   className={cn(
                     "border-b border-rim-subtle last:border-0 cursor-pointer transition-colors",
                     checked[key]
@@ -129,7 +124,7 @@ export function VarTable({ vars, checked, onToggle, onToggleAll }: VarTableProps
                   <TableCell className="px-3 py-2 font-mono text-muted truncate max-w-xs">
                     {secret ? "••••••••" : v.value}
                   </TableCell>
-                </tr>
+                </TableRow>
               );
             })}
           </TableBody>

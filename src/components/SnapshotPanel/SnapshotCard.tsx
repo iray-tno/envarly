@@ -66,21 +66,6 @@ export function SnapshotCard({
     renameInputRef.current?.select();
   }, [isEditing]);
 
-  // Escape cancels the rename. A native listener, because a compiled Hozo
-  // TextInput attaches `onKeyPress` to `keypress`, which Escape never fires,
-  // and takes no `onKeyDown` (iray-tno/hozo#2660).
-  useEffect(() => {
-    const input = renameInputRef.current;
-    if (!isEditing || !input) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      e.preventDefault();
-      onCancelRename();
-    };
-    input.addEventListener("keydown", onKeyDown);
-    return () => input.removeEventListener("keydown", onKeyDown);
-  }, [isEditing, onCancelRename]);
-
   return (
     <div
       data-snapshot-id={snap.id}
@@ -96,6 +81,11 @@ export function SnapshotCard({
             accessibilityLabel={t("snapshot.rename_label")}
             value={editingLabel}
             onChangeText={onSetEditingLabel}
+            onKeyPress={(e) => {
+              if (e.key !== "Escape") return;
+              e.preventDefault();
+              onCancelRename();
+            }}
             className="h-8 min-w-0 flex-1 rounded border border-rim bg-surface px-2 text-sm text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           />
           <IconButton
