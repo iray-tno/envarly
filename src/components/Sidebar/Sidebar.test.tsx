@@ -1,9 +1,9 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { StagedChange } from "../../hooks/useStaged";
 import type { EnvVar } from "../../types";
-import { createRef, useState } from "react";
 import { Sidebar, type SidebarHandle } from "./Sidebar";
 
 const noStaged = new Map<string, StagedChange>();
@@ -123,6 +123,57 @@ describe("Sidebar", () => {
     expect(onSelect).toHaveBeenCalledWith(vars[0]);
   });
 
+  it("selects once from the name and from the rest of the row, and copying does not select", async () => {
+    const user = userEvent.setup();
+    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    const onSelect = vi.fn();
+    render(
+      <Sidebar
+        vars={vars}
+        selected={null}
+        onSelect={onSelect}
+        onCreateNew={vi.fn()}
+        loading={false}
+        staged={noStaged}
+        personalScope="User"
+      />,
+    );
+    const name = screen.getByText("JAVA_HOME");
+    await user.click(name);
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    const row = name.closest("li") as HTMLElement;
+    await user.click(within(row).getByText("U"));
+    expect(onSelect).toHaveBeenCalledTimes(2);
+    await user.click(screen.getByRole("button", { name: "Copy value of JAVA_HOME" }));
+    expect(writeText).toHaveBeenCalledTimes(1);
+    expect(onSelect).toHaveBeenCalledTimes(2);
+  });
+
+  it("selects and focuses the next variable with the arrow keys", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const names = [...vars].sort((a, b) => a.name.localeCompare(b.name));
+    render(
+      <Sidebar
+        vars={vars}
+        selected={names[0]}
+        onSelect={onSelect}
+        onCreateNew={vi.fn()}
+        loading={false}
+        staged={noStaged}
+        personalScope="User"
+      />,
+    );
+    const button = (name: string) => screen.getByText(name).closest("button") as HTMLElement;
+    expect(button(names[0].name)).toHaveAttribute("aria-current", "true");
+    expect(button(names[0].name)).toHaveAttribute("tabindex", "0");
+    expect(button(names[1].name)).toHaveAttribute("tabindex", "-1");
+    button(names[0].name).focus();
+    await user.keyboard("{ArrowDown}");
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith(names[1]);
+    expect(button(names[1].name)).toHaveFocus();
+  });
+
   it("shows loading state", () => {
     render(
       <Sidebar
@@ -172,7 +223,8 @@ describe("Sidebar", () => {
     expect(badges.map((b) => b.textContent)).toEqual(["4", "2", "2"]);
   });
 
-  it("detects secrets from value pattern even with a generic name", () => {
+  it("detects secrets from value pattern even with a generic name", async () => {
+    const user = userEvent.setup();
     const valueSecretVars: EnvVar[] = [
       {
         name: "MY_KEY",
@@ -194,7 +246,8 @@ describe("Sidebar", () => {
       />,
     );
     // "GitHub" service badge should appear next to MY_KEY
-    expect(screen.getByTitle("GitHub Personal Access Token")).toBeInTheDocument();
+    await user.hover(screen.getByText("GitHub"));
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("GitHub Personal Access Token");
   });
 
   it("filters to secret variables only via secrets chip", async () => {
