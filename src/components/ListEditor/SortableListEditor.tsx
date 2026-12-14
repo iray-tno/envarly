@@ -1,19 +1,6 @@
-import {
-  closestCenter,
-  DndContext,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-} from "@dnd-kit/core";
-import {
-  SortableContext,
-  sortableKeyboardCoordinates,
-  useSortable,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import { List, ListItem, Text, View } from "@hozo/core";
+import { TextInput as HozoTextInput, Text, View } from "@hozo/core";
+import { SortableHandle, SortableList } from "@hozo/patterns";
+import type { Ref } from "react";
 import { useI18n } from "../../hooks/useI18n";
 import { cn } from "../../lib/cn";
 import { Button } from "../ui/Button";
@@ -35,9 +22,9 @@ export interface ListEntry {
 interface RowProps {
   index: number;
   entry: ListEntry;
+  dragging: boolean;
   inputRef: (el: HTMLInputElement | null) => void;
-  rowRef: (el: HTMLLIElement | null) => void;
-  keyboardOffset?: number;
+  rowRef: (el: HTMLElement | null) => void;
   readOnly: boolean;
   onRemove: () => void;
   onEdit: (val: string) => void;
@@ -47,15 +34,14 @@ interface RowProps {
   onFocusEntry: (index: number) => void;
   onMoveUp: () => void;
   onMoveDown: () => void;
-  reducedMotion: boolean;
 }
 
-function SortableRow({
+function EntryRow({
   index,
   entry,
+  dragging,
   inputRef,
   rowRef,
-  keyboardOffset,
   readOnly,
   onRemove,
   onEdit,
@@ -64,68 +50,37 @@ function SortableRow({
   onFocusEntry,
   onMoveUp,
   onMoveDown,
-  reducedMotion,
 }: RowProps) {
   const { t } = useI18n();
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: entry.id,
-    transition: reducedMotion
-      ? null
-      : {
-          duration: 160,
-          easing: "cubic-bezier(0.2, 0, 0, 1)",
-        },
-  });
 
   return (
-    <li
-      ref={(el) => {
-        setNodeRef(el);
-        rowRef(el);
-      }}
-      style={{
-        transform:
-          keyboardOffset === undefined
-            ? CSS.Transform.toString(transform)
-            : `translateY(${keyboardOffset}px)`,
-        transition:
-          keyboardOffset === undefined
-            ? transition
-            : keyboardOffset === 0
-              ? "transform 160ms cubic-bezier(0.2, 0, 0, 1)"
-              : "none",
-      }}
+    <View
+      ref={rowRef}
       className={cn(
-        "motion-sortable-row flex items-center border-b border-rim-subtle last:border-0 transition-colors",
+        "flex flex-row items-center transition-colors",
         "focus-within:ring-2 focus-within:ring-accent focus-within:ring-inset",
-        isDragging ? "opacity-50 bg-hover" : "bg-canvas",
+        dragging ? "opacity-50 bg-hover" : "bg-canvas",
         entry.exists === false && "bg-danger/5",
       )}
     >
-      <button
-        type="button"
-        {...(readOnly ? {} : attributes)}
-        {...(readOnly ? {} : listeners)}
-        aria-label="Drag to reorder"
-        title="Drag to reorder"
-        disabled={readOnly}
+      <SortableHandle
+        accessibilityLabel={`Reorder ${entry.value}`}
         className={cn(
           "w-8 flex items-center justify-center shrink-0 self-stretch text-dim",
-          readOnly ? "cursor-default opacity-40" : "cursor-grab active:cursor-grabbing",
-          "select-none",
+          "disabled:opacity-40",
           "focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent",
         )}
       >
         <Icon name="grip" size={16} />
-      </button>
+      </SortableHandle>
 
       <View className="block flex-1 min-w-0 py-2 pr-2">
-        <input
-          ref={inputRef}
-          aria-label={`Entry: ${entry.value}`}
+        <HozoTextInput
+          ref={inputRef as Ref<HTMLInputElement | HTMLTextAreaElement>}
+          accessibilityLabel={`Entry: ${entry.value}`}
           value={entry.value}
-          onChange={(e) => onEdit(e.target.value)}
-          onKeyDown={(e) => {
+          onChangeText={onEdit}
+          onKeyPress={(e) => {
             if (readOnly) return;
             if (e.altKey && e.key === "ArrowUp") {
               e.preventDefault();
@@ -218,7 +173,7 @@ function SortableRow({
           />
         </View>
       )}
-    </li>
+    </View>
   );
 }
 
@@ -252,11 +207,9 @@ export function SortableListEditor({
     setNewValue,
     inputRefs,
     rowRefs,
-    keyboardOffsets,
     dupCount,
-    reducedMotion,
     handleDedup,
-    handleDragEnd,
+    reorder,
     removeEntry,
     editEntry,
     browseEntry,
@@ -275,11 +228,6 @@ export function SortableListEditor({
     readOnly,
   });
 
-  const sensors = useSensors(
-    useSensor(PointerSensor),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
-
   return (
     <View className="flex flex-col shrink gap-2">
       {!readOnly && dupCount > 0 && (
@@ -292,51 +240,50 @@ export function SortableListEditor({
           </Button>
         </View>
       )}
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-        <SortableContext items={entries.map((e) => e.id)} strategy={verticalListSortingStrategy}>
-          <List
-            ordered
-            accessibilityLabel="List entries"
-            className="block shrink border border-rim rounded overflow-hidden"
-          >
-            {entries.map((entry, index) => (
-              <SortableRow
-                key={entry.id}
-                index={index}
-                entry={entry}
-                inputRef={(el) => {
-                  inputRefs.current[index] = el;
-                }}
-                rowRef={(el) => {
-                  if (el) rowRefs.current.set(entry.id, el);
-                  else rowRefs.current.delete(entry.id);
-                }}
-                keyboardOffset={keyboardOffsets.get(entry.id)}
-                readOnly={readOnly}
-                onRemove={() => removeEntry(entry.id)}
-                onEdit={(val) => editEntry(entry.id, val)}
-                onBrowse={onBrowseEntry ? () => void browseEntry(entry) : undefined}
-                onOpen={onOpenEntry ? () => onOpenEntry(entry) : undefined}
-                onFocusEntry={focusEntry}
-                onMoveUp={() => moveEntry(entry.id, -1)}
-                onMoveDown={() => moveEntry(entry.id, 1)}
-                reducedMotion={reducedMotion}
-              />
-            ))}
-            {entries.length === 0 && (
-              <ListItem className="list-item shrink px-4 py-3 text-xs text-dim text-center">
-                No entries
-              </ListItem>
-            )}
-          </List>
-        </SortableContext>
-      </DndContext>
+      {entries.length === 0 ? (
+        <Text className="block border border-rim rounded px-4 py-3 text-xs text-dim text-center">
+          No entries
+        </Text>
+      ) : (
+        <SortableList
+          items={entries}
+          keyExtractor={(entry) => entry.id}
+          itemLabel={(entry) => entry.value}
+          accessibilityLabel="List entries"
+          disabled={readOnly}
+          onReorder={({ from, to }) => reorder(from, to)}
+          className="border border-rim rounded overflow-hidden"
+          itemClassName="border-b border-rim-subtle last:border-0"
+          renderItem={({ item: entry, index, dragging }) => (
+            <EntryRow
+              index={index}
+              entry={entry}
+              dragging={dragging}
+              inputRef={(el) => {
+                inputRefs.current[index] = el;
+              }}
+              rowRef={(el) => {
+                if (el) rowRefs.current.set(entry.id, el);
+                else rowRefs.current.delete(entry.id);
+              }}
+              readOnly={readOnly}
+              onRemove={() => removeEntry(entry.id)}
+              onEdit={(val) => editEntry(entry.id, val)}
+              onBrowse={onBrowseEntry ? () => void browseEntry(entry) : undefined}
+              onOpen={onOpenEntry ? () => onOpenEntry(entry) : undefined}
+              onFocusEntry={focusEntry}
+              onMoveUp={() => moveEntry(entry.id, -1)}
+              onMoveDown={() => moveEntry(entry.id, 1)}
+            />
+          )}
+        />
+      )}
 
       {!readOnly && (
         <View className="flex flex-row shrink gap-2">
           <View className="relative flex flex-row flex-1">
-            <input
-              aria-label="New entry"
+            <HozoTextInput
+              accessibilityLabel="New entry"
               className={cn(
                 "h-full min-h-10 w-full px-2 py-2 bg-surface border border-rim rounded font-mono text-xs text-fg",
                 onBrowseNewEntry && "pr-9",
@@ -345,8 +292,8 @@ export function SortableListEditor({
               )}
               placeholder={addPlaceholder}
               value={newValue}
-              onChange={(e) => setNewValue(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && addEntry(newValue)}
+              onChangeText={setNewValue}
+              onKeyPress={(e) => e.key === "Enter" && addEntry(newValue)}
               onPaste={handlePaste}
             />
             {onBrowseNewEntry && (

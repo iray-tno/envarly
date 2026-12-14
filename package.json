@@ -26,9 +26,6 @@
     "version": "node scripts/sync-version.mjs && git add src-tauri/tauri.conf.json src-tauri/Cargo.toml src-tauri/Cargo.lock lp/src/lib/lpContent.ts"
   },
   "dependencies": {
-    "@dnd-kit/core": "^6.3.1",
-    "@dnd-kit/sortable": "^10.0.0",
-    "@dnd-kit/utilities": "^3.2.2",
     "@hozo/core": "0.8.0",
     "@hozo/form": "0.8.0",
     "@hozo/patterns": "0.8.0",

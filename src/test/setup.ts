@@ -70,3 +70,6 @@ if (!HTMLDialogElement.prototype.close) {
     this.removeAttribute("open");
   };
 }
+
+// jsdom does not implement Web Animations; nothing in it has a layout to animate.
+Object.assign(Element.prototype, { animate: vi.fn(), getAnimations: () => [] });
