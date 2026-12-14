@@ -1,8 +1,12 @@
-import type { DragEndEvent } from "@dnd-kit/core";
-import { arrayMove } from "@dnd-kit/sortable";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "../../hooks/useReducedMotion";
 import type { ListEntry } from "./SortableListEditor";
+
+function moveItem<T>(items: T[], from: number, to: number): T[] {
+  const next = [...items];
+  next.splice(to, 0, ...next.splice(from, 1));
+  return next;
+}
 
 interface Options {
   separator: ";" | ",";
@@ -25,49 +29,29 @@ export function useSortableListEditor({
 }: Options) {
   const [newValue, setNewValue] = useState("");
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
-  const rowRefs = useRef(new Map<string, HTMLLIElement>());
-  const keyboardLayoutRef = useRef<Map<string, number> | null>(null);
-  const [keyboardOffsets, setKeyboardOffsets] = useState(new Map<string, number>());
-  const keyboardFrameRef = useRef<number | null>(null);
-  const keyboardTimerRef = useRef<number | null>(null);
+  const rowRefs = useRef(new Map<string, HTMLElement>());
+  const layoutBeforeMove = useRef<Map<string, number> | null>(null);
   const reducedMotion = useReducedMotion();
 
+  // Slides the rows after a move made from the text field. SortableList animates
+  // only the moves it makes itself, from a drag or from the handle.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the order has rendered
   useLayoutEffect(() => {
-    const previousLayout = keyboardLayoutRef.current;
-    keyboardLayoutRef.current = null;
-    if (!previousLayout || reducedMotion) return;
-
-    const offsets = new Map<string, number>();
-    for (const entry of entries) {
-      const row = rowRefs.current.get(entry.id);
-      const previousTop = previousLayout.get(entry.id);
-      if (!row || previousTop === undefined) continue;
-      const offset = previousTop - row.getBoundingClientRect().top;
-      if (offset !== 0) offsets.set(entry.id, offset);
+    const before = layoutBeforeMove.current;
+    layoutBeforeMove.current = null;
+    if (!before) return;
+    for (const [id, row] of rowRefs.current) {
+      const top = before.get(id);
+      if (top === undefined) continue;
+      for (const animation of row.getAnimations()) animation.cancel();
+      const offset = top - row.getBoundingClientRect().top;
+      if (offset === 0) continue;
+      row.animate([{ transform: `translateY(${offset}px)` }, { transform: "none" }], {
+        duration: 160,
+        easing: "cubic-bezier(0.2, 0, 0, 1)",
+      });
     }
-
-    if (offsets.size === 0) return;
-    if (keyboardFrameRef.current !== null) cancelAnimationFrame(keyboardFrameRef.current);
-    if (keyboardTimerRef.current !== null) window.clearTimeout(keyboardTimerRef.current);
-
-    setKeyboardOffsets(offsets);
-    keyboardFrameRef.current = requestAnimationFrame(() => {
-      setKeyboardOffsets(new Map([...offsets.keys()].map((id) => [id, 0])));
-      keyboardTimerRef.current = window.setTimeout(() => {
-        setKeyboardOffsets(new Map());
-        keyboardTimerRef.current = null;
-      }, 160);
-      keyboardFrameRef.current = null;
-    });
-  }, [entries, reducedMotion]);
-
-  useLayoutEffect(
-    () => () => {
-      if (keyboardFrameRef.current !== null) cancelAnimationFrame(keyboardFrameRef.current);
-      if (keyboardTimerRef.current !== null) window.clearTimeout(keyboardTimerRef.current);
-    },
-    [],
-  );
+  }, [entries]);
 
   const dupCount = useMemo(() => {
     const seen = new Set<string>();
@@ -95,18 +79,10 @@ export function useSortableListEditor({
     );
   };
 
-  const handleDragEnd = (event: DragEndEvent) => {
+  const reorder = (from: number, to: number) => {
     if (readOnly) return;
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
     onBeforeChange?.();
-    onEntriesChange(
-      arrayMove(
-        entries,
-        entries.findIndex((e) => e.id === active.id),
-        entries.findIndex((e) => e.id === over.id),
-      ),
-    );
+    onEntriesChange(moveItem(entries, from, to));
   };
 
   const removeEntry = (id: string) => {
@@ -143,16 +119,12 @@ export function useSortableListEditor({
     if (idx === -1) return;
     const next = idx + dir;
     if (next < 0 || next >= entries.length) return;
-    keyboardLayoutRef.current = reducedMotion
+    layoutBeforeMove.current = reducedMotion
       ? null
       : new Map(
-          entries.flatMap((entry) => {
-            const row = rowRefs.current.get(entry.id);
-            return row ? [[entry.id, row.getBoundingClientRect().top] as const] : [];
-          }),
+          [...rowRefs.current].map(([id, row]) => [id, row.getBoundingClientRect().top] as const),
         );
-    onBeforeChange?.();
-    onEntriesChange(arrayMove(entries, idx, next));
+    reorder(idx, next);
   };
 
   const addEntry = (raw: string) => {
@@ -183,11 +155,9 @@ export function useSortableListEditor({
     setNewValue,
     inputRefs,
     rowRefs,
-    keyboardOffsets,
     dupCount,
-    reducedMotion,
     handleDedup,
-    handleDragEnd,
+    reorder,
     removeEntry,
     editEntry,
     browseEntry,

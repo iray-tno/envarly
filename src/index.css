@@ -215,7 +215,6 @@
   .motion-modal-panel,
   .motion-snapshot-panel,
   .motion-snapshot-content,
-  .motion-sortable-row,
   .app-select {
     animation-duration: 0.01ms;
     transition-duration: 0.01ms;
