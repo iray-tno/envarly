@@ -1,10 +1,12 @@
-import { Text } from "@hozo/core";
+import { Button as HozoButton, ListItem, Text } from "@hozo/core";
 import type { StagedChange } from "../../hooks/useStaged";
 import { cn } from "../../lib/cn";
 import type { ScopeOverride } from "../../lib/effectiveEnv";
 import type { SecretInfo } from "../../lib/secrets";
 import type { EnvVar } from "../../types";
+import { ButtonHost } from "../ui/Button";
 import { Icon } from "../ui/Icon";
+import { Tooltip } from "../ui/Tooltip";
 
 interface Props {
   entryKey: string;
@@ -20,7 +22,7 @@ interface Props {
   onSelect: () => void;
   onKeyDown: (e: React.KeyboardEvent) => void;
   onCopy: () => void;
-  registerRef: (el: HTMLButtonElement | null) => void;
+  registerRef: (el: HTMLElement | null) => void;
 }
 
 export function SidebarRow({
@@ -43,17 +45,18 @@ export function SidebarRow({
   const isNew = isSet && stagedChange.originalValue === null;
 
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: mouse-only convenience so the scope badge stays clickable; keyboard selection is already handled by the inner button's onKeyDown
-    <li
-      onClick={onSelect}
+    // The row press is for the mouse, so the scope badge stays clickable. A press
+    // on either button is that button's.
+    <ListItem
+      onPress={onSelect}
       className={cn(
-        "group flex items-center gap-1 mx-2 w-[calc(100%-1rem)] rounded transition-colors",
+        "group flex flex-row items-center gap-1 mx-2 w-[calc(100%-1rem)] rounded transition-colors",
         isSelected ? "bg-surface text-fg" : "text-muted hover:bg-hover hover:text-fg",
       )}
     >
-      <button
+      <HozoButton
         ref={registerRef}
-        type="button"
+        onPress={onSelect}
         aria-current={isSelected ? "true" : undefined}
         tabIndex={isSelected || isFirstWhenNoneSelected ? 0 : -1}
         onKeyDown={onKeyDown}
@@ -72,33 +75,29 @@ export function SidebarRow({
           {v.name}
         </Text>
         {override && (
-          <span
-            data-testid={`sidebar-override-${override.kind}`}
-            title={overrideLabel}
-            className="text-[10px] leading-none text-dim shrink-0"
-          >
-            <span aria-hidden="true">{override.kind === "overrides" ? "↑" : "↓"}</span>
-            <span className="sr-only">{overrideLabel}</span>
-          </span>
+          <Tooltip content={overrideLabel}>
+            <Text
+              testID={`sidebar-override-${override.kind}`}
+              className="text-[10px] leading-none text-dim shrink-0"
+            >
+              <Text aria-hidden>{override.kind === "overrides" ? "↑" : "↓"}</Text>
+              <Text className="sr-only">{overrideLabel}</Text>
+            </Text>
+          </Tooltip>
         )}
         {secret && !isDelete && (
-          <span
-            title={secret.label}
-            className="text-[9px] font-medium text-warn shrink-0 max-w-[44px] truncate"
-          >
-            {secret.service}
-          </span>
+          <Tooltip content={secret.label}>
+            <Text className="text-[9px] font-medium text-warn shrink-0 max-w-[44px] truncate">
+              {secret.service}
+            </Text>
+          </Tooltip>
         )}
         {isDelete && <Text className="text-[9px] font-bold text-danger shrink-0">D</Text>}
         {isNew && <Text className="text-[9px] font-bold text-success shrink-0">A</Text>}
         {isSet && !isNew && <Text className="text-[9px] font-bold text-warn shrink-0">M</Text>}
-      </button>
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onCopy();
-        }}
+      </HozoButton>
+      <ButtonHost
+        onClick={onCopy}
         aria-label={`Copy value of ${v.name}`}
         title="Copy value"
         className={cn(
@@ -108,7 +107,7 @@ export function SidebarRow({
         )}
       >
         <Icon name={copiedKey === entryKey ? "check" : "copy"} size={12} />
-      </button>
+      </ButtonHost>
       <Text
         className={cn(
           "text-[10px] font-semibold w-4 h-4 rounded flex items-center justify-center shrink-0 mr-4",
@@ -119,6 +118,6 @@ export function SidebarRow({
       >
         {v.scope[0]}
       </Text>
-    </li>
+    </ListItem>
   );
 }

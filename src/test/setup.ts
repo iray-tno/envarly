@@ -71,5 +71,6 @@ if (!HTMLDialogElement.prototype.close) {
   };
 }
 
-// jsdom does not implement Web Animations; nothing in it has a layout to animate.
+// jsdom has no layout, so it implements neither Web Animations nor scrolling into view.
 Object.assign(Element.prototype, { animate: vi.fn(), getAnimations: () => [] });
+Element.prototype.scrollIntoView = vi.fn();

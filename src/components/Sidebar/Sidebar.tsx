@@ -17,13 +17,13 @@ import { cn } from "../../lib/cn";
 import { findOverride } from "../../lib/effectiveEnv";
 import { resolveSecret } from "../../lib/secrets";
 import type { EnvVar, VarScope } from "../../types";
+import { ButtonHost } from "../ui/Button";
 import { Icon } from "../ui/Icon";
 import { ResizeHandle } from "../ui/ResizeHandle";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { Select } from "../ui/Select";
 import { TextInput } from "../ui/TextInput";
 import { SidebarRow } from "./SidebarRow";
-import { ButtonHost } from "../ui/Button";
 
 const SIDEBAR_WIDTH = {
   storageKey: "envarly-sidebar-width",
@@ -74,7 +74,7 @@ export function Sidebar({
   const [search, setSearch] = useState("");
   const [scopeFilter, setScopeFilter] = useState<ScopeFilter>("All");
   const [secretsOnly, setSecretsOnly] = useState(false);
-  const itemRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const itemRefs = useRef<Map<string, HTMLElement>>(new Map());
   const [revealKey, setRevealKey] = useState<string | null>(null);
 
   useImperativeHandle(ref, () => ({
