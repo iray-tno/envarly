@@ -1,4 +1,4 @@
-import { Text, View } from "@hozo/core";
+import { Aside, Text, View } from "@hozo/core";
 import { type CSSProperties, useId } from "react";
 import { useI18n } from "../../hooks/useI18n";
 import { usePresence } from "../../hooks/usePresence";
@@ -30,8 +30,8 @@ export function SnapshotPanelDock({ open, onClose, onStageSnapshot }: Props) {
   if (!presence.mounted) return null;
 
   return (
-    <aside
-      id={asideId}
+    <Aside
+      nativeID={asideId}
       className="motion-snapshot-panel relative min-h-0 shrink-0 border-l border-rim overflow-hidden"
       data-state={presence.state}
       data-resizing={isDragging || undefined}
@@ -57,6 +57,6 @@ export function SnapshotPanelDock({ open, onClose, onStageSnapshot }: Props) {
           <SnapshotPanel onStageSnapshot={onStageSnapshot} />
         </View>
       </View>
-    </aside>
+    </Aside>
   );
 }
