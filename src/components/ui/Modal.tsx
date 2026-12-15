@@ -72,7 +72,8 @@ export function Modal({
     >
       {/* Backdrop. A plain div: Hozo's View takes no press, and a Pressable
           would be a control, when Escape and the close button are the ways out
-          for a keyboard or screen reader. */}
+          for a keyboard or screen reader. Dialog's closeOnBackdropPress misses it,
+          as the dialog fills the viewport (iray-tno/hozo#2786). */}
       <div
         className="motion-modal-backdrop absolute inset-0 bg-canvas/70 backdrop-blur-sm"
         data-state={presence.state}
