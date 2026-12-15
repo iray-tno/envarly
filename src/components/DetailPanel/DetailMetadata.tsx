@@ -73,7 +73,7 @@ export function DetailMetadata({
               onClick={() => onSelectVar?.(override.other)}
               className="self-start font-mono text-accent hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded"
             >
-              {override.other.name} <span className="text-dim text-xs">{override.other.scope}</span>
+              {override.other.name} <Text className="text-dim text-xs">{override.other.scope}</Text>
             </ButtonHost>
             <Text className="text-xs text-dim">
               {override.kind === "overrides"
@@ -93,7 +93,7 @@ export function DetailMetadata({
                 onClick={() => onSelectVar?.(v)}
                 className="font-mono text-accent hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded"
               >
-                {v.name} <span className="text-dim text-xs">{v.scope}</span>
+                {v.name} <Text className="text-dim text-xs">{v.scope}</Text>
               </ButtonHost>
             ))}
           </View>

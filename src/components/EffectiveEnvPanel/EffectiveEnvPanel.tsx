@@ -1,4 +1,4 @@
-import { List, Paragraph, Text, View } from "@hozo/core";
+import { List, ListItem, Paragraph, Text, View } from "@hozo/core";
 import { useMemo, useState } from "react";
 import { useI18n } from "../../hooks/useI18n";
 import { cn } from "../../lib/cn";
@@ -9,9 +9,9 @@ import {
   effectivePath,
 } from "../../lib/effectiveEnv";
 import type { EnvVar, VarScope } from "../../types";
+import { ButtonHost } from "../ui/Button";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { TextInput } from "../ui/TextInput";
-import { ButtonHost } from "../ui/Button";
 
 type Tab = "vars" | "path";
 
@@ -132,7 +132,7 @@ function EffectiveVarRow({
 }) {
   const { t } = useI18n();
   return (
-    <li data-testid="effective-var">
+    <ListItem testID="effective-var">
       <ButtonHost onClick={onSelect} className={rowButton}>
         <Text className="w-44 shrink-0 font-mono text-sm text-fg truncate">{entry.name}</Text>
         <View className="flex flex-col flex-1 min-w-0 gap-0.5">
@@ -148,7 +148,7 @@ function EffectiveVarRow({
         </View>
         <ScopeTag scope={entry.source} label={scopeLabel(entry.source)} />
       </ButtonHost>
-    </li>
+    </ListItem>
   );
 }
 
@@ -164,7 +164,7 @@ function PathRow({
   const { t } = useI18n();
   const duplicate = entry.duplicateOf !== null;
   return (
-    <li data-testid="effective-path-entry">
+    <ListItem testID="effective-path-entry">
       <ButtonHost
         onClick={onSelect}
         className={rowButton}
@@ -188,6 +188,6 @@ function PathRow({
         </View>
         <ScopeTag scope={entry.variable.scope} label={scopeLabel(entry.variable.scope)} />
       </ButtonHost>
-    </li>
+    </ListItem>
   );
 }

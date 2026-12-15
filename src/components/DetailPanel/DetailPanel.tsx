@@ -1,4 +1,5 @@
 import { Paragraph, Text, View } from "@hozo/core";
+import { Field } from "@hozo/form";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "../../hooks/useI18n";
 import { useLocalHistory } from "../../hooks/useLocalHistory";
@@ -283,32 +284,35 @@ export function DetailPanel({
       ) : (
         <View className="flex-1 overflow-y-auto px-6 py-5 flex flex-col gap-4">
           <View className="shrink flex flex-col gap-1">
-            <label
-              htmlFor="detail-value-kind"
-              className="text-xs font-semibold text-muted uppercase tracking-wide"
+            <Field
+              label={t("detail.value_kind")}
+              controlId="detail-value-kind"
+              className="flex flex-col gap-1"
+              labelClassName="text-xs font-semibold text-muted uppercase tracking-wide"
             >
-              {t("detail.value_kind")}
-            </label>
-            <Select
-              id="detail-value-kind"
-              options={[
-                {
-                  value: "Auto",
-                  label: t("value_kind.auto_current", {
-                    kind: t(
-                      `value_kind.${resolvedValueKind === "String" ? "string" : "expand_string"}`,
-                    ),
-                  }),
-                },
-                { value: "String", label: t("value_kind.string") },
-                { value: "ExpandString", label: t("value_kind.expand_string") },
-              ]}
-              value={valueKindSelection}
-              onValueChange={setValueKindSelection}
-              disabled={readOnly}
-              containerClassName="w-full max-w-sm"
-              className="w-full px-2 py-2 bg-surface border border-rim text-sm text-fg"
-            />
+              {(control) => (
+                <Select
+                  id={control.id}
+                  options={[
+                    {
+                      value: "Auto",
+                      label: t("value_kind.auto_current", {
+                        kind: t(
+                          `value_kind.${resolvedValueKind === "String" ? "string" : "expand_string"}`,
+                        ),
+                      }),
+                    },
+                    { value: "String", label: t("value_kind.string") },
+                    { value: "ExpandString", label: t("value_kind.expand_string") },
+                  ]}
+                  value={valueKindSelection}
+                  onValueChange={setValueKindSelection}
+                  disabled={readOnly}
+                  containerClassName="w-full max-w-sm"
+                  className="w-full px-2 py-2 bg-surface border border-rim text-sm text-fg"
+                />
+              )}
+            </Field>
             {resolvedValueKind === "String" && expandedValue && (
               <View className="flex-row shrink flex items-center gap-2 text-xs text-warn">
                 <Icon name="warning" size={14} />

@@ -112,10 +112,10 @@ export function VarTable({ vars, checked, onToggle, onToggleAll }: VarTableProps
                       {v.name}
                       {secret && (
                         <Tooltip content={secret.label}>
-                          <span className="inline-flex items-center gap-1 text-warn text-[10px] font-medium shrink-0">
+                          <Text className="inline-flex items-center gap-1 text-warn text-[10px] font-medium shrink-0">
                             <Icon name="warning" size={12} />
                             {secret.service}
-                          </span>
+                          </Text>
                         </Tooltip>
                       )}
                     </Text>

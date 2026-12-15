@@ -54,7 +54,8 @@ The app and the landing page render with [Hozo](https://iray-tno.github.io/hozo/
 
 - Layout and text use Hozo primitives (`View`, `Text`, `Paragraph`, `Heading`, `List`, …). `View` defaults to a non-shrinking column flex box, so a plain `div` becomes `View` with `block` / `flex-row` / `shrink` as needed to keep its layout.
 - Tailwind still owns dynamic utilities, including `cn()` calls and caller class overrides; Hozo's candidate scan and preflight are disabled. `DYNAMIC_CLASS_NAME_NOT_RESOLVED` warnings for those classes are expected.
-- Some interactive elements (rows with refs, checkboxes, `title` tooltips, `data-*` hooks) are still native while Hozo gains what they need.
+- Use a Hozo component for new UI. Two places stay native on purpose: the static `<svg>` icons in `src/components/ui/icons/`, and the `Modal` backdrop (it closes on a click, but is not a control).
+- Give a control a hint with `ui/Tooltip`, not a `title` attribute on an element.
 - When migrating, compare the Storybook stories in both themes and keep the interaction tests passing. Generated `*.hozo.css` files are ignored build artifacts.
 
 ## Commands

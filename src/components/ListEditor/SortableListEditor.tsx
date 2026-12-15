@@ -6,6 +6,7 @@ import { cn } from "../../lib/cn";
 import { Button } from "../ui/Button";
 import { Icon } from "../ui/Icon";
 import { IconButton } from "../ui/IconButton";
+import { Tooltip } from "../ui/Tooltip";
 import { useSortableListEditor } from "./useSortableListEditor";
 
 export interface ListEntry {
@@ -34,6 +35,25 @@ interface RowProps {
   onFocusEntry: (index: number) => void;
   onMoveUp: () => void;
   onMoveDown: () => void;
+}
+
+function DiskStatus({
+  label,
+  icon,
+  className,
+}: {
+  label: string;
+  icon: "info" | "x" | "check";
+  className?: string;
+}) {
+  return (
+    <Tooltip content={label}>
+      <Text className="inline-flex">
+        <Icon name={icon} size={14} className={className} />
+        <Text className="sr-only">{label}</Text>
+      </Text>
+    </Tooltip>
+  );
 }
 
 function EntryRow({
@@ -122,19 +142,13 @@ function EntryRow({
       {entry.exists !== undefined && (
         <View className="w-6 flex flex-row items-center justify-center shrink-0 text-xs">
           {entry.exists === "unknown" && (
-            <span title={t("path_editor.unknown")}>
-              <Icon name="info" size={14} />
-            </span>
+            <DiskStatus label={t("path_editor.unknown")} icon="info" />
           )}
           {entry.exists === false && (
-            <span title={t("path_editor.not_found")}>
-              <Icon name="x" size={14} className="text-danger" />
-            </span>
+            <DiskStatus label={t("path_editor.not_found")} icon="x" className="text-danger" />
           )}
           {entry.exists === true && (
-            <span title={t("path_editor.exists")}>
-              <Icon name="check" size={14} className="text-success" />
-            </span>
+            <DiskStatus label={t("path_editor.exists")} icon="check" className="text-success" />
           )}
         </View>
       )}

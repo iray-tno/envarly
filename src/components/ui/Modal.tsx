@@ -70,7 +70,10 @@ export function Modal({
         presence.state === "closed" && "pointer-events-none",
       )}
     >
-      {/* Backdrop */}
+      {/* Backdrop. A plain div: Hozo's View takes no press, and a Pressable
+          would be a control, when Escape and the close button are the ways out
+          for a keyboard or screen reader. Dialog's closeOnBackdropPress misses it,
+          as the dialog fills the viewport (iray-tno/hozo#2786). */}
       <div
         className="motion-modal-backdrop absolute inset-0 bg-canvas/70 backdrop-blur-sm"
         data-state={presence.state}
@@ -79,9 +82,9 @@ export function Modal({
       />
 
       {/* Panel */}
-      <div
+      <View
         className={cn(
-          "relative z-10 w-full flex flex-col bg-panel border border-rim rounded-lg shadow-xl",
+          "relative z-10 w-full shrink flex flex-col bg-panel border border-rim rounded-lg shadow-xl",
           "max-h-[85vh] overflow-hidden",
           "motion-modal-panel",
           sizeCls[size],
@@ -99,7 +102,7 @@ export function Modal({
         <View className={flex ? "flex-1 min-h-0 flex flex-col" : "block flex-1 overflow-y-auto"}>
           {children}
         </View>
-      </div>
+      </View>
     </Dialog>,
     document.body,
   );
