@@ -1,3 +1,4 @@
+import { View } from "@hozo/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, waitFor } from "storybook/test";
@@ -59,9 +60,9 @@ const meta: Meta<typeof Sidebar> = {
   parameters: { layout: "fullscreen" },
   decorators: [
     (Story) => (
-      <div style={{ height: "600px", display: "flex" }}>
+      <View style={{ height: "600px", display: "flex", flexDirection: "row" }}>
         <Story />
-      </div>
+      </View>
     ),
   ],
 };

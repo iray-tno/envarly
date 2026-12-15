@@ -1,3 +1,4 @@
+import { View } from "@hozo/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { IconButton } from "./IconButton";
 
@@ -28,10 +29,10 @@ export const Disabled: Story = {
 
 export const AllVariants: Story = {
   render: () => (
-    <div className="flex gap-2">
+    <View className="flex flex-row gap-2">
       <IconButton icon="x" aria-label="Remove" variant="danger" />
       <IconButton icon="refresh" aria-label="Refresh" variant="ghost" />
       <IconButton icon="grip" aria-label="Drag to reorder" variant="ghost" />
-    </div>
+    </View>
   ),
 };

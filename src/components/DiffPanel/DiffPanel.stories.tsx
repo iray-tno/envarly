@@ -1,3 +1,4 @@
+import { View } from "@hozo/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import type { DiffEntry } from "../../lib/diff";
@@ -15,9 +16,9 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div className="w-[520px] h-[600px] bg-panel flex flex-col">
+      <View className="w-[520px] h-[600px] bg-panel flex flex-col">
         <Story />
-      </div>
+      </View>
     ),
   ],
 } satisfies Meta<typeof DiffPanel>;

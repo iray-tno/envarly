@@ -1,3 +1,4 @@
+import { Text, View } from "@hozo/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Icon, iconNames } from "./Icon";
 
@@ -19,16 +20,16 @@ export const Single: Story = {
 
 export const Gallery: Story = {
   render: () => (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2">
+    <View className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2">
       {iconNames.map((name) => (
-        <div
+        <View
           key={name}
-          className="flex items-center gap-2 rounded border border-rim bg-panel px-3 py-2 text-muted"
+          className="flex flex-row items-center gap-2 rounded border border-rim bg-panel px-3 py-2 text-muted"
         >
           <Icon name={name} size={18} className="text-fg" />
-          <span className="font-mono text-[11px]">{name}</span>
-        </div>
+          <Text className="font-mono text-[11px]">{name}</Text>
+        </View>
       ))}
-    </div>
+    </View>
   ),
 };

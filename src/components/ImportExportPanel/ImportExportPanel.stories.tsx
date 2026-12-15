@@ -1,3 +1,4 @@
+import { View } from "@hozo/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ComponentProps } from "react";
 import { useEffect } from "react";
@@ -58,9 +59,9 @@ const meta = {
   parameters: { layout: "fullscreen" },
   decorators: [
     (Story) => (
-      <div className="w-[580px] h-[640px] bg-panel flex flex-col">
+      <View className="w-[580px] h-[640px] bg-panel flex flex-col">
         <Story />
-      </div>
+      </View>
     ),
   ],
 } satisfies Meta<typeof ImportExportPanel>;

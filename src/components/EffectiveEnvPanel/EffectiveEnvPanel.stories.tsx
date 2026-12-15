@@ -1,3 +1,4 @@
+import { View } from "@hozo/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn, userEvent, within } from "storybook/test";
 import type { EnvVar, VarScope } from "../../types";
@@ -35,9 +36,9 @@ const meta: Meta<typeof EffectiveEnvPanel> = {
   component: EffectiveEnvPanel,
   decorators: [
     (Story) => (
-      <div style={{ height: 560, maxWidth: 900, display: "flex", flexDirection: "column" }}>
+      <View style={{ height: 560, maxWidth: 900, display: "flex", flexDirection: "column" }}>
         <Story />
-      </div>
+      </View>
     ),
   ],
   args: { vars, onSelectVar: fn() },

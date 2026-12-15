@@ -1,3 +1,4 @@
+import { View } from "@hozo/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { api } from "../../api";
 import type { SnapshotMeta } from "../../types";
@@ -23,9 +24,9 @@ const meta: Meta<typeof SnapshotPanelDock> = {
       api.listSnapshots = async () => storySnapshots.map((s) => ({ ...s }));
       api.getRegistrySnapshot = async () => ({ user: {}, system: {} });
       return (
-        <div className="h-[700px] flex justify-end overflow-hidden bg-canvas">
+        <View className="h-[700px] flex flex-row justify-end overflow-hidden bg-canvas">
           <Story />
-        </div>
+        </View>
       );
     },
   ],

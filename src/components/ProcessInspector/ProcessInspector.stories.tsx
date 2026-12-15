@@ -1,3 +1,4 @@
+import { View } from "@hozo/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { api } from "../../api";
@@ -41,9 +42,9 @@ const meta = {
     (Story) => {
       api.listProcesses = async () => processes;
       return (
-        <div className="w-[860px] h-[520px] bg-panel flex flex-col">
+        <View className="w-[860px] h-[520px] bg-panel flex flex-col">
           <Story />
-        </div>
+        </View>
       );
     },
   ],

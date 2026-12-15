@@ -1,3 +1,4 @@
+import { View } from "@hozo/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import i18n from "../../i18n";
@@ -85,9 +86,9 @@ export const Narrow: Story = {
   },
   decorators: [
     (Story) => (
-      <div className="w-[820px] overflow-hidden">
+      <View className="block w-[820px] overflow-hidden">
         <Story />
-      </div>
+      </View>
     ),
   ],
   play: async ({ args, canvasElement }) => {
@@ -139,9 +140,9 @@ export const Wide: Story = {
   },
   decorators: [
     (Story) => (
-      <div className="w-[2400px]">
+      <View className="block w-[2400px]">
         <Story />
-      </div>
+      </View>
     ),
   ],
   play: async ({ canvasElement }) => {
@@ -171,9 +172,9 @@ export const InBetween: Story = {
   },
   decorators: [
     (Story) => (
-      <div className="w-[1100px]">
+      <View className="block w-[1100px]">
         <Story />
-      </div>
+      </View>
     ),
   ],
   play: async ({ canvasElement }) => {
@@ -188,9 +189,9 @@ export const Progressive: Story = {
   args: { elevated: true, onCheckCommand: fn() },
   decorators: [
     (Story) => (
-      <div data-testid="resizable-header" style={{ width: 2400 }}>
+      <View testID="resizable-header" className="block" style={{ width: 2400 }}>
         <Story />
-      </div>
+      </View>
     ),
   ],
   play: async ({ args, canvasElement }) => {

@@ -1,3 +1,4 @@
+import { View } from "@hozo/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor } from "storybook/test";
 import { LicensesPanel } from "./LicensesPanel";
@@ -9,9 +10,9 @@ const meta: Meta<typeof LicensesPanel> = {
   parameters: { layout: "fullscreen" },
   decorators: [
     (Story) => (
-      <div className="h-[600px] w-[700px] bg-panel flex flex-col">
+      <View className="h-[600px] w-[700px] bg-panel flex flex-col">
         <Story />
-      </div>
+      </View>
     ),
   ],
 };

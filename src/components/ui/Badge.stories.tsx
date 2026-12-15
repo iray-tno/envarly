@@ -1,3 +1,4 @@
+import { View } from "@hozo/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { Badge } from "./Badge";
@@ -34,14 +35,14 @@ export const Readonly: Story = {
 
 export const AllVariants: Story = {
   render: () => (
-    <div className="flex flex-wrap gap-2">
+    <View className="flex flex-row flex-wrap gap-2">
       <Badge variant="user">User</Badge>
       <Badge variant="system">System</Badge>
       <Badge variant="otherUser">Other user</Badge>
       <Badge variant="warn">Warning</Badge>
       <Badge variant="muted">Muted</Badge>
       <Badge variant="readonly">read-only · requires admin</Badge>
-    </div>
+    </View>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

@@ -1,3 +1,4 @@
+import { Button as HozoButton } from "@hozo/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Dropdown } from "./Dropdown";
 
@@ -12,24 +13,15 @@ type Story = StoryObj<typeof Dropdown>;
 export const Default: Story = {
   render: () => (
     <Dropdown aria-label="More options" triggerIcon="more" triggerLabel="More options">
-      <button
-        type="button"
-        className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg"
-      >
+      <HozoButton className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg">
         First item
-      </button>
-      <button
-        type="button"
-        className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg"
-      >
+      </HozoButton>
+      <HozoButton className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg">
         Second item
-      </button>
-      <button
-        type="button"
-        className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg"
-      >
+      </HozoButton>
+      <HozoButton className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg">
         Third item
-      </button>
+      </HozoButton>
     </Dropdown>
   ),
 };
@@ -37,12 +29,9 @@ export const Default: Story = {
 export const AlignLeft: Story = {
   render: () => (
     <Dropdown align="left" aria-label="More options" triggerIcon="more" triggerLabel="More options">
-      <button
-        type="button"
-        className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg"
-      >
+      <HozoButton className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg">
         Item
-      </button>
+      </HozoButton>
     </Dropdown>
   ),
 };

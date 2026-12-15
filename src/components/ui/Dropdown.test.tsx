@@ -1,3 +1,4 @@
+import { Button as HozoButton } from "@hozo/core";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { Dropdown } from "./Dropdown";
@@ -5,7 +6,7 @@ import { Dropdown } from "./Dropdown";
 function renderDropdown() {
   return render(
     <Dropdown aria-label="More options" triggerIcon="more" triggerLabel="Open menu">
-      <button type="button">Item</button>
+      <HozoButton>Item</HozoButton>
     </Dropdown>,
   );
 }

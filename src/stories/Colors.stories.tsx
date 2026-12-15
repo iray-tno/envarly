@@ -1,3 +1,4 @@
+import { Heading, Section as HozoSection, Paragraph, View } from "@hozo/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const meta: Meta = {
@@ -32,33 +33,36 @@ const accentColors = [
 
 function SwatchRow({ colors }: { colors: typeof semanticColors }) {
   return (
-    <div className="flex flex-wrap gap-3">
+    <View className="flex flex-row flex-wrap gap-3">
       {colors.map((c) => (
-        <div key={c.name} className="flex flex-col gap-1 w-32">
-          <div className={`${c.cls} h-14 rounded border border-rim`} />
-          <p className="text-xs font-semibold text-fg">{c.label}</p>
-          <p className="text-[10px] text-dim">{c.desc}</p>
-          <p className="text-[9px] font-mono text-muted">{c.name}</p>
-        </div>
+        <View key={c.name} className="flex flex-col gap-1 w-32">
+          <View className={`${c.cls} block h-14 rounded border border-rim`} />
+          <Paragraph className="text-xs font-semibold text-fg">{c.label}</Paragraph>
+          <Paragraph className="text-[10px] text-dim">{c.desc}</Paragraph>
+          <Paragraph className="text-[9px] font-mono text-muted">{c.name}</Paragraph>
+        </View>
       ))}
-    </div>
+    </View>
   );
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-4">
-      <h2 className="text-sm font-semibold text-muted uppercase tracking-wide border-b border-rim pb-2">
+    <HozoSection className="flex flex-col gap-4">
+      <Heading
+        level={2}
+        className="text-sm font-semibold text-muted uppercase tracking-wide border-b border-rim pb-2"
+      >
         {title}
-      </h2>
+      </Heading>
       {children}
-    </section>
+    </HozoSection>
   );
 }
 
 export const Palette: StoryObj = {
   render: () => (
-    <div className="flex flex-col gap-10 p-8 bg-canvas min-h-screen">
+    <View className="flex flex-col gap-10 p-8 bg-canvas min-h-screen">
       <Section title="Surface">
         <SwatchRow colors={semanticColors} />
       </Section>
@@ -68,6 +72,6 @@ export const Palette: StoryObj = {
       <Section title="Semantic">
         <SwatchRow colors={accentColors} />
       </Section>
-    </div>
+    </View>
   ),
 };
