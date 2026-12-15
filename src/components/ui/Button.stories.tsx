@@ -1,3 +1,4 @@
+import { View } from "@hozo/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Button } from "./Button";
 
@@ -28,7 +29,7 @@ export const Disabled: Story = { args: { variant: "primary", disabled: true } };
 
 export const AllVariants: Story = {
   render: () => (
-    <div className="flex flex-wrap gap-2">
+    <View className="flex flex-row flex-wrap gap-2">
       <Button variant="primary">Primary</Button>
       <Button variant="secondary">Secondary</Button>
       <Button variant="ghost">Ghost</Button>
@@ -37,6 +38,6 @@ export const AllVariants: Story = {
       <Button variant="primary" disabled>
         Disabled
       </Button>
-    </div>
+    </View>
   ),
 };

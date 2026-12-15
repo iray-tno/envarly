@@ -1,3 +1,4 @@
+import { Code, View } from "@hozo/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
@@ -24,7 +25,7 @@ export const Default: Story = {
       <>
         <Button onClick={() => setOpen(true)}>Open modal</Button>
         <Modal {...args} open={open} onClose={() => setOpen(false)}>
-          <div className="px-6 py-5 text-sm text-muted">Modal content goes here.</div>
+          <View className="block px-6 py-5 text-sm text-muted">Modal content goes here.</View>
         </Modal>
       </>
     );
@@ -39,9 +40,9 @@ export const NoTitle: Story = {
       <>
         <Button onClick={() => setOpen(true)}>Open modal</Button>
         <Modal {...args} open={open} onClose={() => setOpen(false)}>
-          <div className="px-6 py-5 text-sm text-muted">
+          <View className="block px-6 py-5 text-sm text-muted">
             No title bar — close via backdrop or Escape.
-          </div>
+          </View>
         </Modal>
       </>
     );
@@ -53,7 +54,7 @@ export const Sizes: Story = {
   render: () => {
     const [size, setSize] = useState<"md" | "lg" | "xl" | "2xl" | null>(null);
     return (
-      <div className="flex gap-2 flex-wrap">
+      <View className="flex flex-row gap-2 flex-wrap">
         {(["md", "lg", "xl", "2xl"] as const).map((s) => (
           <Button key={s} variant="secondary" onClick={() => setSize(s)}>
             {s}
@@ -61,12 +62,12 @@ export const Sizes: Story = {
         ))}
         {size && (
           <Modal open title={`Size: ${size}`} size={size} onClose={() => setSize(null)}>
-            <div className="px-6 py-5 text-sm text-muted">
-              Content at size <code>{size}</code>.
-            </div>
+            <View className="block px-6 py-5 text-sm text-muted">
+              Content at size <Code>{size}</Code>.
+            </View>
           </Modal>
         )}
-      </div>
+      </View>
     );
   },
 };
@@ -84,7 +85,7 @@ export const ExitMotion: Story = {
       <>
         <Button onClick={() => setOpen(true)}>Open modal</Button>
         <Modal {...args} open={open} onClose={() => setOpen(false)}>
-          <div className="px-6 py-5 text-sm text-muted">Modal content goes here.</div>
+          <View className="block px-6 py-5 text-sm text-muted">Modal content goes here.</View>
         </Modal>
       </>
     );

@@ -1,3 +1,4 @@
+import { View } from "@hozo/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, waitFor } from "storybook/test";
@@ -9,9 +10,9 @@ const meta: Meta<typeof PathEditor> = {
   component: PathEditor,
   decorators: [
     (Story) => (
-      <div style={{ maxWidth: 700, padding: 24 }}>
+      <View className="block" style={{ maxWidth: 700, padding: 24 }}>
         <Story />
-      </div>
+      </View>
     ),
   ],
 };

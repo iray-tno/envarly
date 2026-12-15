@@ -1,3 +1,4 @@
+import { Code, Heading, Paragraph, Section, Text, View } from "@hozo/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const meta: Meta = {
@@ -28,60 +29,69 @@ const patterns = [
 
 export const Scale: StoryObj = {
   render: () => (
-    <div className="flex flex-col gap-10 p-8 bg-canvas min-h-screen">
-      <section className="flex flex-col gap-4">
-        <h2 className="text-sm font-semibold text-muted uppercase tracking-wide border-b border-rim pb-2">
+    <View className="flex flex-col gap-10 p-8 bg-canvas min-h-screen">
+      <Section className="flex flex-col gap-4">
+        <Heading
+          level={2}
+          className="text-sm font-semibold text-muted uppercase tracking-wide border-b border-rim pb-2"
+        >
           Spacing scale
-        </h2>
-        <p className="text-xs text-dim">
+        </Heading>
+        <Paragraph className="text-xs text-dim">
           Use an 8px base rhythm with a 4px half-step for compact layouts.
-        </p>
-        <div className="flex flex-col gap-2">
+        </Paragraph>
+        <View className="flex flex-col gap-2">
           {steps.map((s) => (
-            <div key={s.token} className="flex items-center gap-4">
-              <span className="text-[10px] font-mono text-dim w-16 shrink-0">
+            <View key={s.token} className="flex flex-row items-center gap-4">
+              <Text className="text-[10px] font-mono text-dim w-16 shrink-0">
                 {s.token} / {s.px}
-              </span>
-              <div className="bg-accent/60 h-4 rounded shrink-0" style={{ width: s.px }} />
-            </div>
+              </Text>
+              <View className="block bg-accent/60 h-4 rounded shrink-0" style={{ width: s.px }} />
+            </View>
           ))}
-        </div>
-      </section>
+        </View>
+      </Section>
 
-      <section className="flex flex-col gap-4">
-        <h2 className="text-sm font-semibold text-muted uppercase tracking-wide border-b border-rim pb-2">
+      <Section className="flex flex-col gap-4">
+        <Heading
+          level={2}
+          className="text-sm font-semibold text-muted uppercase tracking-wide border-b border-rim pb-2"
+        >
           Common patterns
-        </h2>
-        <div className="flex flex-col gap-3">
+        </Heading>
+        <View className="flex flex-col gap-3">
           {patterns.map((p) => (
-            <div key={p.label} className="flex items-center gap-6">
-              <span className="text-xs text-muted w-36 shrink-0">{p.label}</span>
-              <div
-                className={`${p.cls} bg-surface border border-rim rounded text-xs text-fg inline-flex items-center`}
+            <View key={p.label} className="flex flex-row items-center gap-6">
+              <Text className="text-xs text-muted w-36 shrink-0">{p.label}</Text>
+              <View
+                className={`${p.cls} bg-surface border border-rim rounded text-xs text-fg inline-flex flex-row items-center`}
               >
-                <span className="bg-accent/20 rounded">&nbsp;</span>
-              </div>
-              <code className="text-[10px] font-mono text-dim">{p.desc}</code>
-            </div>
+                <Text className="bg-accent/20 rounded">&nbsp;</Text>
+              </View>
+              <Code className="text-[10px] font-mono text-dim">{p.desc}</Code>
+            </View>
           ))}
-        </div>
-      </section>
+        </View>
+      </Section>
 
-      <section className="flex flex-col gap-4">
-        <h2 className="text-sm font-semibold text-muted uppercase tracking-wide border-b border-rim pb-2">
+      <Section className="flex flex-col gap-4">
+        <Heading
+          level={2}
+          className="text-sm font-semibold text-muted uppercase tracking-wide border-b border-rim pb-2"
+        >
           Border radius
-        </h2>
-        <div className="flex gap-6 flex-wrap">
+        </Heading>
+        <View className="flex flex-row gap-6 flex-wrap">
           {(["rounded-sm", "rounded", "rounded-md", "rounded-lg", "rounded-full"] as const).map(
             (r) => (
-              <div key={r} className="flex flex-col items-center gap-2">
-                <div className={`${r} w-12 h-12 bg-accent/30 border border-accent/50`} />
-                <span className="text-[10px] font-mono text-dim">{r}</span>
-              </div>
+              <View key={r} className="flex flex-col items-center gap-2">
+                <View className={`${r} block w-12 h-12 bg-accent/30 border border-accent/50`} />
+                <Text className="text-[10px] font-mono text-dim">{r}</Text>
+              </View>
             ),
           )}
-        </div>
-      </section>
-    </div>
+        </View>
+      </Section>
+    </View>
   ),
 };

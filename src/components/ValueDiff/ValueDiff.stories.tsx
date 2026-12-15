@@ -1,3 +1,4 @@
+import { View } from "@hozo/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import type { DiffEntry } from "../../lib/diff";
@@ -39,9 +40,9 @@ const meta: Meta<typeof ValueDiff> = {
   tags: ["autodocs"],
   decorators: [
     (Story) => (
-      <div className="w-[480px] rounded border border-rim p-3">
+      <View className="block w-[480px] rounded border border-rim p-3">
         <Story />
-      </div>
+      </View>
     ),
   ],
 };

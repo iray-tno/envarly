@@ -1,3 +1,4 @@
+import { View } from "@hozo/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor } from "storybook/test";
 import { api } from "../../api";
@@ -86,9 +87,9 @@ const meta: Meta<typeof SnapshotPanel> = {
       };
       api.getRegistrySnapshot = async () => currentSnapshot;
       return (
-        <div className="h-[700px] w-[420px] overflow-hidden bg-panel transform-gpu">
+        <View className="block h-[700px] w-[420px] overflow-hidden bg-panel transform-gpu">
           <Story />
-        </div>
+        </View>
       );
     },
   ],
@@ -148,9 +149,9 @@ export const Compare: Story = {
 export const Narrow: Story = {
   decorators: [
     (Story) => (
-      <div className="h-[500px] w-[260px] overflow-hidden bg-panel">
+      <View className="block h-[500px] w-[260px] overflow-hidden bg-panel">
         <Story />
-      </div>
+      </View>
     ),
   ],
   play: async ({ canvasElement }) => {

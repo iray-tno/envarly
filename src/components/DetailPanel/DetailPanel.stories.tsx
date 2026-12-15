@@ -1,3 +1,4 @@
+import { View } from "@hozo/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn } from "storybook/test";
 import type { StagedChange } from "../../hooks/useStaged";
@@ -40,9 +41,17 @@ const meta: Meta<typeof DetailPanel> = {
   parameters: { layout: "fullscreen" },
   decorators: [
     (Story) => (
-      <div style={{ height: "600px", display: "flex", flex: 1, overflow: "hidden" }}>
+      <View
+        style={{
+          height: "600px",
+          display: "flex",
+          flexDirection: "row",
+          flex: 1,
+          overflow: "hidden",
+        }}
+      >
         <Story />
-      </div>
+      </View>
     ),
   ],
   args: {

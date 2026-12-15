@@ -1,3 +1,4 @@
+import { View } from "@hozo/core";
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Modal } from "./Modal";
@@ -59,11 +60,11 @@ describe("Modal", () => {
 
   it("renders outside transformed or clipped ancestors", () => {
     render(
-      <div className="overflow-hidden transform-gpu">
+      <View className="block overflow-hidden transform-gpu">
         <Modal open title="Example" onClose={vi.fn()}>
           Content
         </Modal>
-      </div>,
+      </View>,
     );
 
     expect(screen.getByRole("dialog").parentElement).toBe(document.body);

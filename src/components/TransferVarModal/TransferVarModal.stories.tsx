@@ -1,3 +1,4 @@
+import { View } from "@hozo/core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import type { EnvVar, VarScope } from "../../types";
@@ -19,9 +20,9 @@ const meta: Meta<typeof TransferVarModal> = {
   component: TransferVarModal,
   decorators: [
     (Story) => (
-      <div style={{ maxWidth: 520 }}>
+      <View className="block" style={{ maxWidth: 520 }}>
         <Story />
-      </div>
+      </View>
     ),
   ],
   args: {
