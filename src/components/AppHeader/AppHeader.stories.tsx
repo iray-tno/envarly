@@ -111,7 +111,7 @@ export const Narrow: Story = {
  * the one-row layout. */
 function visibleHeaderButtonElements(canvasElement: HTMLElement) {
   return [...canvasElement.querySelectorAll<HTMLElement>("header button")]
-    .filter((button) => !button.closest('[aria-hidden="true"]'))
+    .filter((button) => !button.closest("[inert]"))
     .filter((button) => button.offsetParent !== null);
 }
 

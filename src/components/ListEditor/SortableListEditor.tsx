@@ -25,7 +25,6 @@ interface RowProps {
   entry: ListEntry;
   dragging: boolean;
   inputRef: (el: HTMLInputElement | null) => void;
-  rowRef: (el: HTMLElement | null) => void;
   readOnly: boolean;
   onRemove: () => void;
   onEdit: (val: string) => void;
@@ -61,7 +60,6 @@ function EntryRow({
   entry,
   dragging,
   inputRef,
-  rowRef,
   readOnly,
   onRemove,
   onEdit,
@@ -75,7 +73,6 @@ function EntryRow({
 
   return (
     <View
-      ref={rowRef}
       className={cn(
         "flex flex-row items-center transition-colors",
         "focus-within:ring-2 focus-within:ring-accent focus-within:ring-inset",
@@ -220,7 +217,6 @@ export function SortableListEditor({
     newValue,
     setNewValue,
     inputRefs,
-    rowRefs,
     dupCount,
     handleDedup,
     reorder,
@@ -264,6 +260,7 @@ export function SortableListEditor({
           keyExtractor={(entry) => entry.id}
           itemLabel={(entry) => entry.value}
           accessibilityLabel="List entries"
+          ordered
           disabled={readOnly}
           onReorder={({ from, to }) => reorder(from, to)}
           className="border border-rim rounded overflow-hidden"
@@ -275,10 +272,6 @@ export function SortableListEditor({
               dragging={dragging}
               inputRef={(el) => {
                 inputRefs.current[index] = el;
-              }}
-              rowRef={(el) => {
-                if (el) rowRefs.current.set(entry.id, el);
-                else rowRefs.current.delete(entry.id);
               }}
               readOnly={readOnly}
               onRemove={() => removeEntry(entry.id)}

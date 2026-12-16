@@ -1,5 +1,5 @@
 import { View } from "@hozo/core";
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Modal } from "./Modal";
 
@@ -35,7 +35,27 @@ describe("Modal", () => {
       </Modal>,
     );
 
-    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    // What a browser sends a <dialog> for Escape; jsdom does not turn the key into it.
+    fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("closes on a press that starts and ends on the scrim", () => {
+    const onClose = vi.fn();
+    render(
+      <Modal open title="Example" onClose={onClose}>
+        Content
+      </Modal>,
+    );
+    const scrim = screen.getByRole("dialog").querySelector(".motion-modal-backdrop") as HTMLElement;
+
+    // Let go over the scrim after selecting text in the panel.
+    fireEvent.pointerDown(screen.getByText("Content"));
+    fireEvent.click(scrim, { detail: 1 });
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.pointerDown(scrim);
+    fireEvent.click(scrim, { detail: 1 });
     expect(onClose).toHaveBeenCalledOnce();
   });
 

@@ -1,5 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useReducedMotion } from "../../hooks/useReducedMotion";
+import { useMemo, useRef, useState } from "react";
 import type { ListEntry } from "./SortableListEditor";
 
 function moveItem<T>(items: T[], from: number, to: number): T[] {
@@ -29,29 +28,6 @@ export function useSortableListEditor({
 }: Options) {
   const [newValue, setNewValue] = useState("");
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
-  const rowRefs = useRef(new Map<string, HTMLElement>());
-  const layoutBeforeMove = useRef<Map<string, number> | null>(null);
-  const reducedMotion = useReducedMotion();
-
-  // Slides the rows after a move made from the text field. SortableList animates
-  // only the moves it makes itself, from a drag or from the handle.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the order has rendered
-  useLayoutEffect(() => {
-    const before = layoutBeforeMove.current;
-    layoutBeforeMove.current = null;
-    if (!before) return;
-    for (const [id, row] of rowRefs.current) {
-      const top = before.get(id);
-      if (top === undefined) continue;
-      for (const animation of row.getAnimations()) animation.cancel();
-      const offset = top - row.getBoundingClientRect().top;
-      if (offset === 0) continue;
-      row.animate([{ transform: `translateY(${offset}px)` }, { transform: "none" }], {
-        duration: 160,
-        easing: "cubic-bezier(0.2, 0, 0, 1)",
-      });
-    }
-  }, [entries]);
 
   const dupCount = useMemo(() => {
     const seen = new Set<string>();
@@ -119,11 +95,6 @@ export function useSortableListEditor({
     if (idx === -1) return;
     const next = idx + dir;
     if (next < 0 || next >= entries.length) return;
-    layoutBeforeMove.current = reducedMotion
-      ? null
-      : new Map(
-          [...rowRefs.current].map(([id, row]) => [id, row.getBoundingClientRect().top] as const),
-        );
     reorder(idx, next);
   };
 
@@ -154,7 +125,6 @@ export function useSortableListEditor({
     newValue,
     setNewValue,
     inputRefs,
-    rowRefs,
     dupCount,
     handleDedup,
     reorder,
