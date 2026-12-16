@@ -345,10 +345,10 @@ export function AppHeader({
       {row(layout.level)}
       {/* The full and compact layouts, invisible and inert, to measure the width
           each needs: it depends on the locale and on which optional buttons are
-          showing, so no fixed breakpoint fits every case (#316). useHeaderLayout
-          makes the box inert. */}
+          showing, so no fixed breakpoint fits every case (#316). */}
       <View
         ref={layout.boxRef}
+        inert
         className="pointer-events-none invisible absolute inset-0 overflow-hidden"
       >
         <View ref={layout.fullRef} className={MEASURE_ROW}>
@@ -378,11 +378,6 @@ function useHeaderLayout() {
     const [box, full, compact] = [boxRef.current, fullRef.current, compactRef.current];
     const actions = actionsRef.current;
     if (!box || !full || !compact || !actions) return;
-    // Keep the measuring copies out of the tab order and the accessibility
-    // tree. Set here, before the first paint, because Hozo's View takes no
-    // `inert` (iray-tno/hozo#2783).
-    box.inert = true;
-    box.setAttribute("aria-hidden", "true");
     const buttons = [...actions.querySelectorAll("button")];
     const measure = () => {
       const room = box.getBoundingClientRect().width;

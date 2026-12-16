@@ -1,5 +1,5 @@
 import { Dialog, Heading, View } from "@hozo/core";
-import { type ReactNode, useEffect, useId } from "react";
+import { type ReactNode, useId } from "react";
 import { createPortal } from "react-dom";
 import { usePresence } from "../../hooks/usePresence";
 import { cn } from "../../lib/cn";
@@ -29,11 +29,9 @@ const sizeCls = {
  * moves into it, the page behind is inert, and focus goes back to the opener
  * when it closes.
  *
- * The exit motion runs on the backdrop and the panel. Hozo times the exit from
- * the `<dialog>`'s own style, so `motion-modal` gives the dialog a matching
- * `visibility` transition: it stays shown and modal until they have animated
- * out, and only then closes and returns focus. Escape and the backdrop stay
- * ours, so `onClose` is called once either way.
+ * The dialog itself is a see-through layer over the window. Hozo draws the scrim
+ * in it, calls `onClose` for Escape and for a press on the scrim, and keeps the
+ * dialog open until the scrim has faded out. The panel's exit takes as long.
  */
 export function Modal({
   open,
@@ -47,44 +45,26 @@ export function Modal({
   const titleId = useId();
   const presence = usePresence(open);
 
-  useEffect(() => {
-    if (!open) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [open, onClose]);
-
   if (!presence.mounted) return null;
 
   return createPortal(
     <Dialog
       open={open}
+      onClose={onClose}
+      closeOnBackdropPress
+      scrimClassName="motion-modal-backdrop bg-canvas/70 backdrop-blur-sm"
       accessibilityLabel={title ? undefined : ariaLabel}
       accessibilityLabelledBy={title ? titleId : undefined}
       className={cn(
         // Undo the UA's <dialog> box: it is a full-viewport layer, as the old div was.
         "fixed inset-0 z-50 m-0 h-full max-h-none w-full max-w-none overflow-visible border-0 bg-transparent p-6 text-inherit",
-        "motion-modal flex items-center justify-center backdrop:bg-transparent",
+        "flex items-center justify-center backdrop:bg-transparent",
         presence.state === "closed" && "pointer-events-none",
       )}
     >
-      {/* Backdrop. A plain div: Hozo's View takes no press, and a Pressable
-          would be a control, when Escape and the close button are the ways out
-          for a keyboard or screen reader. Dialog's closeOnBackdropPress misses it,
-          as the dialog fills the viewport (iray-tno/hozo#2786). */}
-      <div
-        className="motion-modal-backdrop absolute inset-0 bg-canvas/70 backdrop-blur-sm"
-        data-state={presence.state}
-        onClick={onClose}
-        aria-hidden="true"
-      />
-
-      {/* Panel */}
       <View
         className={cn(
-          "relative z-10 w-full shrink flex flex-col bg-panel border border-rim rounded-lg shadow-xl",
+          "relative w-full shrink flex flex-col bg-panel border border-rim rounded-lg shadow-xl",
           "max-h-[85vh] overflow-hidden",
           "motion-modal-panel",
           sizeCls[size],
