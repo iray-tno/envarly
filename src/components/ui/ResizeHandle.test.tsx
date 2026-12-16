@@ -1,3 +1,4 @@
+import { Aside } from "@hozo/core";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useResizableWidth } from "../../hooks/useResizableWidth";
@@ -8,14 +9,14 @@ const opts = { storageKey: "envarly-test-width", defaultWidth: 300, min: 260, ma
 function Panel({ edge }: { edge: "left" | "right" }) {
   const { width, isDragging, splitterProps } = useResizableWidth(opts);
   return (
-    <aside id="panel" data-width={width} data-dragging={isDragging || undefined}>
+    <Aside nativeID="panel" data-width={width} data-dragging={isDragging || undefined}>
       <ResizeHandle
         edge={edge}
         controls="panel"
         aria-label="Resize panel"
         splitterProps={splitterProps}
       />
-    </aside>
+    </Aside>
   );
 }
 
