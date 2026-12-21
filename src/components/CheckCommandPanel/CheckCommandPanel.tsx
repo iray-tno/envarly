@@ -2,6 +2,7 @@ import { List, ListItem, Paragraph, Text, View } from "@hozo/core";
 import { useState } from "react";
 import { api } from "../../api";
 import { useI18n } from "../../hooks/useI18n";
+import { cn } from "../../lib/cn";
 import type { CheckCommandResult, CommandHit } from "../../types";
 import { Badge } from "../ui/Badge";
 import { Button } from "../ui/Button";
@@ -95,14 +96,14 @@ function CheckCommandResultView({ result }: { result: CheckCommandResult }) {
         <View
           testID="check-command-full-path-status"
           data-status={result.fullPathStatus.status}
-          className={
-            "text-xs px-3 py-2 rounded border " +
-            (result.fullPathStatus.status === "active"
+          className={cn(
+            "text-xs px-3 py-2 rounded border",
+            result.fullPathStatus.status === "active"
               ? "border-success/40 bg-success/10 text-success"
               : result.fullPathStatus.status === "shadowed"
                 ? "border-warn/40 bg-warn/10 text-warn"
-                : "border-rim bg-hover text-muted")
-          }
+                : "border-rim bg-hover text-muted",
+          )}
         >
           {result.fullPathStatus.status === "active" && t("check_command.full_path_active")}
           {result.fullPathStatus.status === "shadowed" &&
