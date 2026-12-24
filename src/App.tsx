@@ -69,6 +69,7 @@ export default function App() {
     stageSnapshot,
     stageTransfer,
     unstage,
+    rebaseStaged,
     clearStaged,
     restoreStaged,
   } = useStaged(vars);
@@ -173,6 +174,7 @@ export default function App() {
   } = useApplyStaged({
     staged,
     clearStaged,
+    rebaseStaged,
     refresh,
     refreshPathStatus,
     baselineRef,

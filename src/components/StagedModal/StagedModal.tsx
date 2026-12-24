@@ -26,6 +26,8 @@ interface StagedModalProps {
   onClose: () => void;
   /** Deleted variables that other variables still refer to with %NAME%. */
   deletedReferences?: DeletedReference[];
+  /** Variables whose apply was refused because their value had changed. */
+  conflicts?: string[];
 }
 
 export function StagedModal({
@@ -38,6 +40,7 @@ export function StagedModal({
   onDiscardAll,
   onClose,
   deletedReferences = [],
+  conflicts = [],
 }: StagedModalProps) {
   const { t } = useI18n();
   const [viewMode, setViewMode] = useState<ViewMode>("delta");
@@ -53,6 +56,24 @@ export function StagedModal({
 
   return (
     <View className="shrink flex flex-col h-full overflow-hidden">
+      {conflicts.length > 0 && (
+        <View
+          role="alert"
+          testID="staged-conflicts"
+          className="flex-row flex gap-2 px-6 py-3 bg-warn/10 border-b border-warn/30 shrink-0 text-warn"
+        >
+          <Icon name="warning" size={16} className="mt-0.5" />
+          <View className="block shrink">
+            <Paragraph className="text-xs font-semibold mb-1">
+              {t("staged.conflict", { count: conflicts.length })}
+            </Paragraph>
+            <Paragraph className="text-xs">
+              {t("staged.conflict_detail", { vars: conflicts.join(", ") })}
+            </Paragraph>
+          </View>
+        </View>
+      )}
+
       {criticalChanges.length > 0 && (
         <View className="flex-row flex gap-2 px-6 py-3 bg-danger/10 border-b border-danger/30 shrink-0 text-danger">
           <Icon name="warning" size={16} className="mt-0.5" />
@@ -187,7 +208,16 @@ export function StagedModal({
             <Button variant="ghost" size="md" onClick={onClose} disabled={busy}>
               {t("staged.cancel")}
             </Button>
-            <Button variant="primary" size="md" onClick={onApply} disabled={busy}>
+            <Button
+              variant="primary"
+              size="md"
+              onClick={(event) => {
+                // The second click of a double-click must not confirm a
+                // conflict that the first one has only just brought up.
+                if (event.detail < 2) onApply();
+              }}
+              disabled={busy}
+            >
               {busy ? t("staged.applying") : t("staged.apply", { count: diff.length })}
             </Button>
           </View>

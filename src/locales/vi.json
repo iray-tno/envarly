@@ -169,6 +169,8 @@
     "expand_string": "Chuỗi có thể mở rộng (REG_EXPAND_SZ)"
   },
   "staged": {
+    "conflict_other": "Chưa áp dụng: {{count}} biến đã thay đổi trong registry",
+    "conflict_detail": "{{vars}} — có thể đã bị chương trình khác thay đổi sau khi bạn xếp hàng thay đổi. Chưa có gì được ghi. Phần so sánh bên dưới hiện dùng giá trị hiện tại: hãy kiểm tra nội dung sẽ bị thay thế rồi áp dụng lại, hoặc hủy và chỉnh sửa.",
     "critical_one": "Biến hệ thống quan trọng sẽ bị thay đổi",
     "critical_other": "Biến hệ thống quan trọng sẽ bị thay đổi",
     "critical_detail_one": "{{vars}} — thay đổi này có thể làm hỏng Windows hoặc các ứng dụng đang chạy. Rất khuyến khích tạo ảnh chụp nhanh trước.",

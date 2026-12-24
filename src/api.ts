@@ -5,7 +5,7 @@ import type { EnvironmentDiagnostic } from "./lib/environmentDiagnostics";
 import type {
   ApplyProgressEvent,
   CheckCommandResult,
-  EnvChange,
+  EnvConflict,
   EnvSnapshot,
   EnvValueKind,
   EnvVar,
@@ -16,6 +16,7 @@ import type {
   ProfileSummary,
   RefreshCommands,
   SnapshotMeta,
+  StagedEnvChange,
   UnsupportedEnvValue,
   UpdateInfo,
   VarScope,
@@ -37,7 +38,12 @@ export interface EnvarlyApi {
     scope: VarScope,
   ) => Promise<void>;
   deleteEnvVar: (name: string, scope: VarScope) => Promise<void>;
-  applyEnvChanges: (changes: EnvChange[]) => Promise<void>;
+  /**
+   * Writes the changes. If another program changed any of these variables since
+   * the change was staged, writes nothing and resolves with those variables;
+   * an empty list means everything was applied.
+   */
+  applyEnvChanges: (changes: StagedEnvChange[]) => Promise<EnvConflict[]>;
   createSnapshot: (label: string) => Promise<SnapshotMeta>;
   listSnapshots: () => Promise<SnapshotMeta[]>;
   renameSnapshot: (id: string, label: string) => Promise<SnapshotMeta>;
@@ -108,7 +114,7 @@ const normalApi: EnvarlyApi = {
   setEnvVar: (name, value, valueKind, scope) =>
     invoke<void>("set_env_var", { name, value, valueKind, scope }),
   deleteEnvVar: (name, scope) => invoke<void>("delete_env_var", { name, scope }),
-  applyEnvChanges: (changes) => invoke<void>("apply_env_changes", { changes }),
+  applyEnvChanges: (changes) => invoke<EnvConflict[]>("apply_env_changes", { changes }),
   createSnapshot: (label) => invoke<SnapshotMeta>("create_snapshot", { label }),
   listSnapshots: () => invoke<SnapshotMeta[]>("list_snapshots"),
   renameSnapshot: (id, label) => invoke<SnapshotMeta>("rename_snapshot", { id, label }),

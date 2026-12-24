@@ -1,5 +1,6 @@
 import { inferEnvValueKind, resolveEnvValueKind } from "../lib/envValueKind";
 import type {
+  EnvConflict,
   EnvSnapshot,
   EnvValueKind,
   EnvValueKindSelection,
@@ -13,6 +14,9 @@ export type StagedKind = "set" | "delete";
 interface StagedChangeBase {
   name: string;
   scope: VarScope;
+  /** Applying was refused because the registry no longer held `originalValue`,
+   * which has since been updated. Editing the variable again clears this. */
+  conflicted?: true;
 }
 
 export type StagedChange =
@@ -109,6 +113,35 @@ export function computeStageDelete(
     originalValueKind,
     newValue: null,
   });
+  return next;
+}
+
+/**
+ * Compute the staged map after an apply was refused: the conflicting changes
+ * keep what the user staged, but are now based on the current registry value,
+ * so the review shows what they would really replace.
+ */
+export function computeRebase(prev: StagedMap, conflicts: EnvConflict[]): StagedMap {
+  const next = new Map(prev);
+  for (const { name, scope, current } of conflicts) {
+    const k = stagedKey(name, scope);
+    const change = prev.get(k);
+    if (change?.kind === "set") {
+      next.set(k, {
+        ...change,
+        originalValue: current?.value ?? null,
+        originalValueKind: current && (current.kind ?? inferEnvValueKind(current.value)),
+        conflicted: true,
+      });
+    } else if (change && current) {
+      next.set(k, {
+        ...change,
+        originalValue: current.value,
+        originalValueKind: current.kind ?? inferEnvValueKind(current.value),
+        conflicted: true,
+      });
+    }
+  }
   return next;
 }
 

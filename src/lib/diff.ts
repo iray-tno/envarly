@@ -95,6 +95,25 @@ export function snapshotsEqual(a: EnvSnapshot, b: EnvSnapshot): boolean {
 }
 
 /**
+ * The baseline after Envarly applied changes to the `applied` variables:
+ * `current` for those, and the old values for the rest, so that what other
+ * programs changed meanwhile is still reported. The other account's values
+ * are always taken from `current`: the baseline's may be from another account.
+ */
+export function baselineAfterApply(
+  baseline: EnvSnapshot,
+  current: EnvSnapshot,
+  applied: Array<{ name: string; scope: VarScope }>,
+): EnvSnapshot {
+  const written = computeDiff(baseline, current).filter((entry) =>
+    applied.some(
+      ({ name, scope }) => scope === entry.scope && name.toUpperCase() === entry.name.toUpperCase(),
+    ),
+  );
+  return { ...applyAccepted(baseline, written), otherUser: current.otherUser };
+}
+
+/**
  * Build a new baseline by merging accepted external changes into baseline.
  * Reverted entries are NOT merged — they stay as they were in baseline,
  * and the caller is responsible for writing them back to the registry.

@@ -1,8 +1,16 @@
 import { useCallback, useMemo, useState } from "react";
-import type { EnvSnapshot, EnvValueKind, EnvValueKindSelection, EnvVar, VarScope } from "../types";
+import type {
+  EnvConflict,
+  EnvSnapshot,
+  EnvValueKind,
+  EnvValueKindSelection,
+  EnvVar,
+  VarScope,
+} from "../types";
 import type { StagedChange, StagedKey } from "./stagingLogic";
 import {
   computeEffectiveVars,
+  computeRebase,
   computeStageDelete,
   computeStageImport,
   computeStageSet,
@@ -90,6 +98,11 @@ export function useStaged(registryVars: EnvVar[]) {
     });
   }, []);
 
+  /** Base conflicting changes on the values the registry holds now. */
+  const rebaseStaged = useCallback((conflicts: EnvConflict[]) => {
+    setStaged((prev) => computeRebase(prev, conflicts));
+  }, []);
+
   /** Clear all staged changes. */
   const clearStaged = useCallback(() => setStaged(new Map()), []);
 
@@ -112,6 +125,7 @@ export function useStaged(registryVars: EnvVar[]) {
     stageSnapshot,
     stageTransfer,
     unstage,
+    rebaseStaged,
     clearStaged,
     restoreStaged,
   };
