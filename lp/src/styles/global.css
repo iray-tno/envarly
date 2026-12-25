@@ -88,6 +88,18 @@ body {
   );
 }
 
+.faq-summary {
+  list-style: none;
+}
+
+.faq-summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item[open] .faq-chevron {
+  transform: rotate(180deg);
+}
+
 /* #lang-select's trigger uses a hover:text-* utility for its own closed-state
    affordance. `color` is inherited, and browsers keep the <select>'s :hover
    state active while its native popup is open, so without this the option

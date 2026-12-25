@@ -101,6 +101,14 @@ export const landingIconShapes = {
   ],
   "chevron-left": [["path", { d: "M10 3.5 5.5 8 10 12.5" }]],
   "chevron-right": [["path", { d: "M6 3.5 10.5 8 6 12.5" }]],
+  "chevron-down": [["path", { d: "M3.5 6 8 10.5 12.5 6" }]],
+  command: [
+    ["path", { d: "M6 6h4v4H6z" }],
+    ["path", { d: "M6 6V4.5a1.5 1.5 0 1 0-1.5 1.5H6z" }],
+    ["path", { d: "M10 6V4.5a1.5 1.5 0 1 1 1.5 1.5H10z" }],
+    ["path", { d: "M6 10v1.5A1.5 1.5 0 1 1 4.5 10H6z" }],
+    ["path", { d: "M10 10v1.5a1.5 1.5 0 1 0 1.5-1.5H10z" }],
+  ],
   pencil: [
     [
       "path",
@@ -132,7 +140,9 @@ export type FeatureIconName =
   | "search"
   | "terminal"
   | "refresh"
-  | "profile";
+  | "profile"
+  | "command"
+  | "shield-check";
 
 export type TrustIconName = "shield-check" | "lock" | "code" | "windows";
 export type WorkflowIconName = "pencil" | "diff" | "refresh";

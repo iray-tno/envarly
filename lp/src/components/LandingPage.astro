@@ -183,5 +183,14 @@ const faqJsonLd = {
       const path = (e.target as HTMLSelectElement).value;
       if (path) window.location.href = path;
     });
+
+    const openTargetDetails = () => {
+      const id = window.location.hash.slice(1);
+      if (!id) return;
+      const target = document.getElementById(id);
+      if (target instanceof HTMLDetailsElement) target.open = true;
+    };
+    openTargetDetails();
+    window.addEventListener('hashchange', openTargetDetails);
   </script>
 </Base>
