@@ -31,6 +31,51 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
+/* Subtle top radial glow and faint grid behind the hero so the page has depth
+   without images or layout shift. Fades smoothly into --color-bg. */
+.hero-backdrop {
+  position: relative;
+  overflow: hidden;
+  background-image:
+    radial-gradient(64% 48% at 50% 0%, rgba(109, 156, 248, 0.14) 0%, rgba(109, 156, 248, 0) 72%),
+    linear-gradient(to right, rgba(136, 146, 164, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(136, 146, 164, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 48px 48px, 48px 48px;
+  background-position: top center, top center, top center;
+}
+
+.hero-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 58%, var(--color-bg) 100%);
+}
+
+.hero-backdrop > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Carousel slide switcher tabs: driven by data-active so the inline script
+   never has to mutate Tailwind utility classes at runtime. */
+.slide-tab {
+  border-color: var(--color-border);
+  background-color: rgba(15, 21, 37, 0.72);
+  color: var(--color-muted);
+}
+
+.slide-tab:hover {
+  border-color: rgba(109, 156, 248, 0.45);
+  color: var(--color-text);
+}
+
+.slide-tab[data-active="true"] {
+  border-color: rgba(109, 156, 248, 0.65);
+  background-color: rgba(109, 156, 248, 0.14);
+  color: var(--color-text);
+}
+
 /* #lang-select's trigger uses a hover:text-* utility for its own closed-state
    affordance. `color` is inherited, and browsers keep the <select>'s :hover
    state active while its native popup is open, so without this the option

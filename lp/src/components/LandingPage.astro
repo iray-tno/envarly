@@ -69,6 +69,7 @@ const faqJsonLd = {
     {
       const track = document.getElementById('carousel-track');
       const dots = [document.getElementById('dot-0'), document.getElementById('dot-1'), document.getElementById('dot-2')];
+      const caption = document.getElementById('carousel-caption');
       const prevBtn = document.getElementById('carousel-prev');
       const nextBtn = document.getElementById('carousel-next');
       const video = document.getElementById('carousel-video') as HTMLVideoElement | null;
@@ -80,9 +81,12 @@ const faqJsonLd = {
         current = i;
         (track as HTMLElement).style.transform = `translateX(-${i * 100}%)`;
         dots.forEach((d, j) => {
-          (d as HTMLElement).style.background = j === i ? 'var(--color-accent)' : 'var(--color-muted)';
-          (d as HTMLElement).style.opacity = j === i ? '1' : '0.4';
+          const active = j === i;
+          d?.setAttribute('data-active', active ? 'true' : 'false');
+          d?.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
+        const nextCaption = dots[i]?.dataset.caption;
+        if (caption && nextCaption) caption.textContent = nextCaption;
         if (video) {
           if (i === VIDEO_SLIDE) {
             video.currentTime = 0;

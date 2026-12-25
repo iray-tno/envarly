@@ -161,6 +161,7 @@ for (const [index, locale] of locales.entries()) {
           return {
             tag: section.tagName,
             headings: section.querySelectorAll("h3").length,
+            icons: section.querySelectorAll("svg").length,
             cards: grids.map((grid) => grid.children.length),
             columns: grids.map(
               (grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length,
@@ -183,6 +184,7 @@ for (const [index, locale] of locales.entries()) {
         });
         assert.equal(content.tag, "SECTION");
         assert.equal(content.headings, 14);
+        assert.equal(content.icons, 14);
         assert.deepEqual(content.cards, [4, 10]);
         assert.deepEqual(content.columns, [
           width >= 1024 ? 4 : width >= 640 ? 2 : 1,
@@ -232,9 +234,12 @@ for (const [index, locale] of locales.entries()) {
           assert.equal(control.cursor, "pointer", `${control.id} should use the pointer cursor`);
         }
         assert.equal(await page.locator("h1").count(), 1);
-        assert.equal(await page.locator("h1").innerText(), "Envarly");
+        const headline = await page.locator("h1").innerText();
+        assert.ok(headline.trim().length > 0, "Hero H1 must not be empty");
+        assert.equal(await page.locator("#hero-trust svg").count(), 4);
+        assert.ok((await page.locator("#carousel-caption").innerText()).trim().length > 0);
         const heroType = await page
-          .locator("main > section > p")
+          .locator("main > section p")
           .first()
           .evaluate((element) => {
             const style = getComputedStyle(element);
@@ -255,6 +260,12 @@ for (const [index, locale] of locales.entries()) {
         );
         assert.equal(await page.locator("header a").first().getAttribute("href"), path);
         assert.equal(await page.locator("header nav").count(), 1);
+        assert.equal(await page.locator('header nav a[href="#features"]').isVisible(), width >= 1024);
+        assert.equal(await page.locator('header nav a[href="#faq"]').isVisible(), width >= 1024);
+        assert.equal(await page.locator('header nav a[href="/envarly/storybook/"]').count(), 0);
+        assert.equal(await page.locator('header nav a[href="/envarly/reports/"]').count(), 0);
+        assert.equal(await page.locator('footer a[href="/envarly/storybook/"]').count(), 1);
+        assert.equal(await page.locator('footer a[href="/envarly/reports/"]').count(), 1);
         assert.equal(await page.locator("#nav-github").isVisible(), width >= 1024);
         const layout = await page.locator("header").evaluate((header) => ({
           position: getComputedStyle(header).position,
@@ -372,13 +383,28 @@ test("LP carousel advances when the walkthrough ends", async () => {
     await page.route(/googletagmanager|clarity\.ms|walkthrough\.mp4/, (route) => route.abort());
     await page.goto(`${origin}/envarly/`);
     const track = page.locator("#carousel-track");
+    const caption = page.locator("#carousel-caption");
     const transform = () => track.evaluate((element) => element.style.transform);
+    const caption0 = await page.locator("#dot-0").getAttribute("data-caption");
+    const caption1 = await page.locator("#dot-1").getAttribute("data-caption");
+    const caption2 = await page.locator("#dot-2").getAttribute("data-caption");
+    assert.equal(await caption.innerText(), caption0);
+    assert.equal(await page.locator("#dot-0").getAttribute("data-active"), "true");
+    assert.equal(await page.locator("#dot-0").getAttribute("aria-pressed"), "true");
     await page.locator("#carousel-video").dispatchEvent("ended");
     assert.equal(await transform(), "translateX(-100%)");
+    assert.equal(await page.locator("#dot-1").getAttribute("data-active"), "true");
+    assert.equal(await page.locator("#dot-1").getAttribute("aria-pressed"), "true");
+    assert.equal(await page.locator("#dot-0").getAttribute("aria-pressed"), "false");
+    assert.equal(await caption.innerText(), caption1);
     await page.locator("#carousel-next").click();
     assert.equal(await transform(), "translateX(-200%)");
+    assert.equal(await page.locator("#dot-2").getAttribute("data-active"), "true");
+    assert.equal(await caption.innerText(), caption2);
     await page.locator("#dot-0").click();
     assert.equal(await transform(), "translateX(0%)");
+    assert.equal(await page.locator("#dot-0").getAttribute("data-active"), "true");
+    assert.equal(await caption.innerText(), caption0);
   } finally {
     await page.close();
   }
@@ -393,8 +419,12 @@ for (const locale of locales) {
       assert.equal(await page.locator("#lang-select").inputValue(), path);
       assert.equal(await page.getByRole("combobox", { name: "Language" }).count(), 1);
       assert.equal(await page.locator("#lang-select option").count(), 6);
-      assert.equal(await page.getByRole("heading", { name: "Envarly", level: 1 }).count(), 1);
-      assert.ok((await page.locator("main > section > p").first().innerText()).length);
+      assert.equal(await page.getByRole("heading", { level: 1 }).count(), 1);
+      assert.ok((await page.getByRole("heading", { level: 1 }).innerText()).trim().length > 0);
+      assert.equal(await page.locator("#dot-0").getAttribute("data-active"), "true");
+      assert.equal(await page.locator("#dot-0").getAttribute("aria-pressed"), "true");
+      assert.ok((await page.locator("#carousel-caption").innerText()).trim().length > 0);
+      assert.ok((await page.locator("main > section p").first().innerText()).length);
       assert.ok((await page.locator("#hero-download").innerText()).length);
       assert.ok((await page.locator("#features h3").first().innerText()).length);
       await checkFaq(page, 1280);
