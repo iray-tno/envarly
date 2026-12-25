@@ -1,8 +1,9 @@
 import type { RefObject } from "react";
 import { useCallback, useState } from "react";
 import { api } from "../api";
+import { baselineAfterApply } from "../lib/diff";
 import { validateEnvInput } from "../lib/envValidation";
-import type { ApplyProgressEvent, EnvChange, EnvSnapshot } from "../types";
+import type { ApplyProgressEvent, EnvConflict, EnvSnapshot, StagedEnvChange } from "../types";
 import { useI18n } from "./useI18n";
 import type { StagedChange } from "./useStaged";
 
@@ -11,6 +12,7 @@ type SetDialog = (d: "importexport" | "changes" | "staged" | "licenses" | "newva
 interface Params {
   staged: Map<string, StagedChange>;
   clearStaged: () => void;
+  rebaseStaged: (conflicts: EnvConflict[]) => void;
   refresh: () => Promise<void>;
   refreshPathStatus: () => Promise<void>;
   baselineRef: RefObject<EnvSnapshot | null>;
@@ -22,6 +24,7 @@ interface Params {
 export function useApplyStaged({
   staged,
   clearStaged,
+  rebaseStaged,
   refresh,
   refreshPathStatus,
   baselineRef,
@@ -46,12 +49,17 @@ export function useApplyStaged({
       setLog((prev) => [...prev, event]);
     });
     try {
-      const changes: EnvChange[] = Array.from(staged.values(), (change) =>
-        change.kind === "delete"
+      const changes = Array.from(staged.values(), (change): StagedEnvChange => {
+        const original =
+          change.originalValue === null
+            ? null
+            : { value: change.originalValue, kind: change.originalValueKind };
+        return change.kind === "delete"
           ? {
               changeType: "delete",
               name: change.name,
               scope: change.scope,
+              original,
             }
           : {
               changeType: "set",
@@ -59,8 +67,9 @@ export function useApplyStaged({
               value: change.newValue,
               valueKind: change.newValueKind,
               scope: change.scope,
-            },
-      );
+              original,
+            };
+      });
       for (const change of changes) {
         const inputError = validateEnvInput(
           change.name,
@@ -74,13 +83,23 @@ export function useApplyStaged({
             }),
           );
       }
-      await api.applyEnvChanges(changes);
+      const conflicts = await api.applyEnvChanges(changes);
+      if (conflicts.length > 0) {
+        // Nothing was written. Keep the review open, now against the current
+        // values, so the user sees what these edits would replace.
+        rebaseStaged(conflicts);
+        await refresh();
+        return;
+      }
       // Reload first: clearing the staged edits while the old values are
       // still loaded would show those old values for a moment.
       await refresh();
       clearStaged();
       try {
-        baselineRef.current = await api.getRegistrySnapshot();
+        const current = await api.getRegistrySnapshot();
+        baselineRef.current = baselineRef.current
+          ? baselineAfterApply(baselineRef.current, current, changes)
+          : current;
       } catch {}
       await refreshPathStatus();
       setDialog(null);
@@ -92,7 +111,17 @@ export function useApplyStaged({
       unsubscribe();
       setBusy(false);
     }
-  }, [staged, clearStaged, refresh, refreshPathStatus, baselineRef, setDialog, onApplied, t]);
+  }, [
+    staged,
+    clearStaged,
+    rebaseStaged,
+    refresh,
+    refreshPathStatus,
+    baselineRef,
+    setDialog,
+    onApplied,
+    t,
+  ]);
 
   return { handleApplyStaged, busy, error, progress, log };
 }

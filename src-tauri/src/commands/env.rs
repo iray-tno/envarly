@@ -3,7 +3,10 @@ use tauri::Emitter;
 
 use crate::env_store;
 use crate::error::EnvarlyError;
-use crate::model::{EnvChange, EnvSnapshot, EnvValueKind, EnvVar, UnsupportedEnvValue, VarScope};
+use crate::model::{
+    EnvChange, EnvConflict, EnvSnapshot, EnvValueKind, EnvVar, StagedEnvChange,
+    UnsupportedEnvValue, VarScope,
+};
 use crate::snapshot;
 
 /// Emitted on the "apply-progress" channel as each staged change is applied,
@@ -50,13 +53,20 @@ pub fn delete_env_var(name: String, scope: VarScope) -> Result<(), EnvarlyError>
     env_store::delete_var(&name, &scope)
 }
 
+/// Writes the staged changes, unless another program changed one of the same
+/// variables since the edit was staged. In that case nothing is written, and
+/// the variables are returned with their current values.
 #[tauri::command]
 pub fn apply_env_changes(
     app: tauri::AppHandle,
-    changes: Vec<EnvChange>,
-) -> Result<(), EnvarlyError> {
-    env_store::validate_changes(&changes)?;
+    changes: Vec<StagedEnvChange>,
+) -> Result<Vec<EnvConflict>, EnvarlyError> {
     let snapshot = env_store::read_snapshot()?;
+    let changes = match env_store::check_staged_changes(&snapshot, changes) {
+        Ok(changes) => changes,
+        Err(conflicts) => return Ok(conflicts),
+    };
+    env_store::validate_changes(&changes)?;
     snapshot::save_auto_snapshot(snapshot)?;
     env_store::apply_changes(&changes, |index, total, change, result| {
         let (name, scope, action) = match change {
@@ -75,7 +85,8 @@ pub fn apply_env_changes(
                 error: result.as_ref().err().map(|e| e.to_string()),
             },
         );
-    })
+    })?;
+    Ok(Vec::new())
 }
 
 /// Returns true when the process has write access to HKLM (admin / elevated).

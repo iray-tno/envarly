@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
+import i18n from "../../i18n";
 import type { DiffEntry } from "../../lib/diff";
 import { StagedModal } from "./StagedModal";
 
@@ -113,5 +114,32 @@ export const DeletedReferences: Story = {
     const banner = canvasElement.querySelector('[data-testid="staged-deleted-references"]');
     await expect(banner?.textContent).toContain("PATH (User), MAVEN_OPTS (User)");
     await expect(banner?.textContent).toContain("%JAVA_HOME%");
+  },
+};
+
+/** Another program appended C:\\NewTool while a reordered PATH was staged. */
+export const ChangedByAnotherProgram: Story = {
+  args: {
+    diff: [
+      {
+        kind: "changed",
+        name: "Path",
+        scope: "User",
+        oldValue: "C:\\A;C:\\B;C:\\NewTool",
+        oldValueKind: "ExpandString",
+        newValue: "C:\\B;C:\\A",
+        newValueKind: "ExpandString",
+      },
+    ],
+    conflicts: ["Path"],
+    onApply: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("alert").textContent).toContain("Path");
+    await expect(canvas.getByText(/NewTool/)).toBeVisible();
+    // A double-click applies once: its second click must not confirm a conflict.
+    await userEvent.dblClick(canvas.getByRole("button", { name: i18n.t("staged.apply", { count: 1 }) }));
+    await expect(args.onApply).toHaveBeenCalledTimes(1);
   },
 };

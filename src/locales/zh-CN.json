@@ -169,6 +169,8 @@
     "expand_string": "可展开字符串（REG_EXPAND_SZ）"
   },
   "staged": {
+    "conflict_other": "未应用：{{count}} 个变量在注册表中的值已发生变化",
+    "conflict_detail": "{{vars}} — 可能在您暂存更改之后被其他程序修改。未写入任何内容。下方的对比现已改用当前值：请确认将被替换的内容，然后再次应用，或取消并重新编辑。",
     "critical_one": "将修改关键系统变量",
     "critical_other": "将修改关键系统变量",
     "critical_detail_one": "{{vars}} — 更改此项可能导致 Windows 或正在运行的应用程序崩溃。强烈建议先创建快照。",

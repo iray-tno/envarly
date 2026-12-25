@@ -86,9 +86,51 @@ pub enum EnvChange {
     },
 }
 
+/// A change staged in the GUI, with the registry value the user edited from
+/// (`None`: the variable did not exist).
+#[derive(Debug, Clone, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct StagedEnvChange {
+    #[serde(flatten)]
+    pub change: EnvChange,
+    pub original: Option<EnvValue>,
+}
+
+/// A staged change whose variable no longer has the value it was based on.
+#[derive(Debug, Clone, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct EnvConflict {
+    pub name: String,
+    pub scope: VarScope,
+    /// What the registry holds now (`None`: the variable does not exist).
+    pub current: Option<EnvValue>,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn staged_change_deserializes_with_its_original_value() {
+        let change: StagedEnvChange = serde_json::from_value(serde_json::json!({
+            "changeType": "delete",
+            "name": "OLD",
+            "scope": "User",
+            "original": { "value": "x", "kind": "String" }
+        }))
+        .unwrap();
+
+        assert_eq!(
+            change,
+            StagedEnvChange {
+                change: EnvChange::Delete {
+                    name: "OLD".into(),
+                    scope: VarScope::User,
+                },
+                original: Some(EnvValue::typed("x".into(), EnvValueKind::String)),
+            }
+        );
+    }
 
     #[test]
     fn env_change_deserializes_camel_case_fields() {

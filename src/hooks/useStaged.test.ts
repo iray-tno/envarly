@@ -268,3 +268,51 @@ describe("useStaged — stageTransfer", () => {
     expect(result.current.staged.get("User:FINAL")?.kind).toBe("set");
   });
 });
+
+describe("useStaged — rebaseStaged", () => {
+  const conflict = {
+    name: "PATH",
+    scope: "User" as const,
+    current: { value: "C:\\bin;C:\\new", kind: "String" as const },
+  };
+
+  it("keeps the staged value and bases it on what the registry holds now", () => {
+    const { result } = renderHook(() => useStaged(vars));
+    act(() => {
+      result.current.stageSet("PATH", "User", "C:\\mine");
+      result.current.stageSet("JAVA_HOME", "User", "C:\\jdk25");
+    });
+    const untouched = result.current.staged.get("User:JAVA_HOME");
+    act(() => result.current.rebaseStaged([conflict]));
+    expect(result.current.staged.get("User:PATH")).toMatchObject({
+      originalValue: "C:\\bin;C:\\new",
+      originalValueKind: "String",
+      newValue: "C:\\mine",
+      conflicted: true,
+    });
+    expect(result.current.staged.get("User:JAVA_HOME")).toBe(untouched);
+  });
+
+  it("turns an edit into an addition when the variable is gone", () => {
+    const { result } = renderHook(() => useStaged(vars));
+    act(() => result.current.stageSet("PATH", "User", "C:\\mine"));
+    act(() => result.current.rebaseStaged([{ ...conflict, current: null }]));
+    expect(result.current.staged.get("User:PATH")).toMatchObject({
+      originalValue: null,
+      originalValueKind: null,
+    });
+  });
+
+  it("rebases a deletion, and editing the variable again clears the mark", () => {
+    const { result } = renderHook(() => useStaged(vars));
+    act(() => result.current.stageDelete("PATH", "User"));
+    act(() => result.current.rebaseStaged([conflict]));
+    expect(result.current.staged.get("User:PATH")).toMatchObject({
+      kind: "delete",
+      originalValue: "C:\\bin;C:\\new",
+      conflicted: true,
+    });
+    act(() => result.current.stageSet("PATH", "User", "C:\\mine"));
+    expect(result.current.staged.get("User:PATH")).not.toHaveProperty("conflicted");
+  });
+});

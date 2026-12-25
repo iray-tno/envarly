@@ -94,6 +94,12 @@ A baseline `EnvSnapshot` is captured on mount. Each refresh re-reads the registr
 
 All three diff views (apply confirmation, external changes, snapshot preview/compare) render values through `ValueDiff`. A `;`-separated value is split into entries and diffed in order with `diffList()` (`src/lib/listDiff.ts`), so a moved entry shows as removed where it was and added where it is now; order is what PATH resolves by. Unchanged runs are folded to two lines of context in the changes-only view. Other values show old and new text, wrapped. The external-change and snapshot views mask secrets until revealed; the apply confirmation shows your own staged values as typed.
 
+### Changes made by other programs before an apply
+
+A staged edit carries the registry value and type it was based on. `apply_env_changes` compares these with the registry before writing anything (`check_staged_changes`). If a variable has neither that value nor the one about to be written, another program changed it in the meantime, and writing would discard that change: nothing is written, and the conflicting variables are returned with their current values. The review stays open and compares against those values, so applying again is an informed choice. The registry has no compare-and-swap, so a write that lands in the moment between the check and the apply can still be lost; the automatic snapshot does not hold it.
+
+After an apply, the external-change baseline is updated only for the applied variables, so changes other programs made to the rest are still reported.
+
 ### Apply progress and rollback
 
 `apply_changes_with` (Rust) takes a per-change progress callback; the `apply_env_changes` command emits an `apply-progress` event per variable. The frontend subscribes via `api.onApplyProgress` before calling `applyEnvChanges`, so a fast apply cannot emit events before the listener attaches.

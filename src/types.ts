@@ -76,6 +76,17 @@ export type EnvChange =
       scope: VarScope;
     };
 
+/** A change with the registry value it was based on; null if the variable did not exist. */
+export type StagedEnvChange = EnvChange & { original: SnapshotValue | null };
+
+/** A staged change whose variable no longer has the value it was based on. */
+export interface EnvConflict {
+  name: string;
+  scope: VarScope;
+  /** What the registry holds now; null if the variable does not exist. */
+  current: SnapshotValue | null;
+}
+
 export interface CommandHit {
   directory: string;
   matchedFile: string;

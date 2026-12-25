@@ -147,6 +147,7 @@ export function createDemoApi(
           };
         }
       }
+      return []; // no other program writes to the demo's variables
     },
     createSnapshot: async (label) => {
       const created: SnapshotMeta = {

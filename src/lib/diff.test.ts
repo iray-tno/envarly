@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { EnvSnapshot } from "../types";
-import { applyAccepted, computeDiff, snapshotsEqual } from "./diff";
+import { applyAccepted, baselineAfterApply, computeDiff, snapshotsEqual } from "./diff";
 
 const value = (text: string, kind: "String" | "ExpandString" = "String") => ({
   value: text,
@@ -203,5 +203,22 @@ describe("applyAccepted", () => {
     ]);
     expect(result.system.SYS_NEW).toEqual(value("val"));
     expect(result.user).toEqual(base.user);
+  });
+});
+
+describe("baselineAfterApply", () => {
+  it("takes applied variables from the registry and still reports the others", () => {
+    const current: EnvSnapshot = {
+      user: { PATH: value("C:\\applied", "ExpandString"), JAVA_HOME: value("C:\\changed-outside") },
+      system: base.system,
+      otherUser: null,
+    };
+    const next = baselineAfterApply(base, current, [{ name: "Path", scope: "User" }]);
+    expect(computeDiff(next, current).map((entry) => entry.name)).toEqual(["JAVA_HOME"]);
+  });
+
+  it("takes the other account's values from the registry", () => {
+    const current = { ...base, otherUser: { TEMP: value("C:\\temp") } };
+    expect(computeDiff(baselineAfterApply(base, current, []), current)).toEqual([]);
   });
 });

@@ -169,6 +169,9 @@
     "expand_string": "Expandable string (REG_EXPAND_SZ)"
   },
   "staged": {
+    "conflict_one": "Not applied: {{count}} variable had changed in the registry",
+    "conflict_other": "Not applied: {{count}} variables had changed in the registry",
+    "conflict_detail": "{{vars}} — probably changed by another program after you staged your edit. Nothing was written. The comparison below now uses the current values: check what would be replaced, then apply again, or cancel and edit.",
     "critical_one": "Critical system variable will be modified",
     "critical_other": "Critical system variables will be modified",
     "critical_detail_one": "{{vars}} — changing this can break Windows or running applications. A snapshot is strongly recommended.",

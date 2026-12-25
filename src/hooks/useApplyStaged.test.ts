@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../api";
-import type { ApplyProgressEvent } from "../types";
+import type { ApplyProgressEvent, EnvConflict } from "../types";
 import { useApplyStaged } from "./useApplyStaged";
 import type { StagedChange } from "./useStaged";
 
@@ -24,6 +24,7 @@ function makeParams(overrides: Partial<Parameters<typeof useApplyStaged>[0]> = {
   return {
     staged: makeStaged(),
     clearStaged: vi.fn(),
+    rebaseStaged: vi.fn(),
     refresh: vi.fn().mockResolvedValue(undefined),
     refreshPathStatus: vi.fn().mockResolvedValue(undefined),
     baselineRef: { current: null },
@@ -37,9 +38,13 @@ describe("useApplyStaged", () => {
     vi.clearAllMocks();
     vi.mocked(api.setEnvVar).mockResolvedValue(undefined);
     vi.mocked(api.deleteEnvVar).mockResolvedValue(undefined);
-    vi.mocked(api.applyEnvChanges).mockResolvedValue(undefined);
+    vi.mocked(api.applyEnvChanges).mockResolvedValue([]);
     vi.mocked(api.createSnapshot).mockResolvedValue(undefined);
-    vi.mocked(api.getRegistrySnapshot).mockResolvedValue({ user: {}, system: {} });
+    vi.mocked(api.getRegistrySnapshot).mockResolvedValue({
+      user: {},
+      system: {},
+      otherUser: null,
+    });
   });
 
   it("sends all staged changes through the atomic apply command", async () => {
@@ -64,6 +69,7 @@ describe("useApplyStaged", () => {
         value: "1",
         valueKind: "String",
         scope: "User",
+        original: null,
       },
     ]);
   });
@@ -83,7 +89,12 @@ describe("useApplyStaged", () => {
       await result.current.handleApplyStaged();
     });
     expect(api.applyEnvChanges).toHaveBeenCalledWith([
-      { changeType: "delete", name: "B", scope: "System" },
+      {
+        changeType: "delete",
+        name: "B",
+        scope: "System",
+        original: { value: "old", kind: "String" },
+      },
     ]);
   });
 
@@ -182,10 +193,31 @@ describe("useApplyStaged", () => {
     expect(result.current.error).toBe("Registry error: access denied");
   });
 
+  it("keeps the staged edits and the dialog when another program changed a variable", async () => {
+    const conflicts: EnvConflict[] = [
+      { name: "Path", scope: "User", current: { value: "A;B;C", kind: "ExpandString" } },
+    ];
+    vi.mocked(api.applyEnvChanges).mockResolvedValue(conflicts);
+    const baseline = { user: {}, system: {}, otherUser: null };
+    const onApplied = vi.fn();
+    const params = makeParams({ baselineRef: { current: baseline }, onApplied });
+    const { result } = renderHook(() => useApplyStaged(params));
+    await act(async () => {
+      await result.current.handleApplyStaged();
+    });
+    expect(params.rebaseStaged).toHaveBeenCalledWith(conflicts);
+    expect(params.refresh).toHaveBeenCalledTimes(1);
+    expect(params.clearStaged).not.toHaveBeenCalled();
+    expect(params.setDialog).not.toHaveBeenCalled();
+    expect(onApplied).not.toHaveBeenCalled();
+    expect(params.baselineRef.current).toBe(baseline);
+    expect(result.current.busy).toBe(false);
+  });
+
   it("busy is true during apply and false after", async () => {
-    let resolveFn!: () => void;
+    let resolveFn!: (conflicts: EnvConflict[]) => void;
     vi.mocked(api.applyEnvChanges).mockReturnValue(
-      new Promise<void>((r) => {
+      new Promise<EnvConflict[]>((r) => {
         resolveFn = r;
       }),
     );
@@ -208,7 +240,7 @@ describe("useApplyStaged", () => {
     expect(result.current.busy).toBe(true);
 
     await act(async () => {
-      resolveFn();
+      resolveFn([]);
       await applyPromise;
     });
     expect(result.current.busy).toBe(false);

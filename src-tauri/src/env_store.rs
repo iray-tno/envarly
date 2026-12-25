@@ -3,7 +3,9 @@
 use std::collections::HashMap;
 
 use crate::error::EnvarlyError;
-use crate::model::{EnvChange, EnvSnapshot, EnvValue, EnvValueKind, EnvVar, VarScope};
+use crate::model::{
+    EnvChange, EnvConflict, EnvSnapshot, EnvValue, EnvValueKind, EnvVar, StagedEnvChange, VarScope,
+};
 
 #[cfg(windows)]
 pub(crate) use crate::env_backend::broadcast_settings_change;
@@ -287,6 +289,63 @@ pub fn delete_var_with(
     }
     backend.broadcast_changes();
     Ok(())
+}
+
+/// Compare staged changes with `current`, the registry as it is now, and
+/// return the ones still to be written.
+///
+/// If any variable has neither the value its edit was based on nor the value
+/// it is about to get, another program changed it in the meantime and writing
+/// would discard that change: those are returned as the error instead.
+/// Changes the registry already matches are left out, since deleting a
+/// variable that is already gone would fail.
+pub fn check_staged_changes(
+    current: &EnvSnapshot,
+    staged: Vec<StagedEnvChange>,
+) -> Result<Vec<EnvChange>, Vec<EnvConflict>> {
+    let mut pending = Vec::new();
+    let mut conflicts = Vec::new();
+    for StagedEnvChange { change, original } in staged {
+        let (name, scope, target) = match &change {
+            EnvChange::Set {
+                name,
+                scope,
+                value,
+                value_kind,
+            } => (
+                name,
+                scope,
+                Some(EnvValue::typed(value.clone(), *value_kind)),
+            ),
+            EnvChange::Delete { name, scope } => (name, scope, None),
+        };
+        let values = match scope {
+            VarScope::User => Some(&current.user),
+            VarScope::System => Some(&current.system),
+            VarScope::OtherUser => current.other_user.as_ref(),
+        };
+        let now = values
+            .into_iter()
+            .flatten()
+            .find(|(key, _)| names_equal(key, name))
+            .map(|(_, value)| value);
+        if now == target.as_ref() {
+            continue;
+        }
+        if now != original.as_ref() {
+            conflicts.push(EnvConflict {
+                name: name.clone(),
+                scope: scope.clone(),
+                current: now.cloned(),
+            });
+        }
+        pending.push(change);
+    }
+    if conflicts.is_empty() {
+        Ok(pending)
+    } else {
+        Err(conflicts)
+    }
 }
 
 pub fn apply_changes_with(
@@ -735,6 +794,95 @@ mod tests {
         assert!(error.to_string().contains("injected restore failure"));
         assert_eq!(b.read_user().unwrap()["A"].value, "original");
         assert_eq!(b.read_user().unwrap()["B"].value, "changed");
+    }
+
+    fn staged_path(original: Option<&str>, new: Option<&str>) -> StagedEnvChange {
+        StagedEnvChange {
+            change: match new {
+                Some(value) => EnvChange::Set {
+                    name: "Path".into(),
+                    value: value.into(),
+                    value_kind: EnvValueKind::ExpandString,
+                    scope: VarScope::User,
+                },
+                None => EnvChange::Delete {
+                    name: "Path".into(),
+                    scope: VarScope::User,
+                },
+            },
+            original: original.map(|v| EnvValue::typed(v.into(), EnvValueKind::ExpandString)),
+        }
+    }
+
+    /// A registry whose user PATH is `value`, stored under `name`.
+    fn registry(name: &str, value: &str, kind: EnvValueKind) -> EnvSnapshot {
+        let b = MemBackend::new();
+        b.write_user(name, &EnvValue::typed(value.into(), kind))
+            .unwrap();
+        read_snapshot_with(&b).unwrap()
+    }
+
+    #[test]
+    fn staged_change_is_written_while_its_original_value_is_current() {
+        let current = registry("PATH", "A;B", EnvValueKind::ExpandString);
+        let staged = staged_path(Some("A;B"), Some("B;A"));
+        assert_eq!(
+            check_staged_changes(&current, vec![staged.clone()]),
+            Ok(vec![staged.change])
+        );
+        let empty = read_snapshot_with(&MemBackend::new()).unwrap();
+        let new = staged_path(None, Some("A"));
+        assert_eq!(
+            check_staged_changes(&empty, vec![new.clone()]),
+            Ok(vec![new.change])
+        );
+    }
+
+    #[test]
+    fn staged_change_conflicts_when_another_program_changed_the_variable() {
+        let cases = [
+            // An installer appended an entry: to an edit, a deletion, and a new variable.
+            (
+                "A;B;C",
+                EnvValueKind::ExpandString,
+                Some("A;B"),
+                Some("B;A"),
+            ),
+            ("A;B;C", EnvValueKind::ExpandString, Some("A;B"), None),
+            ("A;B;C", EnvValueKind::ExpandString, None, Some("B;A")),
+            // Same text, but the registry type changed.
+            ("A;B", EnvValueKind::String, Some("A;B"), Some("B;A")),
+        ];
+        for (now, kind, original, new) in cases {
+            let conflicts = check_staged_changes(
+                &registry("PATH", now, kind),
+                vec![staged_path(original, new)],
+            )
+            .unwrap_err();
+            assert_eq!(
+                conflicts,
+                vec![EnvConflict {
+                    name: "Path".into(),
+                    scope: VarScope::User,
+                    current: Some(EnvValue::typed(now.into(), kind)),
+                }]
+            );
+        }
+        // Deleted by another program while an edit was staged.
+        let empty = read_snapshot_with(&MemBackend::new()).unwrap();
+        let conflicts =
+            check_staged_changes(&empty, vec![staged_path(Some("A"), Some("B"))]).unwrap_err();
+        assert_eq!(conflicts[0].current, None);
+    }
+
+    #[test]
+    fn staged_change_the_registry_already_matches_is_left_out() {
+        let current = registry("Path", "B;A", EnvValueKind::ExpandString);
+        let set = staged_path(Some("A;B"), Some("B;A"));
+        assert_eq!(check_staged_changes(&current, vec![set]), Ok(vec![]));
+        let empty = read_snapshot_with(&MemBackend::new()).unwrap();
+        let delete = staged_path(Some("A;B"), None);
+        assert_eq!(check_staged_changes(&empty, vec![delete]), Ok(vec![]));
     }
 
     #[test]

@@ -166,6 +166,7 @@ export function AppModals({
       >
         <StagedModal
           diff={stagedDiff}
+          conflicts={[...staged.values()].filter((c) => c.conflicted).map((c) => c.name)}
           deletedReferences={deletedReferences}
           busy={stagedBusy}
           error={stagedError}
