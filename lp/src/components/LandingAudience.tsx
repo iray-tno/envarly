@@ -7,7 +7,7 @@ interface LandingAudienceProps {
 
 export default function LandingAudience({ copy }: LandingAudienceProps) {
   return (
-    <Section className="block w-full mx-auto max-w-3xl px-6 py-16 text-center">
+    <Section nativeID="audience" className="block w-full mx-auto max-w-3xl px-6 py-16 text-center">
       <Heading level={2} className="text-2xl font-bold text-text mb-4">
         {copy.heading}
       </Heading>

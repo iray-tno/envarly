@@ -1,4 +1,4 @@
-import type { FeatureIconName, TrustIconName } from '../components/LandingIcon';
+import type { FeatureIconName, TrustIconName, WorkflowIconName } from '../components/LandingIcon';
 
 export const GITHUB_URL = 'https://github.com/iray-tno/envarly';
 export const PORTAL_URL = 'https://iray-tno.github.io/';
@@ -58,6 +58,15 @@ export type LandingCopy = {
     tabs: [string, string, string];
     captions: [string, string, string];
   };
+  workflow: {
+    heading: string;
+    lead: string;
+    steps: Array<{
+      icon: WorkflowIconName;
+      title: string;
+      desc: string;
+    }>;
+  };
   featuresHeading: string;
   featuresLead: string;
   features: Array<{
@@ -71,6 +80,21 @@ export type LandingCopy = {
     title: string;
     desc: string;
   }>;
+  comparison: {
+    heading: string;
+    lead: string;
+    columns: {
+      capability: string;
+      windows: string;
+      envarly: string;
+    };
+    rows: Array<{
+      capability: string;
+      windows: string;
+      windowsState: 'none' | 'partial';
+      envarly: string;
+    }>;
+  };
   audience: {
     heading: string;
     paragraphs: string[];
@@ -181,6 +205,27 @@ export const enCopy: LandingCopy = {
       'Inspect every addition, edit, and deletion in one diff modal before writing.',
     ],
   },
+  workflow: {
+    heading: 'How it works',
+    lead: 'Every edit follows a three-step staging flow, so the Windows registry is never modified by accident.',
+    steps: [
+      {
+        icon: 'pencil',
+        title: 'Stage your edits',
+        desc: 'Edit variables, drag PATH entries, or import .json, .reg, and .env files. Changes stay local in the staging area with full undo.',
+      },
+      {
+        icon: 'diff',
+        title: 'Review the full diff',
+        desc: 'Open Apply to inspect every addition, edit, deletion, and PATH delta in one place — with secret alerts and an automatic backup snapshot.',
+      },
+      {
+        icon: 'refresh',
+        title: 'Apply and sync terminals',
+        desc: 'Write verified changes with rollback on failure, notify Windows, and copy a one-line shell-sync command for already-open terminals.',
+      },
+    ],
+  },
   featuresHeading: 'Features',
   featuresLead: 'Everything you need to manage environment variables safely.',
   features: [
@@ -258,6 +303,59 @@ export const enCopy: LandingCopy = {
       desc: 'Switch a set of variables in one terminal, such as a JDK version or proxy on and off, from a plain TOML file, and switch back with one command. Nothing is written to the registry.',
     },
   ],
+  comparison: {
+    heading: 'Windows built-in editor vs. Envarly',
+    lead: 'The built-in dialog works for a quick tweak, until a single typo breaks PATH or deletes a key you cannot recover.',
+    columns: {
+      capability: 'Capability',
+      windows: 'Windows built-in',
+      envarly: 'Envarly',
+    },
+    rows: [
+      {
+        capability: 'Diff review before writing',
+        windows: 'Writes immediately on OK with no diff',
+        windowsState: 'none',
+        envarly: 'Staged diff modal for every edit, import, and restore',
+      },
+      {
+        capability: 'PATH editing & validation',
+        windows: 'Plain list, no existence checks or drag reorder',
+        windowsState: 'partial',
+        envarly: 'Drag/keyboard reorder, live ✓/✗ checks, folder picker, %VAR% lint',
+      },
+      {
+        capability: 'Backup & rollback',
+        windows: 'Manual registry export only',
+        windowsState: 'none',
+        envarly: 'DPAPI-encrypted snapshots (auto before apply) & multi-step undo',
+      },
+      {
+        capability: 'Secret protection',
+        windows: 'No detection or masking',
+        windowsState: 'none',
+        envarly: 'Flags 35+ token formats and warns before export',
+      },
+      {
+        capability: 'Diagnostics & command lookup',
+        windows: 'None built in',
+        windowsState: 'none',
+        envarly: 'Detects wrong REG_SZ, broken refs, duplicates & shadowed commands',
+      },
+      {
+        capability: 'Open terminals & running apps',
+        windows: 'Must restart terminals manually',
+        windowsState: 'none',
+        envarly: 'One-line shell-sync & Running processes diff inspector',
+      },
+      {
+        capability: 'CLI & automation',
+        windows: 'setx truncates at 1024 chars with no dry run',
+        windowsState: 'partial',
+        envarly: 'Dry-run by default (--apply), path, doctor, profile & snapshot',
+      },
+    ],
+  },
   audience: {
     heading: 'Who is it for?',
     paragraphs: [
@@ -365,6 +463,27 @@ export const jaCopy: LandingCopy = {
       '追加・変更・削除を 1 つの差分モーダルでまとめて確認してから反映。',
     ],
   },
+  workflow: {
+    heading: '安全な 3 ステップ',
+    lead: 'すべての変更はステージングを経由するため、うっかりレジストリを壊す心配がありません。',
+    steps: [
+      {
+        icon: 'pencil',
+        title: 'ローカルで編集・ステージ',
+        desc: '変数の編集、PATH の並べ替え、.json / .reg / .env の取り込みを行っても、まずはステージング領域に留まります。',
+      },
+      {
+        icon: 'diff',
+        title: '差分をまとめてレビュー',
+        desc: 'Apply を開くと追加・変更・削除と PATH の差分を一覧確認できます。シークレット警告や適用前の自動スナップショットにも対応。',
+      },
+      {
+        icon: 'refresh',
+        title: '適用してターミナルを同期',
+        desc: '検証付きで書き込み（失敗時はロールバック）、Windows へ通知。開いているターミナル用の 1 行更新コマンドもコピーできます。',
+      },
+    ],
+  },
   featuresHeading: '機能',
   featuresLead: '環境変数を安全に管理するために必要なものをひとまとめに。',
   features: [
@@ -442,6 +561,59 @@ export const jaCopy: LandingCopy = {
       desc: 'JDK の切り替えやプロキシの ON/OFF など、変数のセットを 1 つのターミナルだけで切り替え、コマンド 1 つで元に戻せます。設定は TOML ファイルで、レジストリには書き込みません。',
     },
   ],
+  comparison: {
+    heading: 'Windows 標準エディターとの比較',
+    lead: 'ちょっとした変更なら標準画面でも足りますが、PATH の整理ややり直しが必要な場面で差が出ます。',
+    columns: {
+      capability: '機能・観点',
+      windows: 'Windows 標準',
+      envarly: 'Envarly',
+    },
+    rows: [
+      {
+        capability: '書き込み前の差分確認',
+        windows: 'OK で即時反映（差分表示なし）',
+        windowsState: 'none',
+        envarly: '編集・インポート・復元すべてを差分モーダルで事前確認',
+      },
+      {
+        capability: 'PATH 編集と検証',
+        windows: '単純な一覧のみ（存在確認・ドラッグなし）',
+        windowsState: 'partial',
+        envarly: 'ドラッグ/キーボード並べ替え、ライブ ✓/✗ 検証、フォルダ選択、%VAR% チェック',
+      },
+      {
+        capability: 'バックアップとやり直し',
+        windows: '手動エクスポートのみ',
+        windowsState: 'none',
+        envarly: 'DPAPI 暗号化スナップショット（適用前の自動保存付き）＆多段階 Undo',
+      },
+      {
+        capability: 'シークレット保護',
+        windows: '検出・マスク機能なし',
+        windowsState: 'none',
+        envarly: '35 種以上のトークン形式を検出し、エクスポート前に警告',
+      },
+      {
+        capability: '環境診断・コマンド調査',
+        windows: 'なし',
+        windowsState: 'none',
+        envarly: 'REG_SZ 誤設定・壊れた参照・重複 PATH・コマンドのシャドーイングを検出',
+      },
+      {
+        capability: '開いているターミナルとアプリ',
+        windows: '手動で再起動するしかない',
+        windowsState: 'none',
+        envarly: '1 行の shell-sync コマンド＆「実行中のプロセス」差分確認',
+      },
+      {
+        capability: 'CLI と自動化',
+        windows: 'setx は 1024 文字制限・ドライランなし',
+        windowsState: 'partial',
+        envarly: '既定ドライラン（--apply で反映）、path / doctor / profile / snapshot 対応',
+      },
+    ],
+  },
   audience: {
     heading: '誰のためのアプリ？',
     paragraphs: [
@@ -549,6 +721,27 @@ export const zhCNCopy: LandingCopy = {
       '写入前在一个差异弹窗中统一审阅所有新增、修改和删除。',
     ],
   },
+  workflow: {
+    heading: '安全的三步流程',
+    lead: '所有修改都先经过本地暂存，避免误操作直接破坏 Windows 注册表。',
+    steps: [
+      {
+        icon: 'pencil',
+        title: '暂存修改',
+        desc: '编辑变量、拖动排序 PATH 或导入 .json / .reg / .env 文件，更改先保留在本地暂存区并支持多步撤销。',
+      },
+      {
+        icon: 'diff',
+        title: '统一审阅差异',
+        desc: '点击 Apply 即可集中查看新增、修改、删除及 PATH 逐项差异，同时附带敏感信息提醒与应用前自动快照。',
+      },
+      {
+        icon: 'refresh',
+        title: '应用并同步终端',
+        desc: '写入并校验（失败自动回滚）、通知 Windows，并可复制一行 shell-sync 命令刷新已打开的终端。',
+      },
+    ],
+  },
   featuresHeading: '功能',
   featuresLead: '安全管理环境变量所需的一切。',
   features: [
@@ -626,6 +819,59 @@ export const zhCNCopy: LandingCopy = {
       desc: '在单个终端中切换一组变量（例如 JDK 版本或代理开关），并用一条命令恢复。配置是普通的 TOML 文件，不会写入注册表。',
     },
   ],
+  comparison: {
+    heading: 'Windows 自带编辑器 vs. Envarly',
+    lead: '临时改一个变量用系统对话框尚可，但整理 PATH、排查冲突或需要回退时，差距立刻显现。',
+    columns: {
+      capability: '能力项',
+      windows: 'Windows 自带',
+      envarly: 'Envarly',
+    },
+    rows: [
+      {
+        capability: '写入前预览差异',
+        windows: '点击确定立即写入，无差异预览',
+        windowsState: 'none',
+        envarly: '每次编辑、导入与恢复前都以差异弹窗确认',
+      },
+      {
+        capability: 'PATH 编辑与校验',
+        windows: '普通列表，无存在性检查或拖动排序',
+        windowsState: 'partial',
+        envarly: '拖动/键盘排序、实时 ✓/✗ 校验、文件夹选择与 %VAR% 检查',
+      },
+      {
+        capability: '备份与回退',
+        windows: '仅能手动导出注册表',
+        windowsState: 'none',
+        envarly: 'DPAPI 加密快照（应用前自动备份）与多步撤销',
+      },
+      {
+        capability: '敏感信息防护',
+        windows: '无检测或遮蔽',
+        windowsState: 'none',
+        envarly: '识别 35+ 种令牌格式并在导出前提醒',
+      },
+      {
+        capability: '环境诊断与命令排查',
+        windows: '无内置工具',
+        windowsState: 'none',
+        envarly: '发现误用 REG_SZ、失效引用、重复 PATH 与被遮蔽的命令',
+      },
+      {
+        capability: '刷新已打开的终端与进程',
+        windows: '只能手动重启终端和应用',
+        windowsState: 'none',
+        envarly: '一行 shell-sync 命令及“正在运行的进程”差异视图',
+      },
+      {
+        capability: 'CLI 与脚本自动化',
+        windows: 'setx 有 1024 字符截断且无试运行',
+        windowsState: 'partial',
+        envarly: '默认试运行（--apply 写入），支持 path / doctor / profile / snapshot',
+      },
+    ],
+  },
   audience: {
     heading: '适合谁使用？',
     paragraphs: [
@@ -733,6 +979,27 @@ export const ruCopy: LandingCopy = {
       'Просмотрите все добавления, изменения и удаления в одном окне перед записью.',
     ],
   },
+  workflow: {
+    heading: 'Как это работает',
+    lead: 'Каждая правка проходит три шага подготовки, поэтому реестр Windows не меняется случайно.',
+    steps: [
+      {
+        icon: 'pencil',
+        title: 'Подготовьте правки',
+        desc: 'Редактируйте переменные, перетаскивайте записи PATH или импортируйте .json, .reg и .env — всё остаётся локально с отменой.',
+      },
+      {
+        icon: 'diff',
+        title: 'Проверьте общий diff',
+        desc: 'В окне Apply видны все добавления, правки, удаления и изменения PATH, а также предупреждения о секретах и автоснимок.',
+      },
+      {
+        icon: 'refresh',
+        title: 'Примените и обновите шелл',
+        desc: 'Запись с проверкой и откатом при сбое, уведомление Windows и однострочная команда shell-sync для открытых терминалов.',
+      },
+    ],
+  },
   featuresHeading: 'Возможности',
   featuresLead: 'Всё необходимое для безопасного управления переменными окружения.',
   features: [
@@ -810,6 +1077,59 @@ export const ruCopy: LandingCopy = {
       desc: 'Переключайте набор переменных в одном терминале, например версию JDK или прокси, из обычного TOML-файла и возвращайте всё одной командой. В реестр ничего не записывается.',
     },
   ],
+  comparison: {
+    heading: 'Стандартный редактор Windows и Envarly',
+    lead: 'Встроенного окна хватает для разовой правки, пока опечатка не сломает PATH или не удалит нужный ключ без возврата.',
+    columns: {
+      capability: 'Возможность',
+      windows: 'Редактор Windows',
+      envarly: 'Envarly',
+    },
+    rows: [
+      {
+        capability: 'Просмотр diff до записи',
+        windows: 'Записывает сразу по OK без diff',
+        windowsState: 'none',
+        envarly: 'Окно diff перед каждой правкой, импортом и восстановлением',
+      },
+      {
+        capability: 'Редактор и проверка PATH',
+        windows: 'Обычный список без проверки и перетаскивания',
+        windowsState: 'partial',
+        envarly: 'Перетаскивание и клавиатура, проверка ✓/✗, выбор папок и %VAR%',
+      },
+      {
+        capability: 'Резервные копии и откат',
+        windows: 'Только ручной экспорт реестра',
+        windowsState: 'none',
+        envarly: 'Снимки с шифрованием DPAPI (авто перед записью) и многошаговый Ctrl+Z',
+      },
+      {
+        capability: 'Защита секретов',
+        windows: 'Нет обнаружения и маскирования',
+        windowsState: 'none',
+        envarly: 'Находит 35+ форматов токенов и предупреждает перед экспортом',
+      },
+      {
+        capability: 'Диагностика и поиск команд',
+        windows: 'Отсутствует',
+        windowsState: 'none',
+        envarly: 'Выявляет неверный REG_SZ, битые ссылки, дубли и перекрытые команды',
+      },
+      {
+        capability: 'Открытые терминалы и процессы',
+        windows: 'Нужен ручной перезапуск приложений',
+        windowsState: 'none',
+        envarly: 'Команда shell-sync и окно сравнения «Запущенные процессы»',
+      },
+      {
+        capability: 'CLI и скрипты',
+        windows: 'setx обрезает на 1024 символах, без пробного запуска',
+        windowsState: 'partial',
+        envarly: 'Пробный режим по умолчанию (--apply), path, doctor, profile и snapshot',
+      },
+    ],
+  },
   audience: {
     heading: 'Для кого это?',
     paragraphs: [
@@ -917,6 +1237,27 @@ export const koCopy: LandingCopy = {
       '기록 전에 추가·변경·삭제를 하나의 diff 대화 상자에서 함께 검토합니다.',
     ],
   },
+  workflow: {
+    heading: '안전한 3단계 워크플로',
+    lead: '모든 수정이 로컬 스테이징을 거치므로 Windows 레지스트리가 실수로 바뀌는 일을 막아 줍니다.',
+    steps: [
+      {
+        icon: 'pencil',
+        title: '변경 사항 스테이징',
+        desc: '변수 편집, PATH 순서 변경, .json / .reg / .env 가져오기를 해도 먼저 로컬 스테이징 영역에만 쌓입니다.',
+      },
+      {
+        icon: 'diff',
+        title: '전체 diff 검토',
+        desc: '적용 창에서 추가·수정·삭제와 PATH 항목별 차이를 한눈에 검토하며, 민감 정보 경고와 적용 전 자동 스냅샷을 제공합니다.',
+      },
+      {
+        icon: 'refresh',
+        title: '적용 및 터미널 동기화',
+        desc: '검증과 실패 시 롤백을 거쳐 기록하고 Windows에 알립니다. 열려 있는 터미널용 한 줄 shell-sync 명령도 바로 복사할 수 있습니다.',
+      },
+    ],
+  },
   featuresHeading: '기능',
   featuresLead: '환경 변수를 안전하게 관리하는 데 필요한 모든 것.',
   features: [
@@ -994,6 +1335,59 @@ export const koCopy: LandingCopy = {
       desc: 'JDK 버전이나 프록시 켜기/끄기처럼 변수 묶음을 하나의 터미널에서만 전환하고, 명령 하나로 되돌립니다. 설정은 일반 TOML 파일이며 레지스트리에는 기록하지 않습니다.',
     },
   ],
+  comparison: {
+    heading: 'Windows 기본 편집기 vs. Envarly',
+    lead: '간단한 수정은 기본 창으로도 가능하지만, PATH 정리나 복구·진단이 필요해지면 차이가 분명해집니다.',
+    columns: {
+      capability: '기능',
+      windows: 'Windows 기본',
+      envarly: 'Envarly',
+    },
+    rows: [
+      {
+        capability: '쓰기 전 diff 검토',
+        windows: '확인 시 즉시 기록, diff 없음',
+        windowsState: 'none',
+        envarly: '모든 편집·가져오기·복원을 적용 전 diff 창에서 검토',
+      },
+      {
+        capability: 'PATH 편집 및 검증',
+        windows: '단순 목록, 경로 검증·드래그 정렬 없음',
+        windowsState: 'partial',
+        envarly: '드래그/키보드 정렬, 실시간 ✓/✗ 검증, 폴더 선택, %VAR% 검사',
+      },
+      {
+        capability: '백업 및 되돌리기',
+        windows: '수동 레지스트리 내보내기만 가능',
+        windowsState: 'none',
+        envarly: 'DPAPI 암호화 스냅샷(적용 전 자동 저장) 및 다단계 실행 취소',
+      },
+      {
+        capability: '민감 정보 보호',
+        windows: '감지나 마스킹 없음',
+        windowsState: 'none',
+        envarly: '35개 이상 토큰 형식 감지 및 내보내기 전 경고',
+      },
+      {
+        capability: '진단 및 명령어 확인',
+        windows: '기본 제공 없음',
+        windowsState: 'none',
+        envarly: '잘못된 REG_SZ, 깨진 참조, 중복 PATH 및 가려진 명령 감지',
+      },
+      {
+        capability: '열린 터미널 및 실행 중인 앱',
+        windows: '터미널·앱을 직접 재시작해야 함',
+        windowsState: 'none',
+        envarly: '한 줄 shell-sync 및 실행 중인 프로세스 차이 검사기',
+      },
+      {
+        capability: 'CLI 및 자동화',
+        windows: 'setx는 1024자 잘림, 미리 실행 없음',
+        windowsState: 'partial',
+        envarly: '기본 드라이런(--apply로 기록), path·doctor·profile·snapshot 지원',
+      },
+    ],
+  },
   audience: {
     heading: '누구를 위한 도구인가요?',
     paragraphs: [
@@ -1101,6 +1495,27 @@ export const viCopy: LandingCopy = {
       'Xem toàn bộ mục thêm, sửa, xóa trong một hộp thoại diff trước khi ghi.',
     ],
   },
+  workflow: {
+    heading: 'Quy trình 3 bước an toàn',
+    lead: 'Mọi chỉnh sửa đều đi qua hàng chờ cục bộ để registry Windows không bao giờ bị thay đổi ngoài ý muốn.',
+    steps: [
+      {
+        icon: 'pencil',
+        title: 'Đưa thay đổi vào hàng chờ',
+        desc: 'Sửa biến, kéo thả sắp xếp PATH hoặc nhập tệp .json, .reg, .env — mọi thứ đều giữ cục bộ kèm hoàn tác nhiều bước.',
+      },
+      {
+        icon: 'diff',
+        title: 'Xem trước toàn bộ diff',
+        desc: 'Mở hộp thoại Apply để xem tập trung mọi mục thêm, sửa, xóa và thay đổi PATH, kèm cảnh báo bí mật và ảnh chụp tự động.',
+      },
+      {
+        icon: 'refresh',
+        title: 'Áp dụng và đồng bộ terminal',
+        desc: 'Ghi có kiểm chứng (hoàn tác nếu lỗi), thông báo Windows và sao chép lệnh shell-sync một dòng cho terminal đang mở.',
+      },
+    ],
+  },
   featuresHeading: 'Tính năng',
   featuresLead: 'Mọi thứ bạn cần để quản lý biến môi trường một cách an toàn.',
   features: [
@@ -1178,6 +1593,59 @@ export const viCopy: LandingCopy = {
       desc: 'Chuyển một nhóm biến trong một terminal, như phiên bản JDK hoặc bật/tắt proxy, từ một tệp TOML thông thường và hoàn tác bằng một lệnh. Không ghi gì vào registry.',
     },
   ],
+  comparison: {
+    heading: 'Trình sửa sẵn của Windows vs. Envarly',
+    lead: 'Hộp thoại mặc định đủ cho một chỉnh sửa nhỏ, cho đến khi một lỗi gõ làm hỏng PATH hoặc xóa mất khóa không thể khôi phục.',
+    columns: {
+      capability: 'Khả năng',
+      windows: 'Windows mặc định',
+      envarly: 'Envarly',
+    },
+    rows: [
+      {
+        capability: 'Xem trước diff trước khi ghi',
+        windows: 'Ghi ngay khi bấm OK, không có diff',
+        windowsState: 'none',
+        envarly: 'Hộp thoại diff cho mọi chỉnh sửa, nhập và khôi phục',
+      },
+      {
+        capability: 'Chỉnh sửa & kiểm tra PATH',
+        windows: 'Danh sách đơn giản, không kiểm tra hay kéo thả',
+        windowsState: 'partial',
+        envarly: 'Kéo thả/phím tắt, kiểm tra ✓/✗ trực tiếp, chọn thư mục & kiểm tra %VAR%',
+      },
+      {
+        capability: 'Sao lưu & khôi phục',
+        windows: 'Chỉ xuất registry thủ công',
+        windowsState: 'none',
+        envarly: 'Ảnh chụp mã hóa DPAPI (tự động trước khi ghi) & hoàn tác nhiều bước',
+      },
+      {
+        capability: 'Bảo vệ thông tin bí mật',
+        windows: 'Không phát hiện hay ẩn giá trị',
+        windowsState: 'none',
+        envarly: 'Nhận diện 35+ định dạng token và cảnh báo trước khi xuất',
+      },
+      {
+        capability: 'Chẩn đoán & kiểm tra lệnh',
+        windows: 'Không có sẵn',
+        windowsState: 'none',
+        envarly: 'Phát hiện sai kiểu REG_SZ, tham chiếu hỏng, trùng lặp & lệnh bị che khuất',
+      },
+      {
+        capability: 'Terminal & ứng dụng đang mở',
+        windows: 'Phải tự khởi động lại thủ công',
+        windowsState: 'none',
+        envarly: 'Lệnh shell-sync một dòng & chế độ xem chênh lệch tiến trình đang chạy',
+      },
+      {
+        capability: 'CLI & tự động hóa',
+        windows: 'setx cắt ở 1024 ký tự, không có chạy thử',
+        windowsState: 'partial',
+        envarly: 'Mặc định chạy thử (--apply), hỗ trợ path, doctor, profile & snapshot',
+      },
+    ],
+  },
   audience: {
     heading: 'Dành cho ai?',
     paragraphs: [
