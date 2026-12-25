@@ -32,6 +32,12 @@ export default function LandingHeader({ copy }: LandingHeaderProps) {
             {copy.nav.features}
           </Link>
           <Link
+            href="#cli"
+            className="hidden lg:block text-sm text-[var(--color-muted)] hover:text-[var(--color-text)] transition-colors"
+          >
+            {copy.nav.cli}
+          </Link>
+          <Link
             href="#faq"
             className="hidden lg:block text-sm text-[var(--color-muted)] hover:text-[var(--color-text)] transition-colors"
           >

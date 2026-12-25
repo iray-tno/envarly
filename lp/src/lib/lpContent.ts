@@ -27,6 +27,7 @@ export type LandingCopy = {
   canonicalPath: string;
   nav: {
     features: string;
+    cli: string;
     faq: string;
     download: string;
   };
@@ -94,6 +95,24 @@ export type LandingCopy = {
       windowsState: 'none' | 'partial';
       envarly: string;
     }>;
+  };
+  cli: {
+    badge: string;
+    heading: string;
+    lead: string;
+    dryRunPill: string;
+    tabs: [
+      { id: string; label: string; summary: string; code: string },
+      { id: string; label: string; summary: string; code: string },
+      { id: string; label: string; summary: string; code: string },
+      { id: string; label: string; summary: string; code: string },
+    ];
+    note: string;
+    docsLink: string;
+  };
+  cta: {
+    heading: string;
+    lead: string;
   };
   audience: {
     heading: string;
@@ -168,6 +187,7 @@ export const enCopy: LandingCopy = {
   canonicalPath: '/envarly/',
   nav: {
     features: 'Features',
+    cli: 'CLI',
     faq: 'FAQ',
     download: 'Download',
   },
@@ -356,6 +376,82 @@ export const enCopy: LandingCopy = {
       },
     ],
   },
+  cli: {
+    badge: 'Same binary · GUI & CLI',
+    heading: 'Built for scripts and terminals, too',
+    lead: 'Pass arguments to the same envarly.exe binary to script PATH cleanup, refresh open shells, switch profiles, or run CI diagnostics. Every write command is dry-run by default.',
+    dryRunPill: 'dry-run by default · --apply to write',
+    tabs: [
+      {
+        id: 'path',
+        label: 'PATH cleanup',
+        summary: 'Preview dead or duplicate PATH entries, append folders safely, and check which executable actually runs.',
+        code: [
+          '# Dry-run: preview missing and duplicate PATH entries',
+          'envarly path clean',
+          '',
+          '# Add a directory only if no equivalent entry exists',
+          'envarly path add C:\\tools --scope user --apply',
+          '',
+          '# See which node.exe wins on PATH and what it shadows',
+          'envarly check node',
+        ].join('\n'),
+      },
+      {
+        id: 'sync',
+        label: 'Shell sync & inspect',
+        summary: 'Refresh an already-open terminal in place without restarting it, or inspect stale values in a running app.',
+        code: [
+          '# Refresh this PowerShell window in place',
+          'envarly shell-sync --shell pwsh | Out-String | Invoke-Expression',
+          '',
+          '# Same in Git Bash',
+          'eval "$(envarly shell-sync --shell bash)"',
+          '',
+          '# Inspect which variables a running process still has old values for',
+          'envarly process list code',
+          'envarly process diff 12345',
+        ].join('\n'),
+      },
+      {
+        id: 'profiles',
+        label: 'Terminal profiles',
+        summary: 'Switch a set of variables (like JDK versions or proxy settings) inside one terminal from a plain TOML file — zero registry writes.',
+        code: [
+          '# Create a plain TOML profile from existing variables',
+          'envarly profile new java21 --from JAVA_HOME',
+          '',
+          '# Apply it to this terminal only (never touches the registry)',
+          'envarly profile use java21 --shell pwsh | Out-String | Invoke-Expression',
+          '',
+          '# Restore the terminal back to its previous environment',
+          'envarly profile off --shell pwsh | Out-String | Invoke-Expression',
+        ].join('\n'),
+      },
+      {
+        id: 'doctor',
+        label: 'Doctor & snapshots',
+        summary: 'Run full environment diagnostics from scripts, preview .env imports, or diff and restore encrypted snapshots.',
+        code: [
+          '# Run the GUI diagnostics (exits 2 if any issues need attention)',
+          'envarly doctor',
+          '',
+          '# Preview a .env import diff (add --apply when ready)',
+          'envarly import .env --format dotenv --scope user',
+          '',
+          '# Diff or roll back to the latest encrypted snapshot',
+          'envarly snapshot diff latest',
+          'envarly snapshot restore latest --apply',
+        ].join('\n'),
+      },
+    ],
+    note: 'Text output masks detected secrets by default (pass --show-secrets to reveal).',
+    docsLink: 'Full CLI reference →',
+  },
+  cta: {
+    heading: 'Ready for safer Windows environment editing?',
+    lead: 'Free, open source, and offline-first. Install via WinGet or grab the installer, MSI, or portable ZIP from GitHub Releases.',
+  },
   audience: {
     heading: 'Who is it for?',
     paragraphs: [
@@ -426,6 +522,7 @@ export const jaCopy: LandingCopy = {
   canonicalPath: '/envarly/ja/',
   nav: {
     features: '機能',
+    cli: 'CLI',
     faq: 'FAQ',
     download: 'ダウンロード',
   },
@@ -614,6 +711,82 @@ export const jaCopy: LandingCopy = {
       },
     ],
   },
+  cli: {
+    badge: '同一バイナリ · GUI ＆ CLI',
+    heading: 'ターミナルやスクリプトからも、そのまま安全に',
+    lead: '同じ envarly.exe に引数を渡すだけで、PATH 整理・開いているシェルの同期・プロファイル切替・環境診断を実行できます。変更系コマンドは既定でドライランです。',
+    dryRunPill: '既定ドライラン · --apply で反映',
+    tabs: [
+      {
+        id: 'path',
+        label: 'PATH 整理',
+        summary: '存在しないパスや重複を事前確認し、安全な追加やコマンド解決先のチェックを行えます。',
+        code: [
+          '# ドライラン: 存在しないパスと重複エントリをプレビュー',
+          'envarly path clean',
+          '',
+          '# 同等のエントリが無い場合だけフォルダを追加',
+          'envarly path add C:\\tools --scope user --apply',
+          '',
+          '# 実際に実行される node.exe とシャドーイングされた候補を確認',
+          'envarly check node',
+        ].join('\n'),
+      },
+      {
+        id: 'sync',
+        label: 'シェル同期・調査',
+        summary: '開いているターミナルを再起動せずに最新化したり、実行中アプリに残っている古い値を調べたりできます。',
+        code: [
+          '# 開いている PowerShell をその場で最新化',
+          'envarly shell-sync --shell pwsh | Out-String | Invoke-Expression',
+          '',
+          '# Git Bash の場合',
+          'eval "$(envarly shell-sync --shell bash)"',
+          '',
+          '# 実行中のプロセスが古い値のまま持っている変数を確認',
+          'envarly process list code',
+          'envarly process diff 12345',
+        ].join('\n'),
+      },
+      {
+        id: 'profiles',
+        label: 'プロファイル切替',
+        summary: 'JDK バージョンやプロキシ設定などを、TOML ファイルから 1 つのターミナル内だけで切り替え。レジストリは一切変更しません。',
+        code: [
+          '# 現在の環境変数から TOML プロファイルを作成',
+          'envarly profile new java21 --from JAVA_HOME',
+          '',
+          '# このターミナルだけに適用（レジストリには書き込まない）',
+          'envarly profile use java21 --shell pwsh | Out-String | Invoke-Expression',
+          '',
+          '# 元の環境へワンコマンドで戻す',
+          'envarly profile off --shell pwsh | Out-String | Invoke-Expression',
+        ].join('\n'),
+      },
+      {
+        id: 'doctor',
+        label: '診断・スナップショット',
+        summary: 'GUI と同じ環境診断をスクリプトから実行したり、.env 取り込みや暗号化スナップショットの差分確認・復元を行えます。',
+        code: [
+          '# GUI と同じ診断を実行（問題があれば終了コード 2）',
+          'envarly doctor',
+          '',
+          '# .env の取り込み差分をプレビュー（書き込み時は --apply を追加）',
+          'envarly import .env --format dotenv --scope user',
+          '',
+          '# 最新の暗号化スナップショットとの差分確認・復元',
+          'envarly snapshot diff latest',
+          'envarly snapshot restore latest --apply',
+        ].join('\n'),
+      },
+    ],
+    note: 'テキスト出力では検出されたシークレットを既定でマスクします（表示する場合は --show-secrets）。',
+    docsLink: 'CLI リファレンスを見る →',
+  },
+  cta: {
+    heading: 'Windows の環境変数編集を、もっと安全に。',
+    lead: '無料・オープンソース・テレメトリなし。WinGet または GitHub Releases のインストーラー / MSI / ポータブル ZIP からすぐに始められます。',
+  },
   audience: {
     heading: '誰のためのアプリ？',
     paragraphs: [
@@ -684,6 +857,7 @@ export const zhCNCopy: LandingCopy = {
   canonicalPath: '/envarly/zh-cn/',
   nav: {
     features: '功能',
+    cli: 'CLI',
     faq: '常见问题',
     download: '下载',
   },
@@ -872,6 +1046,82 @@ export const zhCNCopy: LandingCopy = {
       },
     ],
   },
+  cli: {
+    badge: '同一可执行文件 · GUI 与 CLI',
+    heading: '同样为终端与脚本而生',
+    lead: '向同一个 envarly.exe 传入参数，即可完成 PATH 清理、已打开终端同步、配置文件切换与环境诊断。所有写入命令默认试运行。',
+    dryRunPill: '默认试运行 · --apply 才写入',
+    tabs: [
+      {
+        id: 'path',
+        label: 'PATH 清理',
+        summary: '预览失效或重复的 PATH 条目、安全追加目录，并排查实际命中的可执行文件。',
+        code: [
+          '# 试运行：预览不存在和重复的 PATH 条目',
+          'envarly path clean',
+          '',
+          '# 仅在没有等效条目时追加目录',
+          'envarly path add C:\\tools --scope user --apply',
+          '',
+          '# 查看实际运行的 node.exe 及被遮蔽的副本',
+          'envarly check node',
+        ].join('\n'),
+      },
+      {
+        id: 'sync',
+        label: '终端同步与排查',
+        summary: '无需重启即可就地刷新已打开的终端，或对比运行中进程尚未更新的环境变量。',
+        code: [
+          '# 就地刷新当前 PowerShell 窗口',
+          'envarly shell-sync --shell pwsh | Out-String | Invoke-Expression',
+          '',
+          '# Git Bash 中同样适用',
+          'eval "$(envarly shell-sync --shell bash)"',
+          '',
+          '# 查看正在运行的进程中哪些变量仍是旧值',
+          'envarly process list code',
+          'envarly process diff 12345',
+        ].join('\n'),
+      },
+      {
+        id: 'profiles',
+        label: '终端配置切换',
+        summary: '通过纯 TOML 文件在单个终端中切换 JDK 版本或代理设置，完全不写入注册表。',
+        code: [
+          '# 基于现有变量创建 TOML 配置文件',
+          'envarly profile new java21 --from JAVA_HOME',
+          '',
+          '# 仅作用于当前终端（不触碰注册表）',
+          'envarly profile use java21 --shell pwsh | Out-String | Invoke-Expression',
+          '',
+          '# 一条命令恢复终端原有环境',
+          'envarly profile off --shell pwsh | Out-String | Invoke-Expression',
+        ].join('\n'),
+      },
+      {
+        id: 'doctor',
+        label: '诊断与快照',
+        summary: '在脚本中运行完整环境诊断、预览 .env 导入差异，或对比并恢复加密快照。',
+        code: [
+          '# 运行与 GUI 相同的环境诊断（存在问题时返回码为 2）',
+          'envarly doctor',
+          '',
+          '# 预览 .env 导入差异（确认后添加 --apply）',
+          'envarly import .env --format dotenv --scope user',
+          '',
+          '# 对比或回滚到最新的加密快照',
+          'envarly snapshot diff latest',
+          'envarly snapshot restore latest --apply',
+        ].join('\n'),
+      },
+    ],
+    note: '文本输出默认遮蔽检测到的敏感信息（如需显示请添加 --show-secrets）。',
+    docsLink: '查看完整 CLI 文档 →',
+  },
+  cta: {
+    heading: '准备好更安全地管理 Windows 环境变量了吗？',
+    lead: '免费、开源、离线优先。通过 WinGet 安装，或从 GitHub Releases 下载安装程序、MSI 或便携 ZIP。',
+  },
   audience: {
     heading: '适合谁使用？',
     paragraphs: [
@@ -942,6 +1192,7 @@ export const ruCopy: LandingCopy = {
   canonicalPath: '/envarly/ru/',
   nav: {
     features: 'Возможности',
+    cli: 'CLI',
     faq: 'FAQ',
     download: 'Скачать',
   },
@@ -1130,6 +1381,82 @@ export const ruCopy: LandingCopy = {
       },
     ],
   },
+  cli: {
+    badge: 'Один файл · GUI и CLI',
+    heading: 'Удобно и из терминала, и в скриптах',
+    lead: 'Тот же envarly.exe с аргументами очищает PATH, обновляет открытые шеллы, переключает профили и запускает диагностику. Все команды записи по умолчанию работают в пробном режиме.',
+    dryRunPill: 'пробный режим · --apply для записи',
+    tabs: [
+      {
+        id: 'path',
+        label: 'Очистка PATH',
+        summary: 'Предпросмотр битых и дублирующихся записей PATH, безопасное добавление каталогов и проверка запускаемого exe.',
+        code: [
+          '# Пробный запуск: показать отсутствующие и дублирующиеся записи PATH',
+          'envarly path clean',
+          '',
+          '# Добавить каталог, только если эквивалентной записи ещё нет',
+          'envarly path add C:\\tools --scope user --apply',
+          '',
+          '# Узнать, какой node.exe запускается и какие копии перекрыты',
+          'envarly check node',
+        ].join('\n'),
+      },
+      {
+        id: 'sync',
+        label: 'Синхронизация и процессы',
+        summary: 'Обновите открытый терминал на месте без перезапуска или проверьте устаревшие переменные в запущенном приложении.',
+        code: [
+          '# Обновить текущее окно PowerShell на месте',
+          'envarly shell-sync --shell pwsh | Out-String | Invoke-Expression',
+          '',
+          '# То же самое в Git Bash',
+          'eval "$(envarly shell-sync --shell bash)"',
+          '',
+          '# Проверить, какие переменные устарели у запущенного процесса',
+          'envarly process list code',
+          'envarly process diff 12345',
+        ].join('\n'),
+      },
+      {
+        id: 'profiles',
+        label: 'Профили терминала',
+        summary: 'Переключайте набор переменных (версию JDK или прокси) в одном терминале из TOML-файла — без записи в реестр.',
+        code: [
+          '# Создать TOML-профиль на основе текущих переменных',
+          'envarly profile new java21 --from JAVA_HOME',
+          '',
+          '# Применить только к текущему терминалу (реестр не меняется)',
+          'envarly profile use java21 --shell pwsh | Out-String | Invoke-Expression',
+          '',
+          '# Вернуть прежнее окружение терминала одной командой',
+          'envarly profile off --shell pwsh | Out-String | Invoke-Expression',
+        ].join('\n'),
+      },
+      {
+        id: 'doctor',
+        label: 'Диагностика и снимки',
+        summary: 'Запускайте диагностику окружения из скриптов, проверяйте импорт .env или откатывайте зашифрованные снимки.',
+        code: [
+          '# Диагностика как в GUI (код выхода 2 при наличии проблем)',
+          'envarly doctor',
+          '',
+          '# Предпросмотр импорта .env (добавьте --apply для записи)',
+          'envarly import .env --format dotenv --scope user',
+          '',
+          '# Сравнить или откатиться к последнему зашифрованному снимку',
+          'envarly snapshot diff latest',
+          'envarly snapshot restore latest --apply',
+        ].join('\n'),
+      },
+    ],
+    note: 'Текстовый вывод по умолчанию маскирует найденные секреты (флаг --show-secrets отключает маскирование).',
+    docsLink: 'Полный справочник CLI →',
+  },
+  cta: {
+    heading: 'Готовы к безопасному управлению переменными Windows?',
+    lead: 'Бесплатно, с открытым кодом и без телеметрии. Установите через WinGet или скачайте установщик, MSI или портативный ZIP с GitHub Releases.',
+  },
   audience: {
     heading: 'Для кого это?',
     paragraphs: [
@@ -1200,6 +1527,7 @@ export const koCopy: LandingCopy = {
   canonicalPath: '/envarly/ko/',
   nav: {
     features: '기능',
+    cli: 'CLI',
     faq: 'FAQ',
     download: '다운로드',
   },
@@ -1388,6 +1716,82 @@ export const koCopy: LandingCopy = {
       },
     ],
   },
+  cli: {
+    badge: '단일 바이너리 · GUI & CLI',
+    heading: '스크립트와 터미널에서도 그대로 안전하게',
+    lead: '같은 envarly.exe에 인자를 넘겨 PATH 정리, 열린 셸 동기화, 프로필 전환, 환경 진단을 자동화할 수 있습니다. 모든 쓰기 명령은 기본적으로 드라이런으로 동작합니다.',
+    dryRunPill: '기본 드라이런 · --apply로 기록',
+    tabs: [
+      {
+        id: 'path',
+        label: 'PATH 정리',
+        summary: '존재하지 않거나 중복된 PATH 항목을 미리 확인하고, 폴더를 안전하게 추가하며 실제 실행 파일을 추적합니다.',
+        code: [
+          '# 드라이런: 없는 경로와 중복 PATH 항목 미리보기',
+          'envarly path clean',
+          '',
+          '# 동일한 항목이 없을 때만 폴더 추가',
+          'envarly path add C:\\tools --scope user --apply',
+          '',
+          '# 실제로 실행되는 node.exe와 가려진 항목 확인',
+          'envarly check node',
+        ].join('\n'),
+      },
+      {
+        id: 'sync',
+        label: '셸 동기화·점검',
+        summary: '열려 있는 터미널을 재시작 없이 최신 상태로 갱신하거나, 실행 중인 앱에 남은 이전 값을 점검합니다.',
+        code: [
+          '# 현재 PowerShell 창을 그 자리에서 새로 고침',
+          'envarly shell-sync --shell pwsh | Out-String | Invoke-Expression',
+          '',
+          '# Git Bash에서도 동일하게 적용',
+          'eval "$(envarly shell-sync --shell bash)"',
+          '',
+          '# 실행 중인 프로세스에 이전 값이 남은 변수 확인',
+          'envarly process list code',
+          'envarly process diff 12345',
+        ].join('\n'),
+      },
+      {
+        id: 'profiles',
+        label: '터미널 프로필',
+        summary: 'TOML 파일로 하나의 터미널에서만 JDK 버전이나 프록시 설정을 전환하고 복원합니다. 레지스트리는 건드리지 않습니다.',
+        code: [
+          '# 기존 변수로 TOML 프로필 파일 생성',
+          'envarly profile new java21 --from JAVA_HOME',
+          '',
+          '# 현재 터미널에만 적용 (레지스트리에 기록하지 않음)',
+          'envarly profile use java21 --shell pwsh | Out-String | Invoke-Expression',
+          '',
+          '# 한 줄 명령으로 원래 터미널 환경 복원',
+          'envarly profile off --shell pwsh | Out-String | Invoke-Expression',
+        ].join('\n'),
+      },
+      {
+        id: 'doctor',
+        label: '진단·스냅샷',
+        summary: '스크립트에서 환경 진단을 실행하거나 .env 가져오기 diff를 확인하고, 암호화된 스냅샷을 비교·복원합니다.',
+        code: [
+          '# GUI와 동일한 환경 진단 실행 (문제 발견 시 종료 코드 2)',
+          'envarly doctor',
+          '',
+          '# .env 가져오기 diff 미리보기 (적용 시 --apply 추가)',
+          'envarly import .env --format dotenv --scope user',
+          '',
+          '# 최신 암호화 스냅샷과 비교하거나 되돌리기',
+          'envarly snapshot diff latest',
+          'envarly snapshot restore latest --apply',
+        ].join('\n'),
+      },
+    ],
+    note: '텍스트 출력에서는 감지된 시크릿을 기본적으로 마스킹합니다(표시하려면 --show-secrets 사용).',
+    docsLink: '전체 CLI 가이드 →',
+  },
+  cta: {
+    heading: 'Windows 환경 변수를 더 안전하게 관리해 보세요',
+    lead: '무료·오픈소스·텔레메트리 없음. WinGet으로 설치하거나 GitHub Releases에서 설치 관리자, MSI, 포터블 ZIP을 내려받으세요.',
+  },
   audience: {
     heading: '누구를 위한 도구인가요?',
     paragraphs: [
@@ -1458,6 +1862,7 @@ export const viCopy: LandingCopy = {
   canonicalPath: '/envarly/vi/',
   nav: {
     features: 'Tính năng',
+    cli: 'CLI',
     faq: 'FAQ',
     download: 'Tải xuống',
   },
@@ -1645,6 +2050,82 @@ export const viCopy: LandingCopy = {
         envarly: 'Mặc định chạy thử (--apply), hỗ trợ path, doctor, profile & snapshot',
       },
     ],
+  },
+  cli: {
+    badge: 'Cùng một tệp thực thi · GUI & CLI',
+    heading: 'Sẵn sàng cho terminal và script',
+    lead: 'Truyền tham số cho cùng tệp envarly.exe để dọn PATH, đồng bộ shell đang mở, chuyển hồ sơ hay chạy chẩn đoán. Mọi lệnh ghi mặc định chỉ chạy thử.',
+    dryRunPill: 'mặc định chạy thử · --apply để ghi',
+    tabs: [
+      {
+        id: 'path',
+        label: 'Dọn PATH',
+        summary: 'Xem trước các mục PATH hỏng hoặc trùng lặp, thêm thư mục an toàn và kiểm tra tệp thực thi nào đang được chạy.',
+        code: [
+          '# Chạy thử: xem trước mục PATH không tồn tại và bị trùng',
+          'envarly path clean',
+          '',
+          '# Chỉ thêm thư mục nếu chưa có mục tương đương',
+          'envarly path add C:\\tools --scope user --apply',
+          '',
+          '# Xem tệp node.exe nào được chạy và các bản sao bị che khuất',
+          'envarly check node',
+        ].join('\n'),
+      },
+      {
+        id: 'sync',
+        label: 'Đồng bộ & kiểm tra',
+        summary: 'Cập nhật ngay cửa sổ terminal đang mở mà không cần khởi động lại, hoặc kiểm tra tiến trình nào vẫn dùng giá trị cũ.',
+        code: [
+          '# Cập nhật trực tiếp cửa sổ PowerShell hiện tại',
+          'envarly shell-sync --shell pwsh | Out-String | Invoke-Expression',
+          '',
+          '# Tương tự trong Git Bash',
+          'eval "$(envarly shell-sync --shell bash)"',
+          '',
+          '# Xem biến nào vẫn còn giá trị cũ trong tiến trình đang chạy',
+          'envarly process list code',
+          'envarly process diff 12345',
+        ].join('\n'),
+      },
+      {
+        id: 'profiles',
+        label: 'Hồ sơ terminal',
+        summary: 'Chuyển đổi bộ biến môi trường (như phiên bản JDK hoặc proxy) trong một terminal từ tệp TOML thuần — không ghi vào registry.',
+        code: [
+          '# Tạo tệp hồ sơ TOML từ các biến hiện có',
+          'envarly profile new java21 --from JAVA_HOME',
+          '',
+          '# Chỉ áp dụng cho terminal này (không chạm vào registry)',
+          'envarly profile use java21 --shell pwsh | Out-String | Invoke-Expression',
+          '',
+          '# Khôi phục môi trường ban đầu của terminal bằng một lệnh',
+          'envarly profile off --shell pwsh | Out-String | Invoke-Expression',
+        ].join('\n'),
+      },
+      {
+        id: 'doctor',
+        label: 'Chẩn đoán & ảnh chụp',
+        summary: 'Chạy chẩn đoán từ script, xem trước diff nhập .env, hoặc so sánh và khôi phục ảnh chụp đã mã hóa.',
+        code: [
+          '# Chạy chẩn đoán như GUI (trả về mã 2 nếu phát hiện lỗi)',
+          'envarly doctor',
+          '',
+          '# Xem trước diff khi nhập .env (thêm --apply khi sẵn sàng)',
+          'envarly import .env --format dotenv --scope user',
+          '',
+          '# So sánh hoặc khôi phục về ảnh chụp mã hóa gần nhất',
+          'envarly snapshot diff latest',
+          'envarly snapshot restore latest --apply',
+        ].join('\n'),
+      },
+    ],
+    note: 'Đầu ra văn bản mặc định ẩn thông tin bí mật phát hiện được (dùng --show-secrets để hiển thị).',
+    docsLink: 'Xem tài liệu CLI đầy đủ →',
+  },
+  cta: {
+    heading: 'Sẵn sàng chỉnh sửa biến môi trường Windows an toàn hơn?',
+    lead: 'Miễn phí, mã nguồn mở, hoạt động cục bộ. Cài qua WinGet hoặc tải trình cài đặt, MSI hay bản ZIP di động từ GitHub Releases.',
   },
   audience: {
     heading: 'Dành cho ai?',
