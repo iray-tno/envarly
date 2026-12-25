@@ -1,13 +1,6 @@
-import { Header, Link, Nav, View } from "@hozo/core";
+import { Header, Image, Link, Nav, Text, View } from "@hozo/core";
 import { NativeSelect } from "@hozo/form";
-import {
-  GITHUB_URL,
-  LANGUAGES,
-  type LandingCopy,
-  RELEASE_URL,
-  REPORTS_URL,
-  STORYBOOK_URL,
-} from "../lib/lpContent";
+import { GITHUB_URL, LANGUAGES, type LandingCopy, RELEASE_URL } from "../lib/lpContent";
 
 interface LandingHeaderProps {
   copy: Pick<LandingCopy, "lang" | "canonicalPath" | "nav">;
@@ -19,9 +12,17 @@ export default function LandingHeader({ copy }: LandingHeaderProps) {
       <View className="w-full mx-auto max-w-5xl px-4 sm:px-6 h-14 flex flex-row items-center justify-between">
         <Link
           href={copy.canonicalPath}
-          className="shrink-0 font-semibold text-[var(--color-text)] tracking-tight"
+          className="inline-flex flex-row items-center gap-2 shrink-0 font-semibold text-[var(--color-text)] tracking-tight"
         >
-          Envarly
+          <Image
+            src="/envarly/icon-32.png"
+            alt=""
+            width={22}
+            height={22}
+            loading="eager"
+            className="w-5.5 h-5.5 rounded-md shrink-0"
+          />
+          <Text>Envarly</Text>
         </Link>
         <Nav className="flex flex-row shrink items-center gap-2 sm:gap-6">
           <Link
@@ -31,16 +32,10 @@ export default function LandingHeader({ copy }: LandingHeaderProps) {
             {copy.nav.features}
           </Link>
           <Link
-            href={STORYBOOK_URL}
+            href="#faq"
             className="hidden lg:block text-sm text-[var(--color-muted)] hover:text-[var(--color-text)] transition-colors"
           >
-            {copy.nav.storybook}
-          </Link>
-          <Link
-            href={REPORTS_URL}
-            className="hidden lg:block text-sm text-[var(--color-muted)] hover:text-[var(--color-text)] transition-colors"
-          >
-            {copy.nav.reports}
+            {copy.nav.faq}
           </Link>
           <Link
             nativeID="nav-github"

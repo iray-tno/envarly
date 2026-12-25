@@ -1,3 +1,5 @@
+import type { FeatureIconName, TrustIconName } from '../components/LandingIcon';
+
 export const GITHUB_URL = 'https://github.com/iray-tno/envarly';
 export const PORTAL_URL = 'https://iray-tno.github.io/';
 export const RELEASE_URL = 'https://github.com/iray-tno/envarly/releases/latest';
@@ -25,15 +27,19 @@ export type LandingCopy = {
   canonicalPath: string;
   nav: {
     features: string;
-    storybook: string;
-    reports: string;
+    faq: string;
     download: string;
   };
   hero: {
     eyebrow: string;
+    headline: string;
     lead: string;
     download: string;
     github: string;
+    trust: Array<{
+      icon: TrustIconName;
+      label: string;
+    }>;
   };
   install: {
     label: string;
@@ -49,17 +55,19 @@ export type LandingCopy = {
     secondLabel: string;
     prevLabel: string;
     nextLabel: string;
+    tabs: [string, string, string];
+    captions: [string, string, string];
   };
   featuresHeading: string;
   featuresLead: string;
   features: Array<{
-    icon: string;
+    icon: FeatureIconName;
     title: string;
     desc: string;
   }>;
   otherFeaturesHeading: string;
   otherFeatures: Array<{
-    icon: string;
+    icon: FeatureIconName;
     title: string;
     desc: string;
   }>;
@@ -136,15 +144,21 @@ export const enCopy: LandingCopy = {
   canonicalPath: '/envarly/',
   nav: {
     features: 'Features',
-    storybook: 'Storybook',
-    reports: 'Reports',
+    faq: 'FAQ',
     download: 'Download',
   },
   hero: {
     eyebrow: `Windows Environment Variable Manager · v${VERSION}`,
+    headline: 'Preview every change before it touches the Windows registry.',
     lead: 'Edit, audit, and protect your Windows environment variables. Preview every change before applying, clean up PATH entries with folder pickers, and keep registry writes intentional.',
     download: `Download v${VERSION} for Windows`,
     github: 'View on GitHub →',
+    trust: [
+      { icon: 'shield-check', label: 'No telemetry' },
+      { icon: 'lock', label: 'DPAPI encrypted snapshots' },
+      { icon: 'code', label: 'MIT open source' },
+      { icon: 'windows', label: 'Windows 10 & 11' },
+    ],
   },
   install: {
     label: 'Or install with WinGet:',
@@ -160,27 +174,33 @@ export const enCopy: LandingCopy = {
     secondLabel: 'Screenshot 2',
     prevLabel: 'Previous screenshot',
     nextLabel: 'Next screenshot',
+    tabs: ['Walkthrough', 'PATH editor', 'Diff review'],
+    captions: [
+      'Fix a broken PATH entry, stage the edit, and review the diff before applying.',
+      'Validate every PATH entry live, drag to reorder, or pick folders inline.',
+      'Inspect every addition, edit, and deletion in one diff modal before writing.',
+    ],
   },
   featuresHeading: 'Features',
   featuresLead: 'Everything you need to manage environment variables safely.',
   features: [
     {
-      icon: '±',
+      icon: 'diff',
       title: 'Diff preview',
       desc: 'Every staged change is shown as a diff before you click Apply — nothing reaches the registry without going through this review.',
     },
     {
-      icon: '⚿',
+      icon: 'key',
       title: 'Secret detection',
       desc: 'Name-based heuristics and value-pattern matching across 35+ token formats — GitHub, AWS, Anthropic, Stripe, npm, and more.',
     },
     {
-      icon: '⇄',
+      icon: 'external-change',
       title: 'External change detection',
       desc: 'Detects registry changes made by other processes while Envarly is open. Shows a diff with selective apply per entry.',
     },
     {
-      icon: '📸',
+      icon: 'snapshot',
       title: 'Snapshots & demo mode',
       desc: 'Save named snapshots of your full environment, encrypted with DPAPI. Demo mode opens realistic sample data for screenshots and walkthroughs without touching your registry.',
     },
@@ -188,52 +208,52 @@ export const enCopy: LandingCopy = {
   otherFeaturesHeading: 'Also included',
   otherFeatures: [
     {
-      icon: '⠿',
+      icon: 'path',
       title: 'Practical PATH editor',
       desc: 'Reorder entries, validate each one with a live ✓ / ✗ existence check, switch between list and plain text, move through rows with the keyboard, and choose folders — all without leaving the editor.',
     },
     {
-      icon: '⚠',
+      icon: 'guidance',
       title: 'Environment guidance',
       desc: 'Shows short descriptions for well-known variables and warns on unresolvable %VAR% references in path entries.',
     },
     {
-      icon: '↩',
+      icon: 'undo',
       title: 'Local undo before staging',
       desc: 'Multi-step Ctrl+Z in the detail panel before staging. Drag reorders and text edits are independent undo steps.',
     },
     {
-      icon: '⏳',
+      icon: 'progress',
       title: 'Apply progress & log',
       desc: 'A progress bar and per-variable log show exactly what happened while staged changes are written to the registry.',
     },
     {
-      icon: '⇅',
+      icon: 'transfer',
       title: 'Import / Export',
       desc: 'Read and write .json and .reg formats, plus export to PowerShell, DSC, and Ansible-friendly files. Preview before any write.',
     },
     {
-      icon: '↔',
+      icon: 'resize',
       title: 'Resizable panels',
       desc: 'Drag the sidebar and snapshots panel to the width you want. Sizes are remembered across restarts.',
     },
     {
-      icon: '🔎',
+      icon: 'search',
       title: 'Check command',
       desc: "Find out why a command isn't found — searches the effective PATH for a name or exe path and flags shadowed duplicates.",
     },
     {
-      icon: '>_',
+      icon: 'terminal',
       title: 'Command-line interface',
       desc: 'Read, export, and edit environment variables from scripts. Write commands default to a dry run and require --apply to save changes.',
     },
     {
-      icon: '⟳',
+      icon: 'refresh',
       title: 'Refresh open terminals',
       desc: 'After applying, copy a one-line command that brings an open PowerShell, Git Bash, or cmd window up to date without a restart. The Running processes view shows which running apps still have old values.',
     },
     {
-      icon: '⇋',
+      icon: 'profile',
       title: 'Terminal profiles',
       desc: 'Switch a set of variables in one terminal, such as a JDK version or proxy on and off, from a plain TOML file, and switch back with one command. Nothing is written to the registry.',
     },
@@ -308,15 +328,21 @@ export const jaCopy: LandingCopy = {
   canonicalPath: '/envarly/ja/',
   nav: {
     features: '機能',
-    storybook: 'Storybook',
-    reports: 'Reports',
+    faq: 'FAQ',
     download: 'ダウンロード',
   },
   hero: {
     eyebrow: `Windows 環境変数マネージャー · v${VERSION}`,
+    headline: '変更は、すべて差分を見てから。',
     lead: 'Windows の環境変数を、編集・確認・保護。適用前にすべての変更をプレビューし、フォルダ選択付きの PATH 編集で、レジストリへの書き込みを意図したものにできます。',
     download: `Windows 版 v${VERSION} をダウンロード`,
     github: 'GitHub で見る →',
+    trust: [
+      { icon: 'shield-check', label: 'テレメトリなし' },
+      { icon: 'lock', label: 'DPAPI 暗号化スナップショット' },
+      { icon: 'code', label: 'MIT オープンソース' },
+      { icon: 'windows', label: 'Windows 10 / 11' },
+    ],
   },
   install: {
     label: 'または WinGet でインストール:',
@@ -332,27 +358,33 @@ export const jaCopy: LandingCopy = {
     secondLabel: 'スクリーンショット 2',
     prevLabel: '前のスクリーンショット',
     nextLabel: '次のスクリーンショット',
+    tabs: ['ウォークスルー', 'PATH エディター', '適用前の差分確認'],
+    captions: [
+      '壊れた PATH エントリを修正してステージし、差分を確認してから適用する流れ。',
+      'エントリごとの存在確認、ドラッグ並べ替え、フォルダー選択を 1 画面で。',
+      '追加・変更・削除を 1 つの差分モーダルでまとめて確認してから反映。',
+    ],
   },
   featuresHeading: '機能',
   featuresLead: '環境変数を安全に管理するために必要なものをひとまとめに。',
   features: [
     {
-      icon: '±',
+      icon: 'diff',
       title: '差分プレビュー',
       desc: 'ステージした変更はすべて、Apply をクリックする前に差分として表示されます。このレビューを経ずにレジストリへ反映されることはありません。',
     },
     {
-      icon: '⚿',
+      icon: 'key',
       title: 'シークレット検出',
       desc: '変数名のヒューリスティックと値のパターン照合で、GitHub、AWS、Anthropic、Stripe、npm など 35 種類以上のトークン形式を検出します。',
     },
     {
-      icon: '⇄',
+      icon: 'external-change',
       title: '外部変更の差分検出',
       desc: 'Envarly を開いている間に他プロセスがレジストリを変更した場合、差分を検出。項目ごとに受け入れる変更を選べます。',
     },
     {
-      icon: '📸',
+      icon: 'snapshot',
       title: 'スナップショットとデモモード',
       desc: '環境変数全体の名前付きスナップショットを DPAPI で暗号化して保存。デモモードでは、実際のレジストリに触れずにサンプルデータで動作を確認できます。',
     },
@@ -360,52 +392,52 @@ export const jaCopy: LandingCopy = {
   otherFeaturesHeading: 'そのほかの機能',
   otherFeatures: [
     {
-      icon: '⠿',
+      icon: 'path',
       title: '実用的な PATH エディター',
       desc: 'エントリの並べ替え、ライブの ✓ / ✗ 存在チェックによる検証、リスト表示とプレーンテキストの切り替え、キーボードでの行移動、フォルダ選択まで、すべてエディターを離れずに行えます。',
     },
     {
-      icon: '⚠',
+      icon: 'guidance',
       title: '環境変数の説明とガイド',
       desc: 'よく使われる環境変数には短い説明を表示し、パス内の解決できない %VAR% 参照も警告します。',
     },
     {
-      icon: '↩',
+      icon: 'undo',
       title: 'ステージ前のローカル Undo',
       desc: '詳細パネルでステージする前に Ctrl+Z を複数段階使えます。ドラッグでの並べ替えとテキスト編集を別の Undo として扱います。',
     },
     {
-      icon: '⏳',
+      icon: 'progress',
       title: '適用の進捗とログ',
       desc: 'ステージした変更をレジストリに書き込む間、進捗バーと変数ごとのログで何が起きているか確認できます。',
     },
     {
-      icon: '⇅',
+      icon: 'transfer',
       title: 'インポート / エクスポート',
       desc: '.json と .reg 形式の読み書きに加えて、PowerShell、DSC、Ansible 向けの形式へエクスポートできます。書き込み前にプレビューできます。',
     },
     {
-      icon: '↔',
+      icon: 'resize',
       title: 'パネルの幅を変更',
       desc: 'サイドバーとスナップショットパネルの幅をドラッグで調整できます。次回起動時も幅を記憶します。',
     },
     {
-      icon: '🔎',
+      icon: 'search',
       title: 'コマンドを調べる',
       desc: 'コマンドが見つからない理由を調査。実効PATHをコマンド名やexeパスで検索し、シャドーイングされた重複も検出します。',
     },
     {
-      icon: '>_',
+      icon: 'terminal',
       title: 'コマンドライン操作',
       desc: 'スクリプトから環境変数を読み取り・エクスポート・編集できます。変更用コマンドは既定ではドライランになり、--apply で書き込みます。',
     },
     {
-      icon: '⟳',
+      icon: 'refresh',
       title: '開いているターミナルを更新',
       desc: '適用後に表示される 1 行のコマンドを実行すると、開いている PowerShell・Git Bash・cmd を再起動せずに最新にできます。古い値のままのアプリは「実行中のプロセス」画面で確認できます。',
     },
     {
-      icon: '⇋',
+      icon: 'profile',
       title: 'ターミナル用プロファイル',
       desc: 'JDK の切り替えやプロキシの ON/OFF など、変数のセットを 1 つのターミナルだけで切り替え、コマンド 1 つで元に戻せます。設定は TOML ファイルで、レジストリには書き込みません。',
     },
@@ -480,15 +512,21 @@ export const zhCNCopy: LandingCopy = {
   canonicalPath: '/envarly/zh-cn/',
   nav: {
     features: '功能',
-    storybook: 'Storybook',
-    reports: '报告',
+    faq: '常见问题',
     download: '下载',
   },
   hero: {
     eyebrow: `Windows 环境变量管理器 · v${VERSION}`,
+    headline: '写入注册表前，先看清每一处差异。',
     lead: '编辑、审计并保护你的 Windows 环境变量。应用前预览每一处更改，通过文件夹选择器整理 PATH 条目，让每一次注册表写入都清晰可控。',
     download: `下载 Windows 版 v${VERSION}`,
     github: '在 GitHub 上查看 →',
+    trust: [
+      { icon: 'shield-check', label: '零遥测' },
+      { icon: 'lock', label: 'DPAPI 加密快照' },
+      { icon: 'code', label: 'MIT 开源' },
+      { icon: 'windows', label: 'Windows 10 / 11' },
+    ],
   },
   install: {
     label: '或使用 WinGet 安装：',
@@ -504,27 +542,33 @@ export const zhCNCopy: LandingCopy = {
     secondLabel: '截图 2',
     prevLabel: '上一张截图',
     nextLabel: '下一张截图',
+    tabs: ['演示视频', 'PATH 编辑器', '差异预览'],
+    captions: [
+      '修复失效的 PATH 条目、暂存修改，并在应用前查看差异。',
+      '实时校验每个 PATH 条目，支持拖动排序和直接选择文件夹。',
+      '写入前在一个差异弹窗中统一审阅所有新增、修改和删除。',
+    ],
   },
   featuresHeading: '功能',
   featuresLead: '安全管理环境变量所需的一切。',
   features: [
     {
-      icon: '±',
+      icon: 'diff',
       title: '差异预览',
       desc: '每一处已暂存的更改，在点击 Apply 之前都会以差异形式展示 — 不经过这一步审阅，任何内容都不会写入注册表。',
     },
     {
-      icon: '⚿',
+      icon: 'key',
       title: '敏感信息检测',
       desc: '基于名称的启发式规则和值模式匹配，覆盖 35+ 种令牌格式 — 包括 GitHub、AWS、Anthropic、Stripe、npm 等。',
     },
     {
-      icon: '⇄',
+      icon: 'external-change',
       title: '外部更改检测',
       desc: 'Envarly 运行期间，检测其他进程对注册表所做的更改，并显示差异，可逐项选择接受。',
     },
     {
-      icon: '📸',
+      icon: 'snapshot',
       title: '快照与演示模式',
       desc: '保存完整环境变量的命名快照，使用 DPAPI 加密。演示模式会打开逼真的示例数据，方便截图和演示而不影响你的实际注册表。',
     },
@@ -532,52 +576,52 @@ export const zhCNCopy: LandingCopy = {
   otherFeaturesHeading: '还包括',
   otherFeatures: [
     {
-      icon: '⠿',
+      icon: 'path',
       title: '实用的 PATH 编辑器',
       desc: '重新排序条目，通过实时的 ✓ / ✗ 存在性检查逐项校验，在列表和纯文本模式间切换，用键盘在行间移动，并直接选择文件夹 — 全程无需离开编辑器。',
     },
     {
-      icon: '⚠',
+      icon: 'guidance',
       title: '环境变量说明',
       desc: '为常见变量显示简短说明，并对路径条目中无法解析的 %VAR% 引用发出警告。',
     },
     {
-      icon: '↩',
+      icon: 'undo',
       title: '暂存前的本地撤销',
       desc: '在详情面板中暂存前，可多步 Ctrl+Z 撤销。拖动排序与文本编辑是各自独立的撤销步骤。',
     },
     {
-      icon: '⏳',
+      icon: 'progress',
       title: '应用进度与日志',
       desc: '暂存的更改写入注册表期间，进度条和逐变量日志会准确展示发生了什么。',
     },
     {
-      icon: '⇅',
+      icon: 'transfer',
       title: '导入 / 导出',
       desc: '读写 .json 与 .reg 格式，还可导出为 PowerShell、DSC 及 Ansible 友好的文件格式。写入前均可预览。',
     },
     {
-      icon: '↔',
+      icon: 'resize',
       title: '可调整面板宽度',
       desc: '拖动侧边栏和快照面板到你想要的宽度，重启后仍会记住。',
     },
     {
-      icon: '🔎',
+      icon: 'search',
       title: '检查命令',
       desc: '查明命令为何找不到 — 按名称或 exe 路径搜索有效 PATH，并标记被遮蔽的重复项。',
     },
     {
-      icon: '>_',
+      icon: 'terminal',
       title: '命令行界面',
       desc: '通过脚本读取、导出和编辑环境变量。修改命令默认为试运行，需要 --apply 才会保存更改。',
     },
     {
-      icon: '⟳',
+      icon: 'refresh',
       title: '刷新已打开的终端',
       desc: '应用后复制一行命令，即可在不重启的情况下更新已打开的 PowerShell、Git Bash 或 cmd。“正在运行的进程”窗口会显示哪些应用仍使用旧值。',
     },
     {
-      icon: '⇋',
+      icon: 'profile',
       title: '终端配置文件',
       desc: '在单个终端中切换一组变量（例如 JDK 版本或代理开关），并用一条命令恢复。配置是普通的 TOML 文件，不会写入注册表。',
     },
@@ -652,15 +696,21 @@ export const ruCopy: LandingCopy = {
   canonicalPath: '/envarly/ru/',
   nav: {
     features: 'Возможности',
-    storybook: 'Storybook',
-    reports: 'Отчёты',
+    faq: 'FAQ',
     download: 'Скачать',
   },
   hero: {
     eyebrow: `Менеджер переменных окружения Windows · v${VERSION}`,
+    headline: 'Просматривайте каждое изменение до записи в реестр Windows.',
     lead: 'Редактируйте, проверяйте и защищайте переменные окружения Windows. Просматривайте каждое изменение перед применением, приводите PATH в порядок с помощью выбора папок и делайте каждую запись в реестр осознанной.',
     download: `Скачать v${VERSION} для Windows`,
     github: 'Смотреть на GitHub →',
+    trust: [
+      { icon: 'shield-check', label: 'Без телеметрии' },
+      { icon: 'lock', label: 'Шифрование DPAPI' },
+      { icon: 'code', label: 'Открытый код · MIT' },
+      { icon: 'windows', label: 'Windows 10 / 11' },
+    ],
   },
   install: {
     label: 'Или установите через WinGet:',
@@ -676,27 +726,33 @@ export const ruCopy: LandingCopy = {
     secondLabel: 'Скриншот 2',
     prevLabel: 'Предыдущий скриншот',
     nextLabel: 'Следующий скриншот',
+    tabs: ['Демонстрация', 'Редактор PATH', 'Просмотр diff'],
+    captions: [
+      'Исправьте сломанную запись PATH, добавьте в очередь и проверьте diff перед применением.',
+      'Проверяйте каждую запись PATH, перетаскивайте строки и выбирайте папки на месте.',
+      'Просмотрите все добавления, изменения и удаления в одном окне перед записью.',
+    ],
   },
   featuresHeading: 'Возможности',
   featuresLead: 'Всё необходимое для безопасного управления переменными окружения.',
   features: [
     {
-      icon: '±',
+      icon: 'diff',
       title: 'Предпросмотр diff',
       desc: 'Каждое отложенное изменение показывается как diff перед нажатием Apply — ничего не попадает в реестр, минуя этот просмотр.',
     },
     {
-      icon: '⚿',
+      icon: 'key',
       title: 'Обнаружение секретов',
       desc: 'Эвристика по именам и сопоставление по шаблонам значений для более чем 35 форматов токенов — GitHub, AWS, Anthropic, Stripe, npm и другие.',
     },
     {
-      icon: '⇄',
+      icon: 'external-change',
       title: 'Обнаружение внешних изменений',
       desc: 'Обнаруживает изменения реестра, сделанные другими процессами, пока Envarly открыт. Показывает различия с выборочным применением по каждой записи.',
     },
     {
-      icon: '📸',
+      icon: 'snapshot',
       title: 'Снимки и демо-режим',
       desc: 'Сохраняйте именованные снимки всего окружения, зашифрованные через DPAPI. Демо-режим открывает реалистичные тестовые данные для скриншотов и демонстраций, не затрагивая реестр.',
     },
@@ -704,52 +760,52 @@ export const ruCopy: LandingCopy = {
   otherFeaturesHeading: 'Также включено',
   otherFeatures: [
     {
-      icon: '⠿',
+      icon: 'path',
       title: 'Удобный редактор PATH',
       desc: 'Меняйте порядок записей, проверяйте каждую в реальном времени (✓ / ✗ на существование), переключайтесь между списком и обычным текстом, перемещайтесь по строкам с клавиатуры и выбирайте папки — всё, не покидая редактор.',
     },
     {
-      icon: '⚠',
+      icon: 'guidance',
       title: 'Подсказки по переменным',
       desc: 'Показывает краткие описания для известных переменных и предупреждает о неразрешимых ссылках %VAR% в записях пути.',
     },
     {
-      icon: '↩',
+      icon: 'undo',
       title: 'Локальная отмена до постановки в очередь',
       desc: 'Многошаговый Ctrl+Z в панели деталей до постановки в очередь. Перетаскивание и редактирование текста — отдельные шаги отмены.',
     },
     {
-      icon: '⏳',
+      icon: 'progress',
       title: 'Прогресс применения и журнал',
       desc: 'Индикатор прогресса и журнал по каждой переменной точно показывают, что происходит при записи изменений из очереди в реестр.',
     },
     {
-      icon: '⇅',
+      icon: 'transfer',
       title: 'Импорт / Экспорт',
       desc: 'Чтение и запись форматов .json и .reg, а также экспорт в файлы, совместимые с PowerShell, DSC и Ansible. Предпросмотр перед любой записью.',
     },
     {
-      icon: '↔',
+      icon: 'resize',
       title: 'Изменяемые панели',
       desc: 'Перетащите боковую панель и панель снимков на нужную ширину. Размеры сохраняются между перезапусками.',
     },
     {
-      icon: '🔎',
+      icon: 'search',
       title: 'Проверка команды',
       desc: 'Узнайте, почему команда не найдена — поиск по эффективному PATH по имени или пути к exe-файлу с выявлением перекрытых дублей.',
     },
     {
-      icon: '>_',
+      icon: 'terminal',
       title: 'Командная строка',
       desc: 'Читайте, экспортируйте и редактируйте переменные из скриптов. Команды изменения по умолчанию работают в пробном режиме; для записи нужен --apply.',
     },
     {
-      icon: '⟳',
+      icon: 'refresh',
       title: 'Обновление открытых терминалов',
       desc: 'После применения скопируйте однострочную команду, и открытое окно PowerShell, Git Bash или cmd обновится без перезапуска. Окно «Запущенные процессы» показывает, у каких приложений остались старые значения.',
     },
     {
-      icon: '⇋',
+      icon: 'profile',
       title: 'Профили терминала',
       desc: 'Переключайте набор переменных в одном терминале, например версию JDK или прокси, из обычного TOML-файла и возвращайте всё одной командой. В реестр ничего не записывается.',
     },
@@ -824,15 +880,21 @@ export const koCopy: LandingCopy = {
   canonicalPath: '/envarly/ko/',
   nav: {
     features: '기능',
-    storybook: 'Storybook',
-    reports: '리포트',
+    faq: 'FAQ',
     download: '다운로드',
   },
   hero: {
     eyebrow: `Windows 환경 변수 관리자 · v${VERSION}`,
+    headline: '레지스트리에 쓰기 전, 모든 변경을 diff로 먼저 확인하세요.',
     lead: 'Windows 환경 변수를 편집, 점검, 보호하세요. 적용 전 모든 변경 사항을 미리 보고, 폴더 선택 기능으로 PATH 항목을 정리하며, 레지스트리에 쓰는 모든 내용을 의도한 대로 유지할 수 있습니다.',
     download: `Windows용 v${VERSION} 다운로드`,
     github: 'GitHub에서 보기 →',
+    trust: [
+      { icon: 'shield-check', label: '텔레메트리 없음' },
+      { icon: 'lock', label: 'DPAPI 암호화 스냅샷' },
+      { icon: 'code', label: 'MIT 오픈 소스' },
+      { icon: 'windows', label: 'Windows 10 / 11' },
+    ],
   },
   install: {
     label: '또는 WinGet으로 설치:',
@@ -848,27 +910,33 @@ export const koCopy: LandingCopy = {
     secondLabel: '스크린샷 2',
     prevLabel: '이전 스크린샷',
     nextLabel: '다음 스크린샷',
+    tabs: ['둘러보기', 'PATH 편집기', '적용 전 diff 확인'],
+    captions: [
+      '손상된 PATH 항목을 고쳐 스테이징하고, 적용 전에 diff를 검토하는 흐름입니다.',
+      '각 PATH 항목의 존재 여부를 실시간 확인하고, 드래그 정렬과 폴더 선택을 한 곳에서 처리합니다.',
+      '기록 전에 추가·변경·삭제를 하나의 diff 대화 상자에서 함께 검토합니다.',
+    ],
   },
   featuresHeading: '기능',
   featuresLead: '환경 변수를 안전하게 관리하는 데 필요한 모든 것.',
   features: [
     {
-      icon: '±',
+      icon: 'diff',
       title: 'Diff 미리보기',
       desc: '스테이징된 모든 변경 사항은 Apply를 누르기 전에 diff로 표시됩니다. 이 검토를 거치지 않고는 어떤 것도 레지스트리에 반영되지 않습니다.',
     },
     {
-      icon: '⚿',
+      icon: 'key',
       title: '민감 정보 감지',
       desc: '이름 기반 휴리스틱과 값 패턴 매칭으로 GitHub, AWS, Anthropic, Stripe, npm 등 35개 이상의 토큰 형식을 감지합니다.',
     },
     {
-      icon: '⇄',
+      icon: 'external-change',
       title: '외부 변경 감지',
       desc: 'Envarly가 열려 있는 동안 다른 프로세스가 만든 레지스트리 변경을 감지합니다. 항목별로 선택하여 적용할 수 있는 차이를 보여줍니다.',
     },
     {
-      icon: '📸',
+      icon: 'snapshot',
       title: '스냅샷 및 데모 모드',
       desc: '전체 환경의 이름 있는 스냅샷을 DPAPI로 암호화하여 저장합니다. 데모 모드는 실제 레지스트리를 건드리지 않고 스크린샷과 시연을 위한 사실적인 샘플 데이터를 엽니다.',
     },
@@ -876,52 +944,52 @@ export const koCopy: LandingCopy = {
   otherFeaturesHeading: '이 외에도',
   otherFeatures: [
     {
-      icon: '⠿',
+      icon: 'path',
       title: '실용적인 PATH 편집기',
       desc: '항목 순서 변경, 실시간 ✓ / ✗ 존재 여부 검사로 항목별 검증, 목록과 일반 텍스트 전환, 키보드로 행 이동, 폴더 선택까지 — 편집기를 벗어나지 않고 모두 할 수 있습니다.',
     },
     {
-      icon: '⚠',
+      icon: 'guidance',
       title: '환경 변수 안내',
       desc: '잘 알려진 변수에 대한 간단한 설명을 보여주고, 경로 항목의 해석할 수 없는 %VAR% 참조에 대해 경고합니다.',
     },
     {
-      icon: '↩',
+      icon: 'undo',
       title: '스테이징 전 로컬 실행 취소',
       desc: '스테이징 전 상세 패널에서 여러 단계의 Ctrl+Z를 사용할 수 있습니다. 드래그 순서 변경과 텍스트 편집은 별도의 실행 취소 단계로 취급됩니다.',
     },
     {
-      icon: '⏳',
+      icon: 'progress',
       title: '적용 진행률 및 로그',
       desc: '스테이징된 변경 사항이 레지스트리에 기록되는 동안 진행률 표시줄과 변수별 로그로 정확히 무슨 일이 일어나는지 보여줍니다.',
     },
     {
-      icon: '⇅',
+      icon: 'transfer',
       title: '가져오기 / 내보내기',
       desc: '.json과 .reg 형식을 읽고 쓰며, PowerShell, DSC, Ansible 친화적인 파일로도 내보낼 수 있습니다. 쓰기 전에 항상 미리 볼 수 있습니다.',
     },
     {
-      icon: '↔',
+      icon: 'resize',
       title: '크기 조절 가능한 패널',
       desc: '사이드바와 스냅샷 패널을 원하는 너비로 드래그하세요. 크기는 재시작 후에도 기억됩니다.',
     },
     {
-      icon: '🔎',
+      icon: 'search',
       title: '명령어 확인',
       desc: '명령어를 찾을 수 없는 이유를 확인하세요 — 이름이나 exe 경로로 유효 PATH를 검색하고 가려진 중복 항목을 표시합니다.',
     },
     {
-      icon: '>_',
+      icon: 'terminal',
       title: '명령줄 인터페이스',
       desc: '스크립트에서 환경 변수를 읽고 내보내고 편집하세요. 변경 명령은 기본적으로 미리 실행만 하며 --apply를 추가해야 기록합니다.',
     },
     {
-      icon: '⟳',
+      icon: 'refresh',
       title: '열린 터미널 새로 고침',
       desc: '적용 후 한 줄 명령을 복사해 실행하면 열려 있는 PowerShell, Git Bash, cmd를 다시 시작하지 않고 최신 상태로 만들 수 있습니다. 이전 값을 쓰는 앱은 \'실행 중인 프로세스\' 창에서 확인할 수 있습니다.',
     },
     {
-      icon: '⇋',
+      icon: 'profile',
       title: '터미널 프로필',
       desc: 'JDK 버전이나 프록시 켜기/끄기처럼 변수 묶음을 하나의 터미널에서만 전환하고, 명령 하나로 되돌립니다. 설정은 일반 TOML 파일이며 레지스트리에는 기록하지 않습니다.',
     },
@@ -996,15 +1064,21 @@ export const viCopy: LandingCopy = {
   canonicalPath: '/envarly/vi/',
   nav: {
     features: 'Tính năng',
-    storybook: 'Storybook',
-    reports: 'Báo cáo',
+    faq: 'FAQ',
     download: 'Tải xuống',
   },
   hero: {
     eyebrow: `Trình quản lý biến môi trường Windows · v${VERSION}`,
+    headline: 'Xem trước mọi thay đổi trước khi ghi vào registry Windows.',
     lead: 'Chỉnh sửa, kiểm tra và bảo vệ biến môi trường Windows của bạn. Xem trước mọi thay đổi trước khi áp dụng, dọn dẹp các mục PATH bằng công cụ chọn thư mục, và giữ mọi lần ghi vào registry đều có chủ đích.',
     download: `Tải xuống v${VERSION} cho Windows`,
     github: 'Xem trên GitHub →',
+    trust: [
+      { icon: 'shield-check', label: 'Không thu thập dữ liệu' },
+      { icon: 'lock', label: 'Ảnh chụp mã hóa DPAPI' },
+      { icon: 'code', label: 'Mã nguồn mở MIT' },
+      { icon: 'windows', label: 'Windows 10 / 11' },
+    ],
   },
   install: {
     label: 'Hoặc cài đặt bằng WinGet:',
@@ -1020,27 +1094,33 @@ export const viCopy: LandingCopy = {
     secondLabel: 'Ảnh chụp màn hình 2',
     prevLabel: 'Ảnh chụp màn hình trước',
     nextLabel: 'Ảnh chụp màn hình tiếp theo',
+    tabs: ['Video hướng dẫn', 'Trình sửa PATH', 'Xem trước diff'],
+    captions: [
+      'Sửa mục PATH bị lỗi, đưa vào danh sách chờ và xem diff trước khi áp dụng.',
+      'Kiểm tra từng mục PATH theo thời gian thực, kéo để sắp xếp và chọn thư mục ngay tại chỗ.',
+      'Xem toàn bộ mục thêm, sửa, xóa trong một hộp thoại diff trước khi ghi.',
+    ],
   },
   featuresHeading: 'Tính năng',
   featuresLead: 'Mọi thứ bạn cần để quản lý biến môi trường một cách an toàn.',
   features: [
     {
-      icon: '±',
+      icon: 'diff',
       title: 'Xem trước diff',
       desc: 'Mọi thay đổi đã xếp hàng đều được hiển thị dưới dạng diff trước khi bạn nhấn Apply — không có gì được ghi vào registry nếu chưa qua bước xem xét này.',
     },
     {
-      icon: '⚿',
+      icon: 'key',
       title: 'Phát hiện thông tin nhạy cảm',
       desc: 'Suy đoán dựa trên tên biến và đối chiếu mẫu giá trị trên hơn 35 định dạng token — GitHub, AWS, Anthropic, Stripe, npm và nhiều hơn nữa.',
     },
     {
-      icon: '⇄',
+      icon: 'external-change',
       title: 'Phát hiện thay đổi bên ngoài',
       desc: 'Phát hiện các thay đổi registry do tiến trình khác thực hiện trong khi Envarly đang mở. Hiển thị khác biệt và cho phép áp dụng chọn lọc từng mục.',
     },
     {
-      icon: '📸',
+      icon: 'snapshot',
       title: 'Ảnh chụp nhanh & chế độ demo',
       desc: 'Lưu các ảnh chụp nhanh có tên của toàn bộ môi trường, được mã hóa bằng DPAPI. Chế độ demo mở dữ liệu mẫu chân thực để chụp màn hình và trình diễn mà không ảnh hưởng đến registry thật của bạn.',
     },
@@ -1048,52 +1128,52 @@ export const viCopy: LandingCopy = {
   otherFeaturesHeading: 'Còn có thêm',
   otherFeatures: [
     {
-      icon: '⠿',
+      icon: 'path',
       title: 'Trình chỉnh sửa PATH thực dụng',
       desc: 'Sắp xếp lại các mục, kiểm tra từng mục bằng dấu ✓ / ✗ theo thời gian thực, chuyển đổi giữa dạng danh sách và văn bản thuần, di chuyển qua các dòng bằng bàn phím, và chọn thư mục — tất cả mà không cần rời khỏi trình chỉnh sửa.',
     },
     {
-      icon: '⚠',
+      icon: 'guidance',
       title: 'Hướng dẫn về biến môi trường',
       desc: 'Hiển thị mô tả ngắn gọn cho các biến phổ biến và cảnh báo khi có tham chiếu %VAR% không thể giải quyết trong các mục đường dẫn.',
     },
     {
-      icon: '↩',
+      icon: 'undo',
       title: 'Hoàn tác cục bộ trước khi xếp hàng',
       desc: 'Ctrl+Z nhiều bước trong bảng chi tiết trước khi xếp hàng. Sắp xếp lại bằng kéo thả và chỉnh sửa văn bản là các bước hoàn tác độc lập.',
     },
     {
-      icon: '⏳',
+      icon: 'progress',
       title: 'Tiến trình áp dụng & nhật ký',
       desc: 'Thanh tiến trình và nhật ký theo từng biến cho biết chính xác điều gì đang xảy ra khi các thay đổi đang chờ được ghi vào registry.',
     },
     {
-      icon: '⇅',
+      icon: 'transfer',
       title: 'Nhập / Xuất',
       desc: 'Đọc và ghi định dạng .json và .reg, cùng khả năng xuất sang các tệp thân thiện với PowerShell, DSC và Ansible. Xem trước trước khi ghi bất kỳ điều gì.',
     },
     {
-      icon: '↔',
+      icon: 'resize',
       title: 'Bảng có thể đổi kích thước',
       desc: 'Kéo thanh bên và bảng ảnh chụp nhanh đến độ rộng bạn muốn. Kích thước được ghi nhớ qua các lần khởi động lại.',
     },
     {
-      icon: '🔎',
+      icon: 'search',
       title: 'Kiểm tra lệnh',
       desc: 'Tìm hiểu tại sao một lệnh không được tìm thấy — tìm kiếm PATH hiệu lực theo tên hoặc đường dẫn exe và đánh dấu các bản sao bị che khuất.',
     },
     {
-      icon: '>_',
+      icon: 'terminal',
       title: 'Giao diện dòng lệnh',
       desc: 'Đọc, xuất và chỉnh sửa biến môi trường từ script. Các lệnh thay đổi mặc định chỉ chạy thử và cần --apply để ghi.',
     },
     {
-      icon: '⟳',
+      icon: 'refresh',
       title: 'Cập nhật terminal đang mở',
       desc: 'Sau khi áp dụng, sao chép lệnh một dòng để cập nhật cửa sổ PowerShell, Git Bash hoặc cmd đang mở mà không cần khởi động lại. Cửa sổ “Tiến trình đang chạy” cho biết ứng dụng nào vẫn dùng giá trị cũ.',
     },
     {
-      icon: '⇋',
+      icon: 'profile',
       title: 'Hồ sơ terminal',
       desc: 'Chuyển một nhóm biến trong một terminal, như phiên bản JDK hoặc bật/tắt proxy, từ một tệp TOML thông thường và hoàn tác bằng một lệnh. Không ghi gì vào registry.',
     },
