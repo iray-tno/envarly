@@ -24,6 +24,14 @@ describe("DiffPanel", () => {
     expect(screen.getByText("JAVA_HOME")).toBeInTheDocument();
   });
 
+  it("says since when, for changes made while Envarly was closed", () => {
+    const since = "2026-12-20T09:00:00Z";
+    render(<DiffPanel entries={entries} since={since} onApply={vi.fn()} onDismiss={vi.fn()} />);
+    expect(
+      screen.getByText(new Date(since).toLocaleString(), { exact: false }),
+    ).toBeInTheDocument();
+  });
+
   it("all checkboxes start checked (accept by default)", () => {
     render(<DiffPanel entries={entries} onApply={vi.fn()} onDismiss={vi.fn()} />);
     const checkboxes = screen.getAllByRole("checkbox");

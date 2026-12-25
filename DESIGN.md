@@ -88,7 +88,16 @@ Pre-op and post-op values are both pushed as checkpoints when a structural chang
 
 ### External change detection
 
-A baseline `EnvSnapshot` is captured on mount. Each refresh re-reads the registry and `computeDiff()` (`src/lib/diff.ts`) compares it with the baseline, returning `DiffEntry[]` (added / removed / changed, per scope). A non-empty diff opens the external-changes panel.
+The baseline is the registry state the user last saw. `computeDiff()` (`src/lib/diff.ts`) compares the registry with it, returning `DiffEntry[]` (added / removed / changed, per scope).
+
+`setBaseline()` (`src/lib/baseline.ts`) also stores the baseline in `last-seen.snap`, so the next run starts from it and shows what changed while Envarly was closed. This includes writes by the Envarly CLI. Changes waiting for review are not part of the baseline: quitting without closing the panel shows them again next time. On the first run, or if the file cannot be read, the baseline is the current registry.
+
+| Check | On differences |
+|---|---|
+| Startup, refresh, account switch | Opens the external-changes panel |
+| Window focus, with no dialog open | Only updates the count in the header. Neither a dialog nor a reload may interrupt typing; the list is reloaded when the panel closes |
+
+Nothing runs in the background, and Envarly cannot tell which program made a change.
 
 ### Diff display
 
@@ -198,6 +207,7 @@ The JSON payload contains a `version` field. Current version is **2**.
 | Purpose | Path |
 |---------|------|
 | Snapshots | `%LOCALAPPDATA%\Envarly\snapshots\` |
+| Last seen registry state (same encrypted format, not listed as a snapshot) | `%LOCALAPPDATA%\Envarly\last-seen.snap` |
 
 No other files are written. Settings are kept in Tauri's default store if added later.
 

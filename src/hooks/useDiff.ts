@@ -1,15 +1,27 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { api } from "../api";
+import { setBaseline } from "../lib/baseline";
 import type { DiffEntry } from "../lib/diff";
-import { applyAccepted, computeDiff, snapshotsEqual } from "../lib/diff";
+import { applyAccepted, computeDiff } from "../lib/diff";
 import type { EnvSnapshot, VarScope } from "../types";
 
 type SetDialog = (d: "importexport" | "changes" | "staged" | "licenses" | "newvar" | null) => void;
 
+interface CheckOptions {
+  /** When the baseline is from an earlier run: the time it was stored. */
+  since?: string;
+  /** Only update `diffEntries` (the header shows their number), without opening the dialog. */
+  quiet?: boolean;
+  /** Another account was selected: its variables are new to Envarly, not changed. */
+  accountSwitched?: boolean;
+}
+
 interface UseDiffResult {
   diffEntries: DiffEntry[];
+  /** Set while `diffEntries` are changes made since an earlier run. */
+  diffSince: string | null;
   baselineRef: React.RefObject<EnvSnapshot | null>;
-  checkForExternalChanges: () => Promise<void>;
+  checkForExternalChanges: (options?: CheckOptions) => Promise<void>;
   handleDiffApply: (accepted: DiffEntry[], reverted: DiffEntry[]) => Promise<void>;
   handleDiffDismiss: () => void;
   applyBusy: boolean;
@@ -19,24 +31,26 @@ interface UseDiffResult {
 export function useDiff(refresh: () => Promise<void>, setDialog: SetDialog): UseDiffResult {
   const baselineRef = useRef<EnvSnapshot | null>(null);
   const [diffEntries, setDiffEntries] = useState<DiffEntry[]>([]);
+  const [diffSince, setDiffSince] = useState<string | null>(null);
   const [applyBusy, setApplyBusy] = useState(false);
   const [applyError, setApplyError] = useState<string | null>(null);
 
-  const checkForExternalChanges = useCallback(async () => {
-    if (!baselineRef.current) return;
-    try {
-      const current = await api.getRegistrySnapshot();
-      setDiffEntries(
-        snapshotsEqual(baselineRef.current, current)
-          ? []
-          : computeDiff(baselineRef.current, current),
-      );
-    } catch {}
-  }, []);
-
-  useEffect(() => {
-    if (diffEntries.length > 0) setDialog("changes");
-  }, [diffEntries.length, setDialog]);
+  const checkForExternalChanges = useCallback(
+    async ({ since, quiet = false, accountSwitched = false }: CheckOptions = {}) => {
+      if (!baselineRef.current) return;
+      try {
+        const current = await api.getRegistrySnapshot();
+        if (accountSwitched)
+          baselineRef.current = { ...baselineRef.current, otherUser: current.otherUser };
+        const entries = computeDiff(baselineRef.current, current);
+        setDiffEntries(entries);
+        setDiffSince(since ?? null);
+        if (entries.length === 0) await setBaseline(baselineRef, current);
+        else if (!quiet) setDialog("changes");
+      } catch {}
+    },
+    [setDialog],
+  );
 
   const handleDiffApply = useCallback(
     async (accepted: DiffEntry[], reverted: DiffEntry[]) => {
@@ -51,7 +65,8 @@ export function useDiff(refresh: () => Promise<void>, setDialog: SetDialog): Use
           else if (entry.kind === "changed" && entry.oldValueKind)
             await api.setEnvVar(entry.name, entry.oldValue, entry.oldValueKind, scope);
         }
-        if (baselineRef.current) baselineRef.current = applyAccepted(baselineRef.current, accepted);
+        if (baselineRef.current)
+          await setBaseline(baselineRef, applyAccepted(baselineRef.current, accepted));
         setDiffEntries([]);
         await refresh();
         setDialog(null);
@@ -66,14 +81,18 @@ export function useDiff(refresh: () => Promise<void>, setDialog: SetDialog): Use
   );
 
   const handleDiffDismiss = useCallback(() => {
-    if (baselineRef.current) baselineRef.current = applyAccepted(baselineRef.current, diffEntries);
+    if (baselineRef.current)
+      void setBaseline(baselineRef, applyAccepted(baselineRef.current, diffEntries));
     setDiffEntries([]);
     setApplyError(null);
     setDialog(null);
-  }, [diffEntries, setDialog]);
+    // A quiet check does not reload the list, so it may still show old values.
+    void refresh();
+  }, [diffEntries, refresh, setDialog]);
 
   return {
     diffEntries,
+    diffSince,
     baselineRef,
     checkForExternalChanges,
     handleDiffApply,

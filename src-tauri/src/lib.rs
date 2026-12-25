@@ -59,6 +59,8 @@ pub fn run() {
             commands::snapshot::list_snapshots,
             commands::snapshot::rename_snapshot,
             commands::snapshot::delete_snapshot,
+            commands::snapshot::get_last_seen,
+            commands::snapshot::save_last_seen,
             commands::path::validate_paths,
             commands::diagnostics::diagnose_environment,
             commands::path::expand_paths,

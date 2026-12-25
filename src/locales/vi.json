@@ -212,6 +212,7 @@
   "diff": {
     "title": "Đã phát hiện thay đổi bên ngoài",
     "description": "Registry đã bị thay đổi bên ngoài Envarly. Đánh dấu các thay đổi muốn giữ, bỏ đánh dấu để hoàn tác.",
+    "description_since": "Registry đã bị thay đổi kể từ lần kiểm tra gần nhất của Envarly ({{date}}). Đánh dấu các thay đổi muốn giữ, bỏ đánh dấu để hoàn tác.",
     "select_all": "Chọn tất cả",
     "deselect_all": "Bỏ chọn tất cả",
     "selected": "Đã chọn {{accepted}}/{{total}}",

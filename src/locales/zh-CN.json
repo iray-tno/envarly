@@ -212,6 +212,7 @@
   "diff": {
     "title": "检测到外部更改",
     "description": "注册表在 Envarly 之外被修改。勾选要接受的更改，取消勾选以还原。",
+    "description_since": "自 Envarly 上次检查（{{date}}）以来，注册表已被修改。勾选要接受的更改，取消勾选以还原。",
     "select_all": "全选",
     "deselect_all": "取消全选",
     "selected": "已选择 {{accepted}}/{{total}}",

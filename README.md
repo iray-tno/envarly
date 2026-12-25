@@ -30,7 +30,7 @@ Or download the installer, MSI, or portable ZIP from [Releases](https://github.c
 - **Process inspector** — pick a running app to see which variables it still has old values for, read-only (also `envarly process diff`).
 - **Terminal profiles** — switch a set of variables in one terminal (a JDK, proxy on and off) from a plain TOML file, and switch back; nothing is written to the registry (`envarly profile`).
 - **Snapshots** — save named, DPAPI-encrypted snapshots; compare them or restore one.
-- **External change detection** — notices registry changes made by other programs while Envarly is open and lets you accept or revert each one.
+- **External change detection** — notices registry changes made by other programs, including while Envarly was closed, and lets you accept or revert each one.
 - **Secret detection** — recognizes API keys and tokens (35+ formats) by name and value, masks them in snapshot and external-change diffs, and warns before exporting them.
 - **Import / export** — `.json`, `.reg` and `.env`, plus PowerShell, DSC v2/v3, and Ansible exports.
 - **System and other accounts** — restart elevated to edit System variables, or another local account's variables.

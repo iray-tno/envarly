@@ -12,6 +12,7 @@ vi.mock("../api", () => ({
     applyEnvChanges: vi.fn(),
     createSnapshot: vi.fn(),
     getRegistrySnapshot: vi.fn(),
+    saveLastSeen: vi.fn(),
     onApplyProgress: vi.fn(async () => () => {}),
   },
 }));
@@ -45,6 +46,18 @@ describe("useApplyStaged", () => {
       system: {},
       otherUser: null,
     });
+  });
+
+  it("stores the applied state, so the next run does not report it as a change", async () => {
+    const current = {
+      user: { FOO: { value: "new", kind: "String" as const } },
+      system: {},
+      otherUser: null,
+    };
+    vi.mocked(api.getRegistrySnapshot).mockResolvedValue(current);
+    const { result } = renderHook(() => useApplyStaged(makeParams()));
+    await act(() => result.current.handleApplyStaged());
+    expect(api.saveLastSeen).toHaveBeenCalledWith(current);
   });
 
   it("sends all staged changes through the atomic apply command", async () => {

@@ -28,6 +28,7 @@ import { useStaged } from "./hooks/useStaged";
 import { useStagingHandlers } from "./hooks/useStagingHandlers";
 import { useTheme } from "./hooks/useTheme";
 import { useUpdateCheck } from "./hooks/useUpdateCheck";
+import { useWindowFocus } from "./hooks/useWindowFocus";
 import type { DiagnosticAction, EnvironmentDiagnostic } from "./lib/environmentDiagnostics";
 import { buildPaletteCommands } from "./lib/paletteCommands";
 import { findDeletedReferences } from "./lib/references";
@@ -89,6 +90,7 @@ export default function App() {
 
   const {
     diffEntries,
+    diffSince,
     baselineRef,
     checkForExternalChanges,
     handleDiffApply,
@@ -105,12 +107,18 @@ export default function App() {
     checkForExternalChanges,
   });
 
+  // Only the header tells: a dialog or a reload could get in the way of typing.
+  useWindowFocus(() => {
+    if (!initializing && dialog === null && transfer === null)
+      void checkForExternalChanges({ quiet: true });
+  });
+
   const { accounts, selectedAccount, handleSelectAccount, accountSwitchError } = useAccountSwitch({
     elevated,
     hasStagedChanges: staged.size > 0,
     refresh: async () => {
       await refresh();
-      await checkForExternalChanges();
+      await checkForExternalChanges({ accountSwitched: true });
       await refreshPathStatus();
     },
   });
@@ -379,6 +387,7 @@ export default function App() {
           onApplyStaged={handleApplyStaged}
           onDiscardAll={handleClearStaged}
           diffEntries={diffEntries}
+          diffSince={diffSince}
           applyBusy={applyBusy}
           applyError={applyError}
           onDiffApply={handleDiffApply}

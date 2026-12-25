@@ -212,6 +212,7 @@
   "diff": {
     "title": "外部変更を検出",
     "description": "Envarly の外部でレジストリが変更されました。受け入れる変更にチェックを入れ、元に戻す変更のチェックを外してください。",
+    "description_since": "Envarly が前回確認したとき（{{date}}）から、レジストリが変更されています。受け入れる変更にチェックを入れ、元に戻す変更のチェックを外してください。",
     "select_all": "すべて選択",
     "deselect_all": "すべて選択解除",
     "selected": "{{accepted}}/{{total}} 件選択中",

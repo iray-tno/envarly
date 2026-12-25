@@ -17,8 +17,8 @@ import { EffectiveEnvPanel } from "../EffectiveEnvPanel/EffectiveEnvPanel";
 import { ImportExportPanel } from "../ImportExportPanel/ImportExportPanel";
 import { LicensesPanel } from "../LicensesPanel/LicensesPanel";
 import { NewVarModal } from "../NewVarModal/NewVarModal";
-import { ProfilesPanel } from "../ProfilesPanel/ProfilesPanel";
 import { ProcessInspector } from "../ProcessInspector/ProcessInspector";
+import { ProfilesPanel } from "../ProfilesPanel/ProfilesPanel";
 import { StagedModal } from "../StagedModal/StagedModal";
 import { TransferVarModal } from "../TransferVarModal/TransferVarModal";
 import { Modal } from "../ui/Modal";
@@ -48,6 +48,7 @@ interface Props {
   onApplyStaged: () => Promise<void>;
   onDiscardAll: () => void;
   diffEntries: DiffEntry[];
+  diffSince: string | null;
   applyBusy: boolean;
   applyError: string | null;
   onDiffApply: (accepted: DiffEntry[], reverted: DiffEntry[]) => Promise<void>;
@@ -90,6 +91,7 @@ export function AppModals({
   onApplyStaged,
   onDiscardAll,
   diffEntries,
+  diffSince,
   applyBusy,
   applyError,
   onDiffApply,
@@ -187,6 +189,7 @@ export function AppModals({
         <View className="block px-6 py-5">
           <DiffPanel
             entries={diffEntries}
+            since={diffSince}
             onApply={onDiffApply}
             onDismiss={onDiffDismiss}
             busy={applyBusy}

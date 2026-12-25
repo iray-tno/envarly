@@ -172,6 +172,9 @@ export function createDemoApi(
     deleteSnapshot: async (id) => {
       snapshots = snapshots.filter((snap) => snap.id !== id);
     },
+    // Every demo starts as a first run; `baseline` drives the external changes.
+    getLastSeen: async () => null,
+    saveLastSeen: async () => undefined,
     validatePaths: async (paths) => paths.map(pathExists),
     // The real diagnostics, with the fixture deciding which paths exist.
     diagnoseEnvironment: async (vars, unsupported) => {
