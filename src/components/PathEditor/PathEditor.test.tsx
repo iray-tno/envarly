@@ -293,6 +293,14 @@ describe("PathEditor expansion and Explorer", () => {
     expect(props.onChange).not.toHaveBeenCalled();
   });
 
+  it("shows what an entry expands to, in words for a screen reader", async () => {
+    vi.mocked(api.validatePaths).mockResolvedValue([true]);
+    render(<PathEditor rawValue={"%JAVA_HOME%\\bin"} onChange={vi.fn()} allVars={[javaHome]} />);
+
+    expect(await screen.findByText("Expands to C:\\jdk-21\\bin")).toBeInTheDocument();
+    expect(screen.getByText("→ C:\\jdk-21\\bin")).toHaveAttribute("aria-hidden", "true");
+  });
+
   it("offers Explorer only for entries that exist, and opens the expanded path", async () => {
     const user = userEvent.setup();
     vi.mocked(api.validatePaths).mockResolvedValue([true, false]);

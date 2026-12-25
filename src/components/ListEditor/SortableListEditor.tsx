@@ -127,11 +127,9 @@ function EntryRow({
           )}
         />
         {entry.expanded && entry.expanded !== entry.value && (
-          <Text
-            className="block truncate font-mono text-[10px] text-dim"
-            accessibilityLabel={`Expands to ${entry.expanded}`}
-          >
-            → {entry.expanded}
+          <Text className="block truncate font-mono text-[10px] text-dim">
+            <Text aria-hidden>→ {entry.expanded}</Text>
+            <Text className="sr-only">Expands to {entry.expanded}</Text>
           </Text>
         )}
       </View>
