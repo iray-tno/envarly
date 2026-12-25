@@ -87,6 +87,7 @@ Several agents work in this repository at once, all through one GitHub account, 
 - **Branch**: `type/short-kebab-slug` (`feat/`, `fix/`, `chore/`, `docs/`, `test/`). Never commit directly to `main`.
 - **Title & commits**: Conventional Commits (`type(scope): summary`, no trailing period). Keep unrelated changes in separate PRs/commits.
 - **PR body**: Write in English with a concise **Summary** and **Verification** section listing the exact commands you ran and what they reported.
+- **Stacked PRs**: Use `gh stack` (see [`.agents/skills/gh-stack/SKILL.md`](.agents/skills/gh-stack/SKILL.md)) when splitting a change into dependent PRs. After `gh stack submit --auto`, update the auto-generated PR titles/bodies and attach your `taken:<agent>-<n>` label with `gh pr edit`.
 
 ## Labels
 
