@@ -43,25 +43,29 @@ const faqJsonLd = {
       // Inline styles, not Tailwind utility classes — classes added via
       // classList from a script aren't visible to Tailwind's build-time
       // scanner, so they'd never get generated CSS.
-      const pill = document.getElementById('winget-pill');
-      const button = document.getElementById('winget-copy');
-      const label = document.getElementById('winget-copy-label');
-      let resetTimer;
-      button?.addEventListener('click', async () => {
-        await navigator.clipboard.writeText(command);
-        window.gtag?.('event', 'winget_copy_click');
-        const copied = button.dataset.copiedLabel ?? 'Copied!';
-        const original = button.dataset.copyLabel ?? label?.textContent ?? '';
-        if (label) label.textContent = copied;
-        if (label) label.style.color = 'var(--color-accent)';
-        if (pill) pill.style.borderColor = 'var(--color-accent)';
-        clearTimeout(resetTimer);
-        resetTimer = setTimeout(() => {
-          if (label) label.textContent = original;
-          if (label) label.style.color = '';
-          if (pill) pill.style.borderColor = '';
-        }, 1500);
-      });
+      const wireWingetCopy = (pillId, buttonId, labelId) => {
+        const pill = document.getElementById(pillId);
+        const button = document.getElementById(buttonId);
+        const label = document.getElementById(labelId);
+        let resetTimer;
+        button?.addEventListener('click', async () => {
+          await navigator.clipboard.writeText(command);
+          window.gtag?.('event', 'winget_copy_click');
+          const copied = button.dataset.copiedLabel ?? 'Copied!';
+          const original = button.dataset.copyLabel ?? label?.textContent ?? '';
+          if (label) label.textContent = copied;
+          if (label) label.style.color = 'var(--color-accent)';
+          if (pill) pill.style.borderColor = 'var(--color-accent)';
+          clearTimeout(resetTimer);
+          resetTimer = setTimeout(() => {
+            if (label) label.textContent = original;
+            if (label) label.style.color = '';
+            if (pill) pill.style.borderColor = '';
+          }, 1500);
+        });
+      };
+      wireWingetCopy('winget-pill', 'winget-copy', 'winget-copy-label');
+      wireWingetCopy('bottom-winget-pill', 'bottom-winget-copy', 'bottom-winget-copy-label');
     }
   </script>
 
@@ -139,6 +143,26 @@ const faqJsonLd = {
     }
   </script>
 
+  <script>
+    {
+      const tabs = [0, 1, 2, 3].map((i) => document.getElementById(`cli-tab-${i}`));
+      const panels = [0, 1, 2, 3].map((i) => document.getElementById(`cli-panel-${i}`));
+      const selectCliTab = (activeIndex: number) => {
+        tabs.forEach((tab, index) => {
+          const active = index === activeIndex;
+          tab?.setAttribute('data-active', active ? 'true' : 'false');
+          tab?.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        panels.forEach((panel, index) => {
+          panel?.setAttribute('data-active', index === activeIndex ? 'true' : 'false');
+        });
+      };
+      tabs.forEach((tab, index) => {
+        tab?.addEventListener('click', () => selectCliTab(index));
+      });
+    }
+  </script>
+
   <LandingFooter copy={copy} />
 
   <script>
@@ -149,13 +173,24 @@ const faqJsonLd = {
     };
     track('nav-download', 'download_click');
     track('hero-download', 'download_click');
+    track('bottom-download', 'download_click');
     track('nav-github', 'github_link_click');
     track('hero-github', 'github_link_click');
+    track('bottom-github', 'github_link_click');
     track('footer-github', 'github_link_click');
 
     document.getElementById('lang-select')?.addEventListener('change', (e) => {
       const path = (e.target as HTMLSelectElement).value;
       if (path) window.location.href = path;
     });
+
+    const openTargetDetails = () => {
+      const id = window.location.hash.slice(1);
+      if (!id) return;
+      const target = document.getElementById(id);
+      if (target instanceof HTMLDetailsElement) target.open = true;
+    };
+    openTargetDetails();
+    window.addEventListener('hashchange', openTargetDetails);
   </script>
 </Base>

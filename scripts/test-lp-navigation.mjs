@@ -22,10 +22,14 @@ let origin;
 async function checkFaq(page, width) {
   const faq = page.locator("#faq");
   assert.equal(await faq.locator("h2").count(), 1);
+  assert.equal(await faq.locator("details").count(), 7);
+  assert.equal(await faq.locator("summary").count(), 7);
   assert.equal(await faq.locator("h3").count(), 7);
-  const items = await faq.locator(":scope > div").evaluateAll((elements) =>
+  const items = await faq.locator("details").evaluateAll((elements) =>
     elements.map((element) => ({
       id: element.id,
+      open: element.open,
+      cursor: getComputedStyle(element.querySelector("summary")).cursor,
       question: element.querySelector("h3").textContent,
       answer: element.querySelector("p").textContent,
     })),
@@ -36,7 +40,12 @@ async function checkFaq(page, width) {
       (id) => `faq-${id}`,
     ),
   );
+  assert.deepEqual(
+    items.map((item) => item.open),
+    [true, false, false, false, false, false, false],
+  );
   for (const item of items) {
+    assert.equal(item.cursor, "pointer", `${item.id} summary should use the pointer cursor`);
     assert.ok(item.question.trim().length);
     assert.ok(item.answer.trim().length);
   }
@@ -60,13 +69,17 @@ async function checkFaq(page, width) {
       acceptedAnswer: { "@type": "Answer", text: item.answer },
     })),
   );
+  // Open the CLI FAQ item natively via <summary> (works even with JS disabled)
+  const cliFaq = faq.locator("#faq-cli");
+  await cliFaq.locator("summary").click();
+  assert.equal(await cliFaq.evaluate((element) => element.open), true);
   assert.equal(
-    await faq.locator("pre code").innerText(),
+    await cliFaq.locator("pre code").innerText(),
     "envarly --help\nenvarly list --scope user",
   );
   assert.equal(
-    await faq.locator("a").getAttribute("href"),
-    "https://github.com/iray-tno/envarly/blob/main/README.md#cli-usage",
+    await cliFaq.locator("a").getAttribute("href"),
+    "https://github.com/iray-tno/envarly/blob/main/README.md#cli",
   );
   const bounds = await faq.locator("h2,h3,p,pre,a").evaluateAll((elements) =>
     elements.map((element) => ({
@@ -77,6 +90,8 @@ async function checkFaq(page, width) {
   for (const bound of bounds) {
     assert.ok(bound.left >= 0 && bound.right <= width, `${width}px: FAQ outside viewport`);
   }
+  await cliFaq.locator("summary").click();
+  assert.equal(await cliFaq.evaluate((element) => element.open), false);
 }
 
 before(async () => {
@@ -159,7 +174,9 @@ for (const [index, locale] of locales.entries()) {
           const workflow = document.getElementById("workflow");
           const compare = document.getElementById("compare");
           const compareScroll = document.getElementById("compare-scroll");
+          const cli = document.getElementById("cli");
           const audience = document.getElementById("audience");
+          const cta = document.getElementById("cta");
           const stack = document.getElementById("stack");
           return {
             tag: section.tagName,
@@ -177,14 +194,18 @@ for (const [index, locale] of locales.entries()) {
               left: compareScroll.getBoundingClientRect().left,
               right: compareScroll.getBoundingClientRect().right,
             },
+            cliTabs: cli.querySelectorAll("button").length,
+            cliPanels: cli.querySelectorAll(".cli-panel").length,
+            cliDocsHref: cli.querySelector("#cli-docs-link")?.getAttribute("href"),
             audienceTag: audience.tagName,
             audienceHeadings: audience.querySelectorAll("h2").length,
             audienceParagraphs: audience.querySelectorAll("p").length,
+            ctaTag: cta.tagName,
             stackTag: stack.tagName,
             // Each technology is a chip: a link to its site, or plain text.
             stackItems: stack.querySelectorAll("a, span").length,
             hozoLink: stack.querySelector('a[href="https://iray-tno.github.io/hozo/"]')?.textContent,
-            bounds: [workflow, section, audience, stack].flatMap((element) =>
+            bounds: [workflow, section, cli, audience, cta, stack].flatMap((element) =>
               [...element.querySelectorAll("h2,h3,p,span,a")].map((node) => ({
                 text: node.textContent.trim(),
                 left: node.getBoundingClientRect().left,
@@ -209,9 +230,16 @@ for (const [index, locale] of locales.entries()) {
           content.compareScrollBox.left >= 0 && content.compareScrollBox.right <= width,
           `${width}px: comparison scroll container outside viewport`,
         );
+        assert.equal(content.cliTabs, 4);
+        assert.equal(content.cliPanels, 4);
+        assert.equal(
+          content.cliDocsHref,
+          "https://github.com/iray-tno/envarly/blob/main/README.md#cli",
+        );
         assert.equal(content.audienceTag, "SECTION");
         assert.equal(content.audienceHeadings, 1);
         assert.equal(content.audienceParagraphs, 2);
+        assert.equal(content.ctaTag, "SECTION");
         assert.equal(content.stackTag, "SECTION");
         assert.equal(content.stackItems, 6);
         assert.equal(content.hozoLink, "Hozo");
@@ -247,6 +275,11 @@ for (const [index, locale] of locales.entries()) {
             "dot-0",
             "dot-1",
             "dot-2",
+            "cli-tab-0",
+            "cli-tab-1",
+            "cli-tab-2",
+            "cli-tab-3",
+            "bottom-winget-copy",
           ],
         );
         for (const control of controlCursors) {
@@ -277,9 +310,18 @@ for (const [index, locale] of locales.entries()) {
           await page.locator("#hero-github").getAttribute("href"),
           "https://github.com/iray-tno/envarly",
         );
+        assert.equal(
+          await page.locator("#bottom-download").getAttribute("href"),
+          "https://github.com/iray-tno/envarly/releases/latest",
+        );
+        assert.equal(
+          await page.locator("#bottom-github").getAttribute("href"),
+          "https://github.com/iray-tno/envarly",
+        );
         assert.equal(await page.locator("header a").first().getAttribute("href"), path);
         assert.equal(await page.locator("header nav").count(), 1);
         assert.equal(await page.locator('header nav a[href="#features"]').isVisible(), width >= 1024);
+        assert.equal(await page.locator('header nav a[href="#cli"]').isVisible(), width >= 1024);
         assert.equal(await page.locator('header nav a[href="#faq"]').isVisible(), width >= 1024);
         assert.equal(await page.locator('header nav a[href="/envarly/storybook/"]').count(), 0);
         assert.equal(await page.locator('header nav a[href="/envarly/reports/"]').count(), 0);
@@ -323,7 +365,14 @@ for (const [index, locale] of locales.entries()) {
         );
       }
       await page.evaluate(() => {
-        for (const id of ["nav-github", "nav-download", "hero-github", "hero-download"]) {
+        for (const id of [
+          "nav-github",
+          "nav-download",
+          "hero-github",
+          "hero-download",
+          "bottom-github",
+          "bottom-download",
+        ]) {
           document.getElementById(id).addEventListener("click", (event) => event.preventDefault());
         }
       });
@@ -331,6 +380,8 @@ for (const [index, locale] of locales.entries()) {
       await page.locator("#nav-download").click();
       await page.locator("#hero-github").click();
       await page.locator("#hero-download").click();
+      await page.locator("#bottom-github").click();
+      await page.locator("#bottom-download").click();
       await page.evaluate(() => {
         Object.defineProperty(navigator, "clipboard", {
           configurable: true,
@@ -341,23 +392,28 @@ for (const [index, locale] of locales.entries()) {
           },
         });
       });
-      const copy = page.locator("#winget-copy");
-      const label = page.locator("#winget-copy-label");
-      const originalLabel = await label.innerText();
-      const originalWidth = await copy.evaluate((element) => element.getBoundingClientRect().width);
       await page.clock.install();
-      await copy.click();
-      assert.equal(
-        await page.evaluate(() => window.__copiedText),
-        "winget install Envarly.Envarly",
-      );
-      assert.equal(await label.innerText(), await copy.getAttribute("data-copied-label"));
-      assert.equal(
-        await copy.evaluate((element) => element.getBoundingClientRect().width),
-        originalWidth,
-      );
-      await page.clock.fastForward(1600);
-      assert.equal(await label.innerText(), originalLabel);
+      for (const [copyId, labelId] of [
+        ["#winget-copy", "#winget-copy-label"],
+        ["#bottom-winget-copy", "#bottom-winget-copy-label"],
+      ]) {
+        const copy = page.locator(copyId);
+        const label = page.locator(labelId);
+        const originalLabel = await label.innerText();
+        const originalWidth = await copy.evaluate((element) => element.getBoundingClientRect().width);
+        await copy.click();
+        assert.equal(
+          await page.evaluate(() => window.__copiedText),
+          "winget install Envarly.Envarly",
+        );
+        assert.equal(await label.innerText(), await copy.getAttribute("data-copied-label"));
+        assert.equal(
+          await copy.evaluate((element) => element.getBoundingClientRect().width),
+          originalWidth,
+        );
+        await page.clock.fastForward(1600);
+        assert.equal(await label.innerText(), originalLabel);
+      }
       const disabledCursors = await page.locator("button, select").evaluateAll((controls) =>
         controls.flatMap((control) => {
           const results = [];
@@ -381,6 +437,9 @@ for (const [index, locale] of locales.entries()) {
         ["event", "download_click"],
         ["event", "github_link_click"],
         ["event", "download_click"],
+        ["event", "github_link_click"],
+        ["event", "download_click"],
+        ["event", "winget_copy_click"],
         ["event", "winget_copy_click"],
       ]);
       const nextPath = `/envarly/${locales[(index + 1) % locales.length]}`;
@@ -429,6 +488,31 @@ test("LP carousel advances when the walkthrough ends", async () => {
   }
 });
 
+test("LP CLI tabs switch panels", async () => {
+  const page = await browser.newPage();
+  try {
+    await page.route(/googletagmanager|clarity\.ms|walkthrough\.mp4/, (route) => route.abort());
+    await page.goto(`${origin}/envarly/`);
+    assert.equal(await page.locator("#cli-panel-0").isVisible(), true);
+    assert.equal(await page.locator("#cli-panel-1").isVisible(), false);
+    assert.equal(await page.locator("#cli-tab-0").getAttribute("aria-pressed"), "true");
+    for (const [index, expectedCommand] of [
+      [1, "envarly shell-sync"],
+      [2, "envarly profile use"],
+      [3, "envarly doctor"],
+      [0, "envarly path clean"],
+    ]) {
+      await page.locator(`#cli-tab-${index}`).click();
+      assert.equal(await page.locator(`#cli-tab-${index}`).getAttribute("data-active"), "true");
+      assert.equal(await page.locator(`#cli-tab-${index}`).getAttribute("aria-pressed"), "true");
+      assert.equal(await page.locator(`#cli-panel-${index}`).isVisible(), true);
+      assert.ok((await page.locator(`#cli-panel-${index} pre code`).innerText()).includes(expectedCommand));
+    }
+  } finally {
+    await page.close();
+  }
+});
+
 for (const locale of locales) {
   test(`LP static HTML without JavaScript: ${locale || "en"}`, async () => {
     const page = await browser.newPage({ javaScriptEnabled: false });
@@ -445,6 +529,10 @@ for (const locale of locales) {
       assert.ok((await page.locator("#carousel-caption").innerText()).trim().length > 0);
       assert.ok((await page.locator("main > section p").first().innerText()).length);
       assert.ok((await page.locator("#hero-download").innerText()).length);
+      assert.ok((await page.locator("#bottom-download").innerText()).length);
+      assert.equal(await page.locator("#cli-tab-0").getAttribute("data-active"), "true");
+      assert.equal(await page.locator("#cli-panel-0").isVisible(), true);
+      assert.equal(await page.locator("#cli-panel-1").isVisible(), false);
       assert.ok((await page.locator("#features h3").first().innerText()).length);
       await checkFaq(page, 1280);
       const media = await page.locator("#carousel-track").evaluate((track) => {
