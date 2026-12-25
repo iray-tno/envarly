@@ -248,6 +248,27 @@ describe("ImportExportPanel — Import tab", () => {
     expect(sets).toHaveLength(3);
   });
 
+  it("Replace does not delete a variable whose name differs only in case", async () => {
+    vi.mocked(api.getRegistrySnapshot).mockResolvedValue({
+      user: { Java_Home: { value: "x", kind: "String" }, GONE: { value: "y", kind: "String" } },
+      system: { windir: { value: "z", kind: "String" } },
+      otherUser: null,
+    });
+    const onStage = vi.fn();
+    const user = userEvent.setup();
+    render(<ImportExportPanel onStage={onStage} />);
+    await user.click(screen.getByRole("radio", { name: /^import$/i }));
+    fireEvent.change(screen.getByPlaceholderText(/paste file contents/i), {
+      target: { value: "{}" },
+    });
+    await user.click(screen.getByRole("button", { name: /^parse$/i }));
+    await waitFor(() => screen.getByText("JAVA_HOME"));
+    await user.click(screen.getByRole("radio", { name: "Replace" }));
+    await user.click(screen.getByRole("button", { name: /stage/i }));
+    await waitFor(() => expect(onStage).toHaveBeenCalledTimes(1));
+    expect(onStage.mock.calls[0][1]).toEqual([{ name: "GONE", scope: "User" }]);
+  });
+
   it("Parse button disabled when textarea is empty", async () => {
     const user = userEvent.setup();
     render(<ImportExportPanel onStage={vi.fn()} />);

@@ -9,6 +9,7 @@
 
 use std::collections::HashMap;
 
+use crate::env_store::names_equal;
 use crate::model::{EnvChange, EnvSnapshot, EnvValue, EnvValueKind, VarScope};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -67,6 +68,17 @@ fn scope_map(snapshot: &EnvSnapshot, scope: VarScope) -> Option<&HashMap<String,
     }
 }
 
+/// The entry for `name`, whatever the case of its name. Changes must carry the
+/// registry's own spelling: setting `PATH` and then deleting "another" variable
+/// `Path` would delete the value just written.
+pub fn find_entry<'a>(
+    map: &'a HashMap<String, EnvValue>,
+    name: &str,
+) -> Option<(&'a String, &'a EnvValue)> {
+    map.get_key_value(name)
+        .or_else(|| map.iter().find(|(key, _)| names_equal(key, name)))
+}
+
 /// Diff `imported` against `current`, restricted to `scopes`. `current` is
 /// the live registry snapshot; `imported` is what was parsed from the file.
 pub fn diff_for_import(
@@ -87,12 +99,13 @@ pub fn diff_for_import(
 
         for (name, value) in &imported_map {
             let value_kind = resolve_kind(value);
-            let unchanged = current_map.get(name).is_some_and(|existing| {
+            let existing = find_entry(&current_map, name);
+            let unchanged = existing.is_some_and(|(_, existing)| {
                 existing.value == value.value && resolve_kind(existing) == value_kind
             });
             if !unchanged {
                 changes.push(EnvChange::Set {
-                    name: name.clone(),
+                    name: existing.map_or(name, |(stored, _)| stored).clone(),
                     value: value.value.clone(),
                     value_kind,
                     scope: scope.clone(),
@@ -102,7 +115,7 @@ pub fn diff_for_import(
 
         if strategy == ImportStrategy::Replace {
             for name in current_map.keys() {
-                if !imported_map.contains_key(name) {
+                if find_entry(&imported_map, name).is_none() {
                     changes.push(EnvChange::Delete {
                         name: name.clone(),
                         scope: scope.clone(),
@@ -134,7 +147,8 @@ pub fn diff_for_restore(
 
         let mut scope_changes = Vec::new();
         for (name, value) in target_map {
-            let existing = current_map.get(name);
+            let stored = find_entry(current_map, name);
+            let existing = stored.map(|(_, value)| value);
             let value_kind = value
                 .kind
                 .or_else(|| existing.map(resolve_kind))
@@ -143,7 +157,7 @@ pub fn diff_for_restore(
                 existing.is_some_and(|e| e.value == value.value && resolve_kind(e) == value_kind);
             if !unchanged {
                 scope_changes.push(EnvChange::Set {
-                    name: name.clone(),
+                    name: stored.map_or(name, |(stored, _)| stored).clone(),
                     value: value.value.clone(),
                     value_kind,
                     scope: scope.clone(),
@@ -151,7 +165,7 @@ pub fn diff_for_restore(
             }
         }
         for name in current_map.keys() {
-            if !target_map.contains_key(name) {
+            if find_entry(target_map, name).is_none() {
                 scope_changes.push(EnvChange::Delete {
                     name: name.clone(),
                     scope: scope.clone(),
@@ -438,6 +452,33 @@ mod tests {
         assert_eq!(result.user.len(), 1);
         assert!(result.user.contains_key("KEEP_ME"));
         assert!(!result.user.contains_key("REMOVE_ME"));
+    }
+
+    /// The registry has `Path`, the file or snapshot `PATH`: one variable.
+    #[test]
+    fn replace_and_restore_keep_a_variable_whose_name_differs_only_in_case() {
+        use crate::env_store::{apply_changes_with, read_snapshot_with, MemBackend};
+
+        let target = snap(&[("PATH", "new")], &[]);
+        let scopes = [VarScope::User];
+        let diffs: [fn(&EnvSnapshot, &EnvSnapshot, &[VarScope]) -> Vec<EnvChange>; 2] = [
+            |current, target, scopes| {
+                diff_for_import(current, target, scopes, ImportStrategy::Replace)
+            },
+            diff_for_restore,
+        ];
+        for diff in diffs {
+            let backend = MemBackend::new().with_user([("Path", "old"), ("OTHER", "x")]);
+            let current = read_snapshot_with(&backend).unwrap();
+            let changes = diff(&current, &target, &scopes);
+            apply_changes_with(&backend, &changes, |_, _, _, _| {}).unwrap();
+            let after = read_snapshot_with(&backend).unwrap().user;
+            assert_eq!(after.len(), 1, "{after:?}");
+            assert_eq!(after["Path"].value, "new");
+            // The same value under another case is no change at all.
+            let current = snap(&[("Path", "new")], &[]);
+            assert_eq!(diff(&current, &target, &scopes), vec![]);
+        }
     }
 
     // ── diff_for_restore ───────────────────────────────────────────────

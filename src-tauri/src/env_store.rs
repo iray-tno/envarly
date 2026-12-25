@@ -61,6 +61,23 @@ pub struct MemBackend {
     pub elevated: bool,
 }
 
+/// Like the registry, `MemBackend` finds a value whatever the case of its name,
+/// and overwriting one keeps the name it was created with.
+#[cfg(test)]
+fn mem_write(map: &mut HashMap<String, EnvValue>, name: &str, value: &EnvValue) {
+    let key = map.keys().find(|key| names_equal(key, name)).cloned();
+    map.insert(key.unwrap_or_else(|| name.to_string()), value.clone());
+}
+
+#[cfg(test)]
+fn mem_delete(map: &mut HashMap<String, EnvValue>, name: &str) -> Result<(), EnvarlyError> {
+    let key = map.keys().find(|key| names_equal(key, name)).cloned();
+    key.and_then(|key| map.remove(&key)).ok_or_else(|| {
+        EnvarlyError::Registry(std::io::Error::from(std::io::ErrorKind::NotFound))
+    })?;
+    Ok(())
+}
+
 #[cfg(test)]
 impl MemBackend {
     pub fn new() -> Self {
@@ -121,10 +138,7 @@ impl EnvBackend for MemBackend {
     }
 
     fn write_user(&self, name: &str, value: &EnvValue) -> Result<(), EnvarlyError> {
-        self.user
-            .lock()
-            .unwrap()
-            .insert(name.to_string(), value.clone());
+        mem_write(&mut self.user.lock().unwrap(), name, value);
         Ok(())
     }
 
@@ -134,18 +148,12 @@ impl EnvBackend for MemBackend {
                 std::io::ErrorKind::PermissionDenied,
             )));
         }
-        self.system
-            .lock()
-            .unwrap()
-            .insert(name.to_string(), value.clone());
+        mem_write(&mut self.system.lock().unwrap(), name, value);
         Ok(())
     }
 
     fn delete_user(&self, name: &str) -> Result<(), EnvarlyError> {
-        self.user.lock().unwrap().remove(name).ok_or_else(|| {
-            EnvarlyError::Registry(std::io::Error::from(std::io::ErrorKind::NotFound))
-        })?;
-        Ok(())
+        mem_delete(&mut self.user.lock().unwrap(), name)
     }
 
     fn delete_system(&self, name: &str) -> Result<(), EnvarlyError> {
@@ -154,10 +162,7 @@ impl EnvBackend for MemBackend {
                 std::io::ErrorKind::PermissionDenied,
             )));
         }
-        self.system.lock().unwrap().remove(name).ok_or_else(|| {
-            EnvarlyError::Registry(std::io::Error::from(std::io::ErrorKind::NotFound))
-        })?;
-        Ok(())
+        mem_delete(&mut self.system.lock().unwrap(), name)
     }
 
     fn is_elevated(&self) -> bool {
@@ -176,7 +181,7 @@ impl EnvBackend for MemBackend {
                 "no other-user account selected".into(),
             ));
         };
-        map.insert(name.to_string(), value.clone());
+        mem_write(map, name, value);
         Ok(())
     }
 
@@ -187,10 +192,7 @@ impl EnvBackend for MemBackend {
                 "no other-user account selected".into(),
             ));
         };
-        map.remove(name).ok_or_else(|| {
-            EnvarlyError::Registry(std::io::Error::from(std::io::ErrorKind::NotFound))
-        })?;
-        Ok(())
+        mem_delete(map, name)
     }
 }
 
@@ -501,7 +503,8 @@ struct RollbackEntry {
     expected: Option<EnvValue>,
 }
 
-fn names_equal(left: &str, right: &str) -> bool {
+/// Whether two names are the same variable: Windows ignores their case.
+pub(crate) fn names_equal(left: &str, right: &str) -> bool {
     #[cfg(windows)]
     {
         let left: Vec<u16> = left.encode_utf16().collect();

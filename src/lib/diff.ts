@@ -1,4 +1,5 @@
 import type { EnvSnapshot, EnvValueKind, SnapshotValue, VarScope } from "../types";
+import { nameKey, sameName } from "./varNames";
 
 export type DiffKind = "added" | "removed" | "changed";
 
@@ -37,16 +38,22 @@ function recordFor(snapshot: EnvSnapshot, scope: VarScope): Record<string, Snaps
 
 const SCOPES: readonly VarScope[] = ["User", "System", "OtherUser"];
 
-/** Compare two snapshots and return a sorted list of differences. */
+/**
+ * Compare two snapshots and return a sorted list of differences. Names that
+ * differ only in case are one variable, listed under its name in `current`.
+ */
 export function computeDiff(baseline: EnvSnapshot, current: EnvSnapshot): DiffEntry[] {
   const entries: DiffEntry[] = [];
 
   for (const scope of SCOPES) {
     const old = recordFor(baseline, scope);
     const cur = recordFor(current, scope);
+    const oldNames = new Map(Object.keys(old).map((name) => [nameKey(name), name]));
+    const curNames = new Set(Object.keys(cur).map(nameKey));
 
     for (const name of Object.keys(cur)) {
-      if (!(name in old)) {
+      const oldName = oldNames.get(nameKey(name));
+      if (oldName === undefined) {
         const value = snapshotValue(cur[name]);
         entries.push({
           kind: "added",
@@ -55,23 +62,8 @@ export function computeDiff(baseline: EnvSnapshot, current: EnvSnapshot): DiffEn
           value: value.value,
           valueKind: value.kind,
         });
-      }
-    }
-    for (const name of Object.keys(old)) {
-      if (!(name in cur)) {
-        const value = snapshotValue(old[name]);
-        entries.push({
-          kind: "removed",
-          name,
-          scope,
-          value: value.value,
-          valueKind: value.kind,
-        });
-      }
-    }
-    for (const name of Object.keys(old)) {
-      if (name in cur && !valuesEqual(old[name], cur[name])) {
-        const oldValue = snapshotValue(old[name]);
+      } else if (!valuesEqual(old[oldName], cur[name])) {
+        const oldValue = snapshotValue(old[oldName]);
         const newValue = snapshotValue(cur[name]);
         entries.push({
           kind: "changed",
@@ -81,6 +73,18 @@ export function computeDiff(baseline: EnvSnapshot, current: EnvSnapshot): DiffEn
           oldValueKind: oldValue.kind,
           newValue: newValue.value,
           newValueKind: newValue.kind,
+        });
+      }
+    }
+    for (const name of Object.keys(old)) {
+      if (!curNames.has(nameKey(name))) {
+        const value = snapshotValue(old[name]);
+        entries.push({
+          kind: "removed",
+          name,
+          scope,
+          value: value.value,
+          valueKind: value.kind,
         });
       }
     }
@@ -106,9 +110,7 @@ export function baselineAfterApply(
   applied: Array<{ name: string; scope: VarScope }>,
 ): EnvSnapshot {
   const written = computeDiff(baseline, current).filter((entry) =>
-    applied.some(
-      ({ name, scope }) => scope === entry.scope && name.toUpperCase() === entry.name.toUpperCase(),
-    ),
+    applied.some(({ name, scope }) => scope === entry.scope && sameName(name, entry.name)),
   );
   return { ...applyAccepted(baseline, written), otherUser: current.otherUser };
 }
@@ -132,11 +134,12 @@ export function applyAccepted(baseline: EnvSnapshot, accepted: DiffEntry[]): Env
   for (const entry of accepted) {
     const target = targetFor(entry.scope);
     if (!target) continue; // no other-user baseline bucket to merge into
+    for (const name of Object.keys(target)) {
+      if (sameName(name, entry.name)) delete target[name];
+    }
     if (entry.kind === "added") {
       target[entry.name] = { value: entry.value, kind: entry.valueKind };
-    } else if (entry.kind === "removed") {
-      delete target[entry.name];
-    } else {
+    } else if (entry.kind === "changed") {
       target[entry.name] = { value: entry.newValue, kind: entry.newValueKind };
     }
   }

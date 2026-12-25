@@ -5,6 +5,7 @@ import { api } from "../../api";
 import { useI18n } from "../../hooks/useI18n";
 import { validateEnvInput } from "../../lib/envValidation";
 import { resolveSecret } from "../../lib/secrets";
+import { nameKey } from "../../lib/varNames";
 import type { EnvValueKind, VarScope } from "../../types";
 import { Button, buttonClassName } from "../ui/Button";
 import { Icon } from "../ui/Icon";
@@ -112,15 +113,16 @@ export function ImportTab({ onStage, onStatus }: ImportTabProps) {
       if (strategy === "replace") {
         const affectedScopes = new Set(selected.map((v) => v.scope));
         const current = await api.getRegistrySnapshot();
-        const selectedKeys = new Set(selected.map((v) => `${v.scope}:${v.name}`));
+        const selectedKeys = new Set(selected.map((v) => `${v.scope}:${nameKey(v.name)}`));
         if (affectedScopes.has("User")) {
           for (const name of Object.keys(current.user)) {
-            if (!selectedKeys.has(`User:${name}`)) deletes.push({ name, scope: "User" });
+            if (!selectedKeys.has(`User:${nameKey(name)}`)) deletes.push({ name, scope: "User" });
           }
         }
         if (affectedScopes.has("System")) {
           for (const name of Object.keys(current.system)) {
-            if (!selectedKeys.has(`System:${name}`)) deletes.push({ name, scope: "System" });
+            if (!selectedKeys.has(`System:${nameKey(name)}`))
+              deletes.push({ name, scope: "System" });
           }
         }
       }

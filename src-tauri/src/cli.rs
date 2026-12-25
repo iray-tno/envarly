@@ -105,7 +105,7 @@ enum Command {
     /// Set a single environment variable. Dry-run by default — nothing is
     /// written unless --apply is passed.
     Set {
-        /// Variable name (matched case-sensitively against the registry, like `import`)
+        /// Variable name (case-insensitive)
         name: String,
         /// New value
         value: String,
@@ -121,7 +121,7 @@ enum Command {
     /// Delete a single environment variable. Dry-run by default — nothing is
     /// written unless --apply is passed.
     Delete {
-        /// Variable name (matched case-sensitively against the registry, like `import`)
+        /// Variable name (case-insensitive)
         name: String,
         #[arg(long, value_enum, default_value_t = WriteScopeArg::User)]
         scope: WriteScopeArg,
@@ -681,7 +681,10 @@ fn execute(command: Command) -> Result<(), crate::error::EnvarlyError> {
                 WriteScopeArg::System => VarScope::System,
             };
             let current = env_store::read_snapshot()?;
-            let existing = current_entry(&current, &write_scope, &name);
+            let stored = current_entry(&current, &write_scope, &name);
+            // Show and write the name as the registry has it.
+            let name = stored.map_or(name, |(stored, _)| stored.clone());
+            let existing = stored.map(|(_, value)| value);
             let value_kind = crate::import::resolve_set_kind(explicit_kind(kind), &value, existing);
 
             let unchanged = existing
@@ -730,20 +733,20 @@ fn execute(command: Command) -> Result<(), crate::error::EnvarlyError> {
                 WriteScopeArg::System => VarScope::System,
             };
             let current = env_store::read_snapshot()?;
-            if current_entry(&current, &write_scope, &name).is_none() {
+            let Some((name, _)) = current_entry(&current, &write_scope, &name) else {
                 eprintln!(
                     "Variable '{}' not found in {} scope",
                     name,
                     scope_tag(&write_scope)
                 );
                 std::process::exit(1);
-            }
+            };
 
             println!("  - {}  [{}]", name, scope_tag(&write_scope));
-            print_critical_warning(&write_scope, &name);
+            print_critical_warning(&write_scope, name);
 
             let changes = vec![EnvChange::Delete {
-                name,
+                name: name.clone(),
                 scope: write_scope,
             }];
             write_changes(&changes, apply)?;
@@ -1509,13 +1512,13 @@ fn current_entry<'a>(
     current: &'a EnvSnapshot,
     scope: &VarScope,
     name: &str,
-) -> Option<&'a crate::model::EnvValue> {
+) -> Option<(&'a String, &'a crate::model::EnvValue)> {
     let map = match scope {
         VarScope::User => &current.user,
         VarScope::System => &current.system,
         VarScope::OtherUser => return None,
     };
-    map.get(name)
+    crate::import::find_entry(map, name)
 }
 
 fn explicit_kind(kind: KindArg) -> Option<crate::model::EnvValueKind> {

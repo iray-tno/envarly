@@ -1,5 +1,6 @@
 import type { EnvVar, VarScope } from "../types";
 import { validateEnvInput } from "./envValidation";
+import { sameName } from "./varNames";
 
 /**
  * Rename, duplicate, copy and move: each stages a set of the source's value
@@ -17,8 +18,6 @@ export const changesName = (mode: TransferMode) => mode === "rename" || mode ===
 export function otherScope(scope: VarScope, personalScope: VarScope): VarScope {
   return scope === "System" ? personalScope : "System";
 }
-
-const sameName = (a: string, b: string) => a.toUpperCase() === b.toUpperCase();
 
 export type TransferProblem =
   /** Not a valid variable name. */
