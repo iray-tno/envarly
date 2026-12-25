@@ -316,3 +316,51 @@ describe("useStaged — rebaseStaged", () => {
     expect(result.current.staged.get("User:PATH")).not.toHaveProperty("conflicted");
   });
 });
+
+// Windows names are case-insensitive: "Path" and the registry's "PATH" are one variable.
+describe("useStaged — names that differ only in case", () => {
+  const pathValue = { value: "C:\\new", kind: "ExpandString" as const };
+
+  it("import overwrites the existing variable instead of adding a second one", () => {
+    const { result } = renderHook(() => useStaged(vars));
+    act(() =>
+      result.current.stageImport([
+        { name: "Path", scope: "User", value: "C:\\new", valueKind: "ExpandString" },
+        { name: "java_home", scope: "User", value: "C:\\jdk21", valueKind: "String" },
+      ]),
+    );
+    expect([...result.current.staged.values()]).toEqual([
+      expect.objectContaining({ kind: "set", name: "PATH", originalValue: "C:\\bin" }),
+    ]);
+    expect(result.current.effectiveVars).toHaveLength(vars.length);
+  });
+
+  it("restoring a snapshot sets the variable and does not delete it", () => {
+    const { result } = renderHook(() => useStaged(vars));
+    act(() =>
+      result.current.stageSnapshot({
+        user: { Path: pathValue, Java_Home: { value: "C:\\jdk21", kind: "String" } },
+        system: { windir: { value: "C:\\Windows", kind: "String" } },
+        otherUser: null,
+      }),
+    );
+    expect([...result.current.staged.values()]).toEqual([
+      expect.objectContaining({ kind: "set", name: "PATH", newValue: "C:\\new" }),
+    ]);
+  });
+
+  it("stageSet and a later import change the same staged variable", () => {
+    const { result } = renderHook(() => useStaged(vars));
+    act(() => result.current.stageSet("path", "User", "C:\\one"));
+    act(() => result.current.stageSet("NewVar", "User", "1"));
+    act(() =>
+      result.current.stageImport([
+        { name: "NEWVAR", scope: "User", value: "2", valueKind: "String" },
+      ]),
+    );
+    expect([...result.current.staged.values()].map((c) => [c.name, c.newValue])).toEqual([
+      ["PATH", "C:\\one"],
+      ["NewVar", "2"],
+    ]);
+  });
+});

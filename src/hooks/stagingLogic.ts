@@ -1,4 +1,5 @@
 import { inferEnvValueKind, resolveEnvValueKind } from "../lib/envValueKind";
+import { nameKey, sameName } from "../lib/varNames";
 import type {
   EnvConflict,
   EnvSnapshot,
@@ -45,6 +46,26 @@ export function stagedKey(name: string, scope: VarScope): StagedKey {
   return `${scope}:${name}`;
 }
 
+/**
+ * `name` as the registry spells it, or else as an earlier staged change does.
+ * Windows ignores case, so staging "PATH" next to an existing "Path" would
+ * write one variable twice, and deleting the "other" one would lose the value.
+ */
+function storedName(
+  registryByKey: RegistryByKey,
+  staged: StagedMap,
+  name: string,
+  scope: VarScope,
+): string {
+  if (registryByKey.has(stagedKey(name, scope))) return name;
+  for (const known of [registryByKey, staged]) {
+    for (const v of known.values()) {
+      if (v.scope === scope && sameName(v.name, name)) return v.name;
+    }
+  }
+  return name;
+}
+
 function inferListSeparator(name: string, value: string): ";" | "," | null {
   const upper = name.toUpperCase();
   if (upper === "PATH" || upper === "PATHEXT") return ";";
@@ -57,11 +78,12 @@ function inferListSeparator(name: string, value: string): ";" | "," | null {
 export function computeStageSet(
   registryByKey: RegistryByKey,
   prev: StagedMap,
-  name: string,
+  givenName: string,
   scope: VarScope,
   newValue: string,
   valueKindSelection: EnvValueKindSelection = "Auto",
 ): StagedMap {
+  const name = storedName(registryByKey, prev, givenName, scope);
   const k = stagedKey(name, scope);
   const registryValue = registryByKey.get(k);
   const original = registryValue?.value ?? null;
@@ -154,7 +176,8 @@ export function computeStageImport(
 ): StagedMap {
   const next = new Map(prev);
   for (const v of sets) {
-    const k = stagedKey(v.name, v.scope);
+    const name = storedName(registryByKey, next, v.name, v.scope);
+    const k = stagedKey(name, v.scope);
     const registryValue = registryByKey.get(k);
     const original = registryValue?.value ?? null;
     const originalValueKind = registryValue
@@ -166,7 +189,7 @@ export function computeStageImport(
     } else {
       next.set(k, {
         kind: "set",
-        name: v.name,
+        name,
         scope: v.scope,
         originalValue: original,
         originalValueKind,
@@ -202,9 +225,10 @@ export function computeStageSnapshot(
 ): StagedMap {
   const next = new Map(prev);
 
-  const stageValue = (name: string, scope: VarScope, value: SnapshotValue) => {
+  const stageValue = (givenName: string, scope: VarScope, value: SnapshotValue) => {
+    const name = storedName(registryByKey, next, givenName, scope);
     const k = stagedKey(name, scope);
-    const registryValue = registryByKey.get(stagedKey(name, scope));
+    const registryValue = registryByKey.get(k);
     const original = registryValue?.value ?? null;
     const originalValueKind = registryValue
       ? (registryValue.valueKind ?? inferEnvValueKind(registryValue.value))
@@ -215,7 +239,7 @@ export function computeStageSnapshot(
     if (original === snapshotValue.value && originalValueKind === newValueKind) {
       next.delete(k);
     } else {
-      next.set(stagedKey(name, scope), {
+      next.set(k, {
         kind: "set",
         name,
         scope,
@@ -237,10 +261,15 @@ export function computeStageSnapshot(
   }
 
   // Stage deletes for registry vars not present in the snapshot
+  const keysOf = (values: Record<string, SnapshotValue>) =>
+    new Set(Object.keys(values).map(nameKey));
+  const inSnap: Record<VarScope, Set<string>> = {
+    User: keysOf(snap.user),
+    System: keysOf(snap.system),
+    OtherUser: keysOf(snap.otherUser ?? {}),
+  };
   for (const v of registryVars) {
-    const inSnap =
-      v.scope === "User" ? snap.user : v.scope === "System" ? snap.system : (snap.otherUser ?? {});
-    if (!(v.name in inSnap)) {
+    if (!inSnap[v.scope].has(nameKey(v.name))) {
       const k = stagedKey(v.name, v.scope);
       next.set(k, {
         kind: "delete",

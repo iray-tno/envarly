@@ -222,3 +222,21 @@ describe("baselineAfterApply", () => {
     expect(computeDiff(baselineAfterApply(base, current, []), current)).toEqual([]);
   });
 });
+
+// A program may delete a variable and create it again in another case.
+describe("names that differ only in case", () => {
+  const before: EnvSnapshot = { user: { Path: value("A") }, system: {}, otherUser: null };
+
+  it("are one changed variable, under its current name", () => {
+    const after = { ...before, user: { PATH: value("B") } };
+    const diff = computeDiff(before, after);
+    expect(diff).toEqual([
+      expect.objectContaining({ kind: "changed", name: "PATH", oldValue: "A", newValue: "B" }),
+    ]);
+    expect(applyAccepted(before, diff).user).toEqual(after.user);
+  });
+
+  it("are no difference when the value is the same", () => {
+    expect(snapshotsEqual(before, { ...before, user: { PATH: value("A") } })).toBe(true);
+  });
+});

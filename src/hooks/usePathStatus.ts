@@ -1,8 +1,8 @@
 import { useCallback, useState } from "react";
 import { api } from "../api";
+import { sameName } from "../lib/varNames";
 import type { VarScope } from "../types";
 import type { StagedChange } from "./useStaged";
-import { stagedKey } from "./useStaged";
 
 interface UsePathStatusResult {
   userPathInEnv: boolean;
@@ -28,12 +28,12 @@ export function usePathStatus(
     () => localStorage.getItem("envarly.pathBannerDismissed") === "1",
   );
 
-  const userPathInEnv = actualUserPathInEnv || staged.has(stagedKey("Path", "User"));
-  const systemPathInEnv = actualSystemPathInEnv || staged.has(stagedKey("Path", "System"));
+  const pathStaged = (scope: VarScope) =>
+    [...staged.values()].some((c) => c.scope === scope && sameName(c.name, "Path"));
+  const userPathInEnv = actualUserPathInEnv || pathStaged("User");
+  const systemPathInEnv = actualSystemPathInEnv || pathStaged("System");
   const otherUserPathInEnv =
-    actualOtherUserPathInEnv === null
-      ? null
-      : actualOtherUserPathInEnv || staged.has(stagedKey("Path", "OtherUser"));
+    actualOtherUserPathInEnv === null ? null : actualOtherUserPathInEnv || pathStaged("OtherUser");
 
   const refreshPathStatus = useCallback(async () => {
     try {
