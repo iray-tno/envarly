@@ -1,6 +1,7 @@
 import type { RefObject } from "react";
 import { useCallback, useState } from "react";
 import { api } from "../api";
+import { setBaseline } from "../lib/baseline";
 import { baselineAfterApply } from "../lib/diff";
 import { validateEnvInput } from "../lib/envValidation";
 import type { ApplyProgressEvent, EnvConflict, EnvSnapshot, StagedEnvChange } from "../types";
@@ -97,9 +98,10 @@ export function useApplyStaged({
       clearStaged();
       try {
         const current = await api.getRegistrySnapshot();
-        baselineRef.current = baselineRef.current
-          ? baselineAfterApply(baselineRef.current, current, changes)
-          : current;
+        await setBaseline(
+          baselineRef,
+          baselineRef.current ? baselineAfterApply(baselineRef.current, current, changes) : current,
+        );
       } catch {}
       await refreshPathStatus();
       setDialog(null);

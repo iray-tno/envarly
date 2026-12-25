@@ -6,6 +6,8 @@ import { useAppInit } from "./useAppInit";
 vi.mock("../api", () => ({
   api: {
     getRegistrySnapshot: vi.fn(),
+    getLastSeen: vi.fn(),
+    saveLastSeen: vi.fn(),
     isElevated: vi.fn(),
   },
 }));
@@ -23,6 +25,9 @@ function makeParams(overrides: Partial<Parameters<typeof useAppInit>[0]> = {}) {
 
 describe("useAppInit", () => {
   beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(api.getLastSeen).mockResolvedValue(null);
+    vi.mocked(api.saveLastSeen).mockResolvedValue(undefined);
     vi.mocked(api.getRegistrySnapshot).mockResolvedValue({ user: {}, system: {} });
     vi.mocked(api.isElevated).mockResolvedValue(false);
   });
@@ -34,6 +39,36 @@ describe("useAppInit", () => {
     renderHook(() => useAppInit(params));
     await waitFor(() => expect(api.getRegistrySnapshot).toHaveBeenCalledTimes(1));
     expect(params.baselineRef.current).toEqual(snapshot);
+    expect(api.saveLastSeen).toHaveBeenCalledWith(snapshot);
+    expect(params.checkForExternalChanges).not.toHaveBeenCalled();
+  });
+
+  it("compares with the state an earlier run last saw", async () => {
+    const seen = { user: { FOO: { value: "old", kind: "String" as const } }, system: {} };
+    const createdAt = "2026-12-20T09:00:00Z";
+    vi.mocked(api.getLastSeen).mockResolvedValue({
+      version: 2,
+      id: "last-seen",
+      createdAt,
+      label: "",
+      snapshot: seen,
+    });
+    const params = makeParams();
+    renderHook(() => useAppInit(params));
+    await waitFor(() =>
+      expect(params.checkForExternalChanges).toHaveBeenCalledWith({ since: createdAt }),
+    );
+    expect(params.baselineRef.current).toEqual(seen);
+    // Nothing is acknowledged yet: closing the app now must show it again next time.
+    expect(api.saveLastSeen).not.toHaveBeenCalled();
+  });
+
+  it("starts from the current state when the last seen one cannot be read", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(api.getLastSeen).mockRejectedValue(new Error("broken file"));
+    const params = makeParams();
+    renderHook(() => useAppInit(params));
+    await waitFor(() => expect(params.baselineRef.current).toEqual({ user: {}, system: {} }));
   });
 
   it("calls isElevated and passes result to setElevated on mount", async () => {

@@ -48,6 +48,9 @@ export interface EnvarlyApi {
   listSnapshots: () => Promise<SnapshotMeta[]>;
   renameSnapshot: (id: string, label: string) => Promise<SnapshotMeta>;
   deleteSnapshot: (id: string) => Promise<void>;
+  /** The registry state the user last saw in an earlier run; `null` on the first. */
+  getLastSeen: () => Promise<SnapshotMeta | null>;
+  saveLastSeen: (snapshot: EnvSnapshot) => Promise<void>;
   validatePaths: (paths: string[]) => Promise<(boolean | null)[]>;
   /** Diagnoses `vars` in the backend. `pathExists` replaces the filesystem
    * check, keyed by trimmed PATH entry or TEMP value (demo mode only). */
@@ -119,6 +122,8 @@ const normalApi: EnvarlyApi = {
   listSnapshots: () => invoke<SnapshotMeta[]>("list_snapshots"),
   renameSnapshot: (id, label) => invoke<SnapshotMeta>("rename_snapshot", { id, label }),
   deleteSnapshot: (id) => invoke<void>("delete_snapshot", { id }),
+  getLastSeen: () => invoke<SnapshotMeta | null>("get_last_seen"),
+  saveLastSeen: (snapshot) => invoke<void>("save_last_seen", { snapshot }),
   validatePaths: (paths) => invoke<(boolean | null)[]>("validate_paths", { paths }),
   diagnoseEnvironment: (vars, unsupported, pathExists) =>
     invoke<EnvironmentDiagnostic[]>("diagnose_environment", {
@@ -211,6 +216,8 @@ export const api: EnvarlyApi = {
   listSnapshots: async () => (await getApi()).listSnapshots(),
   renameSnapshot: async (id, label) => (await getApi()).renameSnapshot(id, label),
   deleteSnapshot: async (id) => (await getApi()).deleteSnapshot(id),
+  getLastSeen: async () => (await getApi()).getLastSeen(),
+  saveLastSeen: async (snapshot) => (await getApi()).saveLastSeen(snapshot),
   validatePaths: async (paths) => (await getApi()).validatePaths(paths),
   diagnoseEnvironment: async (vars, unsupported, pathExists) =>
     (await getApi()).diagnoseEnvironment(vars, unsupported, pathExists),

@@ -1,6 +1,7 @@
 import type { RefObject } from "react";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
+import { setBaseline } from "../lib/baseline";
 import type { EnvSnapshot } from "../types";
 
 interface Params {
@@ -8,7 +9,7 @@ interface Params {
   setElevated: (v: boolean) => void;
   refreshPathStatus: () => Promise<void>;
   refresh: () => Promise<void>;
-  checkForExternalChanges: () => Promise<void>;
+  checkForExternalChanges: (options?: { since?: string }) => Promise<void>;
 }
 
 export function useAppInit({
@@ -24,8 +25,17 @@ export function useAppInit({
     // Each task is independent — run them concurrently so a stuck call doesn't
     // block the others, especially `refresh()` which populates the main view.
     void (async () => {
+      const lastSeen = await api.getLastSeen().catch((err) => {
+        console.error("Failed to read the last seen state", err);
+        return null;
+      });
+      if (lastSeen) {
+        baselineRef.current = lastSeen.snapshot;
+        await checkForExternalChanges({ since: lastSeen.createdAt });
+        return;
+      }
       try {
-        baselineRef.current = await api.getRegistrySnapshot();
+        await setBaseline(baselineRef, await api.getRegistrySnapshot());
       } catch {}
     })();
     void (async () => {
@@ -35,7 +45,7 @@ export function useAppInit({
     })();
     void refreshPathStatus();
     void refresh().finally(() => setInitializing(false));
-  }, [baselineRef, setElevated, refreshPathStatus, refresh]);
+  }, [baselineRef, setElevated, refreshPathStatus, refresh, checkForExternalChanges]);
 
   const handleRefresh = useCallback(async () => {
     await refresh();

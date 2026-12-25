@@ -27,11 +27,14 @@ pub struct SnapshotMeta {
     pub snapshot: EnvSnapshot,
 }
 
-fn snapshots_dir() -> Result<PathBuf, EnvarlyError> {
-    let dir = dirs_next::data_local_dir()
+fn data_dir() -> PathBuf {
+    dirs_next::data_local_dir()
         .unwrap_or_else(|| PathBuf::from("."))
         .join("Envarly")
-        .join("snapshots");
+}
+
+fn snapshots_dir() -> Result<PathBuf, EnvarlyError> {
+    let dir = data_dir().join("snapshots");
     fs::create_dir_all(&dir)
         .map_err(|e| EnvarlyError::Snapshot(format!("Cannot create snapshots dir: {e}")))?;
     Ok(dir)
@@ -58,6 +61,45 @@ fn read_snap(path: &Path) -> Result<SnapshotMeta, EnvarlyError> {
             Ok(legacy.into())
         }
     }
+}
+
+/// The state of the registry the user last saw in the app, kept between runs to
+/// show what changed while it was closed. It is stored like a snapshot, but
+/// outside the snapshots directory, so it is not listed as one.
+const LAST_SEEN_FILE: &str = "last-seen.snap";
+
+pub fn save_last_seen(snapshot: EnvSnapshot) -> Result<(), EnvarlyError> {
+    save_last_seen_to(snapshot, &data_dir())
+}
+
+fn save_last_seen_to(snapshot: EnvSnapshot, dir: &Path) -> Result<(), EnvarlyError> {
+    fs::create_dir_all(dir)
+        .map_err(|e| EnvarlyError::Snapshot(format!("Cannot create dir: {e}")))?;
+    let meta = SnapshotMeta {
+        version: SNAPSHOT_FORMAT_VERSION,
+        id: "last-seen".to_string(),
+        created_at: Utc::now().to_rfc3339(),
+        label: String::new(),
+        snapshot: EnvSnapshot {
+            // Another account is selected anew in every run.
+            other_user: None,
+            ..snapshot
+        },
+    };
+    write_snap(&dir.join(LAST_SEEN_FILE), &meta)
+}
+
+/// `None` on the first run.
+pub fn read_last_seen() -> Result<Option<SnapshotMeta>, EnvarlyError> {
+    read_last_seen_from(&data_dir())
+}
+
+fn read_last_seen_from(dir: &Path) -> Result<Option<SnapshotMeta>, EnvarlyError> {
+    let path = dir.join(LAST_SEEN_FILE);
+    if !path.exists() {
+        return Ok(None);
+    }
+    read_snap(&path).map(Some)
 }
 
 #[derive(Deserialize)]
@@ -274,6 +316,30 @@ mod tests {
                 .map(|value| value.value.as_str()),
             Some("hello")
         );
+    }
+
+    #[test]
+    fn last_seen_is_kept_between_runs_without_the_other_account() {
+        let dir = tempfile::tempdir().unwrap();
+        assert!(read_last_seen_from(dir.path()).unwrap().is_none());
+
+        let mut snapshot = make_snapshot();
+        snapshot.other_user = Some(HashMap::new());
+        save_last_seen_to(snapshot, dir.path()).unwrap();
+
+        let seen = read_last_seen_from(dir.path()).unwrap().unwrap();
+        assert_eq!(seen.snapshot, make_snapshot());
+        assert!(!seen.created_at.is_empty());
+    }
+
+    #[test]
+    fn unreadable_last_seen_is_an_error_and_can_be_replaced() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join(LAST_SEEN_FILE), b"broken").unwrap();
+        assert!(read_last_seen_from(dir.path()).is_err());
+
+        save_last_seen_to(make_snapshot(), dir.path()).unwrap();
+        assert!(read_last_seen_from(dir.path()).unwrap().is_some());
     }
 
     #[test]

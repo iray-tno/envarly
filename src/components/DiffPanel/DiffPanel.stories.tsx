@@ -121,3 +121,11 @@ export const Busy: Story = {
     busy: true,
   },
 };
+
+/** Shown at startup, for changes made while Envarly was closed. */
+export const SinceLastRun: Story = {
+  args: {
+    entries: [changedPath, removedEntry],
+    since: "2026-12-20T09:00:00Z",
+  },
+};

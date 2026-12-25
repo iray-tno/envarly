@@ -8,13 +8,15 @@ import { EntryRow } from "./EntryRow";
 
 interface Props {
   entries: DiffEntry[];
+  /** When Envarly last saw the registry, if that was in an earlier run. */
+  since?: string | null;
   onApply: (accepted: DiffEntry[], reverted: DiffEntry[]) => void;
   onDismiss: () => void;
   busy?: boolean;
   error?: string | null;
 }
 
-export function DiffPanel({ entries, onApply, onDismiss, busy, error }: Props) {
+export function DiffPanel({ entries, since, onApply, onDismiss, busy, error }: Props) {
   const { t } = useI18n();
   const [accepted, setAccepted] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(entries.map((e) => [`${e.scope}:${e.name}`, true])),
@@ -55,7 +57,11 @@ export function DiffPanel({ entries, onApply, onDismiss, busy, error }: Props) {
           </Heading>
           <IconButton aria-label="Close" icon="x" onClick={onDismiss} />
         </View>
-        <Paragraph className="text-xs text-muted mb-3">{t("diff.description")}</Paragraph>
+        <Paragraph className="text-xs text-muted mb-3">
+          {since
+            ? t("diff.description_since", { date: new Date(since).toLocaleString() })
+            : t("diff.description")}
+        </Paragraph>
 
         <View className="flex-row shrink flex gap-3 text-xs mb-3">
           {byKind.added.length > 0 && (

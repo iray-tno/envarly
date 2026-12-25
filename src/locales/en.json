@@ -214,6 +214,7 @@
   "diff": {
     "title": "External changes detected",
     "description": "The registry was modified outside Envarly. Check the changes you want to accept, uncheck to revert them.",
+    "description_since": "The registry was modified since Envarly last checked it ({{date}}). Check the changes you want to accept, uncheck to revert them.",
     "select_all": "Select all",
     "deselect_all": "Deselect all",
     "selected": "{{accepted}}/{{total}} selected",
