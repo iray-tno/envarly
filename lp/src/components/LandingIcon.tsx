@@ -101,6 +101,19 @@ export const landingIconShapes = {
   ],
   "chevron-left": [["path", { d: "M10 3.5 5.5 8 10 12.5" }]],
   "chevron-right": [["path", { d: "M6 3.5 10.5 8 6 12.5" }]],
+  pencil: [
+    [
+      "path",
+      { d: "m3 13 .8-3.2 6.9-6.9a1.2 1.2 0 0 1 1.7 0l.7.7a1.2 1.2 0 0 1 0 1.7l-6.9 6.9L3 13Z" },
+    ],
+    ["path", { d: "m9.8 3.8 2.4 2.4" }],
+  ],
+  check: [["path", { d: "m3.8 8.3 2.8 2.8 5.6-6.2" }]],
+  x: [
+    ["path", { d: "M4.5 4.5 11.5 11.5" }],
+    ["path", { d: "M11.5 4.5 4.5 11.5" }],
+  ],
+  minus: [["path", { d: "M3.8 8h8.4" }]],
 } as const satisfies Record<string, IconNode>;
 
 export type LandingIconName = keyof typeof landingIconShapes;
@@ -122,6 +135,7 @@ export type FeatureIconName =
   | "profile";
 
 export type TrustIconName = "shield-check" | "lock" | "code" | "windows";
+export type WorkflowIconName = "pencil" | "diff" | "refresh";
 
 interface LandingIconProps {
   name: LandingIconName;

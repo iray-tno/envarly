@@ -156,7 +156,10 @@ for (const [index, locale] of locales.entries()) {
           const grids = [...section.children].filter(
             (element) => getComputedStyle(element).display === "grid",
           );
-          const audience = section.nextElementSibling;
+          const workflow = document.getElementById("workflow");
+          const compare = document.getElementById("compare");
+          const compareScroll = document.getElementById("compare-scroll");
+          const audience = document.getElementById("audience");
           const stack = document.getElementById("stack");
           return {
             tag: section.tagName,
@@ -166,6 +169,14 @@ for (const [index, locale] of locales.entries()) {
             columns: grids.map(
               (grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length,
             ),
+            workflowSteps: workflow.querySelectorAll("h3").length,
+            workflowIcons: workflow.querySelectorAll("svg").length,
+            compareRows: compare.querySelectorAll("tbody tr").length,
+            compareHeaders: compare.querySelectorAll("thead th").length,
+            compareScrollBox: {
+              left: compareScroll.getBoundingClientRect().left,
+              right: compareScroll.getBoundingClientRect().right,
+            },
             audienceTag: audience.tagName,
             audienceHeadings: audience.querySelectorAll("h2").length,
             audienceParagraphs: audience.querySelectorAll("p").length,
@@ -173,7 +184,7 @@ for (const [index, locale] of locales.entries()) {
             // Each technology is a chip: a link to its site, or plain text.
             stackItems: stack.querySelectorAll("a, span").length,
             hozoLink: stack.querySelector('a[href="https://iray-tno.github.io/hozo/"]')?.textContent,
-            bounds: [section, audience, stack].flatMap((element) =>
+            bounds: [workflow, section, audience, stack].flatMap((element) =>
               [...element.querySelectorAll("h2,h3,p,span,a")].map((node) => ({
                 text: node.textContent.trim(),
                 left: node.getBoundingClientRect().left,
@@ -190,6 +201,14 @@ for (const [index, locale] of locales.entries()) {
           width >= 1024 ? 4 : width >= 640 ? 2 : 1,
           width >= 640 ? 2 : 1,
         ]);
+        assert.equal(content.workflowSteps, 3);
+        assert.equal(content.workflowIcons, 3);
+        assert.equal(content.compareHeaders, 3);
+        assert.equal(content.compareRows, 7);
+        assert.ok(
+          content.compareScrollBox.left >= 0 && content.compareScrollBox.right <= width,
+          `${width}px: comparison scroll container outside viewport`,
+        );
         assert.equal(content.audienceTag, "SECTION");
         assert.equal(content.audienceHeadings, 1);
         assert.equal(content.audienceParagraphs, 2);
