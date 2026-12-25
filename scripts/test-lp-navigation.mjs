@@ -22,10 +22,14 @@ let origin;
 async function checkFaq(page, width) {
   const faq = page.locator("#faq");
   assert.equal(await faq.locator("h2").count(), 1);
+  assert.equal(await faq.locator("details").count(), 7);
+  assert.equal(await faq.locator("summary").count(), 7);
   assert.equal(await faq.locator("h3").count(), 7);
-  const items = await faq.locator(":scope > div").evaluateAll((elements) =>
+  const items = await faq.locator("details").evaluateAll((elements) =>
     elements.map((element) => ({
       id: element.id,
+      open: element.open,
+      cursor: getComputedStyle(element.querySelector("summary")).cursor,
       question: element.querySelector("h3").textContent,
       answer: element.querySelector("p").textContent,
     })),
@@ -36,7 +40,12 @@ async function checkFaq(page, width) {
       (id) => `faq-${id}`,
     ),
   );
+  assert.deepEqual(
+    items.map((item) => item.open),
+    [true, false, false, false, false, false, false],
+  );
   for (const item of items) {
+    assert.equal(item.cursor, "pointer", `${item.id} summary should use the pointer cursor`);
     assert.ok(item.question.trim().length);
     assert.ok(item.answer.trim().length);
   }
@@ -60,13 +69,17 @@ async function checkFaq(page, width) {
       acceptedAnswer: { "@type": "Answer", text: item.answer },
     })),
   );
+  // Open the CLI FAQ item natively via <summary> (works even with JS disabled)
+  const cliFaq = faq.locator("#faq-cli");
+  await cliFaq.locator("summary").click();
+  assert.equal(await cliFaq.evaluate((element) => element.open), true);
   assert.equal(
-    await faq.locator("pre code").innerText(),
+    await cliFaq.locator("pre code").innerText(),
     "envarly --help\nenvarly list --scope user",
   );
   assert.equal(
-    await faq.locator("a").getAttribute("href"),
-    "https://github.com/iray-tno/envarly/blob/main/README.md#cli-usage",
+    await cliFaq.locator("a").getAttribute("href"),
+    "https://github.com/iray-tno/envarly/blob/main/README.md#cli",
   );
   const bounds = await faq.locator("h2,h3,p,pre,a").evaluateAll((elements) =>
     elements.map((element) => ({
@@ -77,6 +90,8 @@ async function checkFaq(page, width) {
   for (const bound of bounds) {
     assert.ok(bound.left >= 0 && bound.right <= width, `${width}px: FAQ outside viewport`);
   }
+  await cliFaq.locator("summary").click();
+  assert.equal(await cliFaq.evaluate((element) => element.open), false);
 }
 
 before(async () => {
