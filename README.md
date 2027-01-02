@@ -35,7 +35,7 @@ Or download the installer, MSI, or portable ZIP from [Releases](https://github.c
 - **Import / export** — `.json`, `.reg` and `.env`, plus PowerShell, DSC v2/v3, and Ansible exports.
 - **System and other accounts** — restart elevated to edit System variables, or another local account's variables.
 - **CLI** — read with `get`, `list`, `export`, `doctor`, `check`; change with dry-run-by-default `import`, `set`, `delete`, `path`, `snapshot restore`; refresh or inspect terminals with `shell-sync` and `process`. Text output masks secrets.
-- **6 languages** — English, 日本語, 简体中文, Русский, 한국어, Tiếng Việt, including descriptions of ~160 common variables.
+- **10 languages** — English, 日本語, 简体中文, 繁體中文, 한국어, Русский, Tiếng Việt, Español, Português (Brasil), हिन्दी, including descriptions of ~160 common variables.
 
 ## Privacy
 

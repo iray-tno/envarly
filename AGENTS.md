@@ -60,7 +60,7 @@ cd src-tauri && CARGO_BUILD_JOBS=1 cargo test -j1
 - **Single IPC boundary**: All frontend `invoke()` calls live in `src/api.ts` (and mock counterparts in `src/demo/createDemoApi.ts`). Do not call `invoke()` from components or hooks.
 - **No unconfirmed GUI registry writes**: GUI mutations must go through staging (`useStaged`) and only write via `commands/env.rs` (`apply_env_changes`) after explicit confirmation. CLI write commands (`import`, `set`, `delete`, etc.) must stay dry-run by default and write only with `--apply`.
 - **Keep Rust tests platform-independent**: New registry/OS logic belongs behind `EnvBackend` (or a similar trait) with in-memory test coverage so `cargo test` passes on Linux CI without touching a real registry.
-- **Keep all 6 locales in sync**: `src/locales/en.json` is the reference; add any new keys to `ja.json`, `zh-CN.json`, `ru.json`, `ko.json`, and `vi.json`.
+- **Keep all locales in sync**: `src/locales/en.json` is the reference; add any new keys to every other file in `src/locales/`. `src/lib/languages.test.ts` fails on missing or extra keys and on placeholder mismatches.
 - **Upstream Hozo bugs**: When a change hits a Hozo defect, missing prop, or CSS/behavior quirk, file an issue on `iray-tno/hozo` with a minimal repro and expected behavior. If you add a temporary workaround in Envarly, cite `iray-tno/hozo#<n>` in a comment so it can be removed on the next Hozo upgrade.
 
 ## Agent ownership

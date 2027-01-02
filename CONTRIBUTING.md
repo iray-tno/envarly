@@ -97,12 +97,12 @@ Artifact policy and installer checks are in [docs/distribution.md](docs/distribu
 
 ## Adding or updating translations
 
-Envarly uses `react-i18next`. Each language is one file, `src/locales/<lang>.json`, holding the UI strings and, under `env_desc`, the descriptions of common Windows environment variables. `en.json` is the reference; every key there should exist in the other files.
+Envarly uses `react-i18next`. Each language is one file, `src/locales/<lang>.json`, holding the UI strings and, under `env_desc`, the descriptions of common Windows environment variables. `en.json` is the reference; every key there must exist in the other files (`src/lib/languages.test.ts` checks this).
 
 When adding a new language:
 1. Add `src/locales/<lang>.json` with the same keys as `en.json`.
-2. Import it and add it to `SUPPORTED_LANGUAGES` and the resources in `src/i18n.ts`, and to the `Language` type in `src/hooks/useI18n.ts`.
-3. Add it to the language options in `src/components/AppHeader/AppHeader.tsx`.
+2. Add it to `LANGUAGES` in `src/lib/languages.ts`, which fills the language menu. If its code is more than a bare language (such as `pt-BR`), also map the browser locales in `matchLanguage`.
+3. Import it and add it to the resources in `src/i18n.ts`.
 
 ## Setting up branch protection
 

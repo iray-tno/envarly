@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
+import type { Language } from "../lib/languages";
 
-export type Language = "en" | "ja" | "zh-CN" | "ru" | "ko" | "vi";
+export type { Language };
 
 const STORAGE_KEY = "envarly-language";
 
