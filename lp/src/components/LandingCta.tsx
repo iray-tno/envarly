@@ -44,7 +44,7 @@ export default function LandingCta({ copy }: LandingCtaProps) {
           <Text className="text-muted">{install.label}</Text>
           <View
             nativeID="bottom-winget-pill"
-            className="flex flex-row items-center gap-1 max-w-full pl-3 pr-1 py-1 rounded-lg border border-border bg-bg/70 transition-colors"
+            className="flex flex-row items-center gap-1 max-w-full ps-3 pe-1 py-1 rounded-lg border border-border bg-bg/70 transition-colors"
           >
             <Code
               nativeID="bottom-winget-command"

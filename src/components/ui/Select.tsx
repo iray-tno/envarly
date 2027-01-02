@@ -60,7 +60,7 @@ export function Select<T extends string>({
             "focus:outline-none focus-visible:ring-1 focus-visible:ring-accent",
             "disabled:opacity-50 disabled:cursor-not-allowed",
             className,
-            compact ? "pl-1 pr-5" : "pl-2 pr-6",
+            compact ? "ps-1 pe-5" : "ps-2 pe-6",
           )}
         />
         {title && (
@@ -73,7 +73,7 @@ export function Select<T extends string>({
           size={12}
           className={cn(
             "pointer-events-none absolute top-1/2 -translate-y-1/2 text-dim",
-            compact ? "right-1" : "right-2",
+            compact ? "end-1" : "end-2",
             disabled && "opacity-50",
           )}
         />

@@ -13,7 +13,7 @@ export default function LandingInstall({ copy }: LandingInstallProps) {
       <Text className="text-muted">{copy.label}</Text>
       <View
         nativeID="winget-pill"
-        className="flex flex-row items-center gap-1 pl-3 pr-1 py-1 rounded-lg border border-border bg-surface transition-colors"
+        className="flex flex-row items-center gap-1 ps-3 pe-1 py-1 rounded-lg border border-border bg-surface transition-colors"
       >
         <Code nativeID="winget-command" className="font-mono text-xs text-text">
           {WINGET_COMMAND}

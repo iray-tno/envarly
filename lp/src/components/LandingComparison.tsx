@@ -32,24 +32,25 @@ export default function LandingComparison({ copy }: LandingComparisonProps) {
         nativeID="compare-scroll"
         className="block rounded-xl border border-border bg-surface/80 overflow-x-auto"
       >
-        <Table className="w-full min-w-[580px] text-left border-collapse">
+        {/* Each heading sets text-start itself: browsers centre a <th> that would inherit it. */}
+        <Table className="w-full min-w-[580px] border-collapse">
           <TableHeader>
             <TableRow className="border-b border-border bg-surface">
               <TableHead
                 scope="col"
-                className="px-4 sm:px-5 py-3.5 text-xs font-semibold text-muted uppercase tracking-wider w-[28%]"
+                className="px-4 sm:px-5 py-3.5 text-start text-xs font-semibold text-muted uppercase tracking-wider w-[28%]"
               >
                 {copy.columns.capability}
               </TableHead>
               <TableHead
                 scope="col"
-                className="px-4 sm:px-5 py-3.5 text-xs font-semibold text-muted uppercase tracking-wider w-[34%]"
+                className="px-4 sm:px-5 py-3.5 text-start text-xs font-semibold text-muted uppercase tracking-wider w-[34%]"
               >
                 {copy.columns.windows}
               </TableHead>
               <TableHead
                 scope="col"
-                className="px-4 sm:px-5 py-3.5 text-xs font-semibold text-accent uppercase tracking-wider bg-accent/8 w-[38%]"
+                className="px-4 sm:px-5 py-3.5 text-start text-xs font-semibold text-accent uppercase tracking-wider bg-accent/8 w-[38%]"
               >
                 {copy.columns.envarly}
               </TableHead>
@@ -60,7 +61,7 @@ export default function LandingComparison({ copy }: LandingComparisonProps) {
               <TableRow key={row.capability} className="border-b border-border/70 last:border-b-0">
                 <TableHead
                   scope="row"
-                  className="px-4 sm:px-5 py-3.5 text-xs sm:text-sm font-medium text-text align-top"
+                  className="px-4 sm:px-5 py-3.5 text-start text-xs sm:text-sm font-medium text-text align-top"
                 >
                   {row.capability}
                 </TableHead>

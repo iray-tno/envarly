@@ -107,7 +107,7 @@ export function VariableEditor({
         rows={Math.max(3, value.split("\n").length + 1)}
         spellCheck={false}
         disabled={readOnly}
-        className={showFolderPicker ? "pr-11" : undefined}
+        className={showFolderPicker ? "pe-11" : undefined}
       />
       {showFolderPicker && (
         <IconButton
@@ -115,7 +115,7 @@ export function VariableEditor({
           title={t("detail.browse_folder")}
           icon="folder"
           onClick={handleBrowseFolder}
-          className="absolute right-2 top-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
+          className="absolute end-2 top-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
         />
       )}
     </View>

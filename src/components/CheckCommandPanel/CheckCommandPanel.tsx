@@ -139,7 +139,7 @@ function HitRow({ hit, isActive }: { hit: CommandHit; isActive: boolean }) {
       <Text className="font-mono text-xs text-fg break-all">
         {hit.directory}\{hit.matchedFile}
       </Text>
-      <Text className="ml-auto flex items-center gap-2 shrink-0">
+      <Text className="ms-auto flex items-center gap-2 shrink-0">
         <Text className={isActive ? "text-xs text-success" : "text-xs text-warn"}>
           {isActive ? t("check_command.active") : t("check_command.shadowed")}
         </Text>

@@ -52,14 +52,14 @@ export default function LandingScreenshots({ copy }: LandingScreenshotsProps) {
           <Button
             nativeID="carousel-prev"
             accessibilityLabel={copy.prevLabel}
-            className="absolute left-2 top-1/2 -translate-y-1/2 flex flex-row items-center justify-center w-9 h-9 rounded-full bg-surface/85 border border-border text-text hover:border-accent/60 transition-colors backdrop-blur"
+            className="absolute start-2 top-1/2 -translate-y-1/2 flex flex-row items-center justify-center w-9 h-9 rounded-full bg-surface/85 border border-border text-text hover:border-accent/60 transition-colors backdrop-blur"
           >
             <LandingIcon name="chevron-left" size={16} />
           </Button>
           <Button
             nativeID="carousel-next"
             accessibilityLabel={copy.nextLabel}
-            className="absolute right-2 top-1/2 -translate-y-1/2 flex flex-row items-center justify-center w-9 h-9 rounded-full bg-surface/85 border border-border text-text hover:border-accent/60 transition-colors backdrop-blur"
+            className="absolute end-2 top-1/2 -translate-y-1/2 flex flex-row items-center justify-center w-9 h-9 rounded-full bg-surface/85 border border-border text-text hover:border-accent/60 transition-colors backdrop-blur"
           >
             <LandingIcon name="chevron-right" size={16} />
           </Button>

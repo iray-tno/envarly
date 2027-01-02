@@ -201,7 +201,7 @@ export function Sidebar({
     <Aside
       nativeID={asideId}
       style={{ width }}
-      className="relative shrink-0 flex flex-col bg-panel border-r border-rim overflow-hidden"
+      className="relative shrink-0 flex flex-col bg-panel border-e border-rim overflow-hidden"
     >
       <View className="block shrink px-3 pt-3 pb-2">
         <TextInput
@@ -255,8 +255,8 @@ export function Sidebar({
         />
       </View>
 
-      {/* mr-2 keeps the scrollbar clear of the resize handle's hit area at the right edge */}
-      <View className="block flex-1 overflow-y-auto py-1 mr-2">
+      {/* me-2 keeps the scrollbar clear of the resize handle's hit area at the right edge */}
+      <View className="block flex-1 overflow-y-auto py-1 me-2">
         {loading && (
           <Paragraph className="text-center text-dim text-sm py-8">
             {t("sidebar.loading")}
@@ -300,7 +300,7 @@ export function Sidebar({
       <View className="block px-3 py-2 border-t border-rim shrink-0">
         <ButtonHost
           onClick={onCreateNew}
-          className="w-full inline-flex items-center gap-1 text-left text-xs text-dim hover:text-muted px-2 py-2 rounded hover:bg-hover transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="w-full inline-flex items-center gap-1 text-start text-xs text-dim hover:text-muted px-2 py-2 rounded hover:bg-hover transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <Icon name="plus" size={12} />
           {t("sidebar.new_var")}

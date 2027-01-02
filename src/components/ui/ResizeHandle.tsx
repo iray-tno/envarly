@@ -63,7 +63,7 @@ export function ResizeHandle({
           // the host panels use `overflow-hidden` for their scrollable content, which silently
           // excludes any part of an absolutely-positioned child that pokes outside the box from
           // hit-testing, even though it still paints there.
-          edge === "left" ? "left-0" : "right-0",
+          edge === "left" ? "start-0" : "end-0",
           // The visible 1px line, centred in the 8px handle.
           "before:absolute before:inset-y-0 before:inset-x-0 before:mx-auto before:w-px before:bg-transparent before:transition-colors",
           "hover:before:bg-accent/60 focus-visible:before:bg-accent/60",

@@ -45,8 +45,8 @@ export function DiagnosticsPanel({
             attention: attentionCount,
           })}
         </Text>
-        <Text className="ml-auto text-dim group-open:hidden">{t("diagnostics.show")}</Text>
-        <Text className="ml-auto text-dim hidden group-open:inline">{t("diagnostics.hide")}</Text>
+        <Text className="ms-auto text-dim group-open:hidden">{t("diagnostics.show")}</Text>
+        <Text className="ms-auto text-dim hidden group-open:inline">{t("diagnostics.hide")}</Text>
       </Summary>
 
       <View className="block max-h-64 overflow-y-auto border-t border-warn/20">
@@ -75,12 +75,12 @@ export function DiagnosticsPanel({
           return (
             <View
               key={diagnostic.id}
-              className="flex flex-row items-center gap-3 pr-4 border-b border-rim-subtle last:border-0"
+              className="flex flex-row items-center gap-3 pe-4 border-b border-rim-subtle last:border-0"
             >
               {selectable ? (
                 <ButtonHost
                   onClick={() => onSelect(diagnostic)}
-                  className="flex min-w-0 flex-1 flex-row items-start gap-3 px-4 py-2 text-left hover:bg-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+                  className="flex min-w-0 flex-1 flex-row items-start gap-3 px-4 py-2 text-start hover:bg-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
                 >
                   {content}
                 </ButtonHost>

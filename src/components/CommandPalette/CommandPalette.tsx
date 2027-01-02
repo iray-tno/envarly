@@ -63,7 +63,7 @@ export function CommandPalette({ open, onOpenChange, commands, portal }: Props) 
         groupHeadingClassName="px-4 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wide text-dim"
         itemClassName="flex cursor-pointer flex-row items-center gap-2 px-4 py-1.5 text-sm text-muted aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
         activeItemClassName="bg-hover text-fg"
-        shortcutClassName="ml-auto text-xs text-dim"
+        shortcutClassName="ms-auto text-xs text-dim"
         emptyClassName="px-4 py-6 text-center text-sm text-dim"
       />
     </PaletteMessages>

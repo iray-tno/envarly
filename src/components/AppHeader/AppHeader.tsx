@@ -151,7 +151,7 @@ export function AppHeader({
         </View>
 
         <View
-          className="ml-auto flex flex-row shrink items-center gap-2"
+          className="ms-auto flex flex-row shrink items-center gap-2"
           style={{ WebkitAppRegion: "no-drag" } as React.CSSProperties}
         >
           {!minimal && (
@@ -254,7 +254,7 @@ export function AppHeader({
                 {minimal && updateInfo && (
                   <HozoButton
                     onPress={() => openUrl(updateInfo.url)}
-                    className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm text-accent hover:bg-hover"
+                    className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-start text-sm text-accent hover:bg-hover"
                   >
                     <Icon name="info" size={14} />
                     {t("header.update_available", { version: updateInfo.version })}
@@ -263,10 +263,10 @@ export function AppHeader({
                 {minimal && (
                   <HozoButton
                     onPress={onOpenPalette}
-                    className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg"
+                    className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-start text-sm text-muted hover:bg-hover hover:text-fg"
                   >
                     {t("palette.open")}
-                    <Text className="ml-auto font-mono text-xs text-dim">Ctrl+K</Text>
+                    <Text className="ms-auto font-mono text-xs text-dim">Ctrl+K</Text>
                   </HozoButton>
                 )}
                 {selectableAccounts.length > 0 && (
@@ -288,7 +288,7 @@ export function AppHeader({
                   <HozoButton
                     key={label}
                     onPress={run}
-                    className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg"
+                    className="flex w-full items-center rounded px-2 py-1.5 text-start text-sm text-muted hover:bg-hover hover:text-fg"
                   >
                     {t(label)}
                   </HozoButton>
@@ -311,14 +311,14 @@ export function AppHeader({
                 </View>
                 <HozoButton
                   onPress={() => openUrl("https://github.com/iray-tno/envarly")}
-                  className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg"
+                  className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-start text-sm text-muted hover:bg-hover hover:text-fg"
                 >
                   <Icon name="external-link" size={14} />
                   GitHub
                 </HozoButton>
                 <HozoButton
                   onPress={onLicenses}
-                  className="flex w-full items-center rounded px-2 py-1.5 text-left text-sm text-muted hover:bg-hover hover:text-fg"
+                  className="flex w-full items-center rounded px-2 py-1.5 text-start text-sm text-muted hover:bg-hover hover:text-fg"
                 >
                   {t("header.licenses")}
                 </HozoButton>
@@ -358,7 +358,7 @@ export function AppHeader({
 // A number is the count of priority actions that fit alongside the overflow menu.
 type HeaderLevel = "full" | number | "minimal";
 
-const MEASURE_ROW = "absolute left-0 top-0 flex h-full w-max flex-row items-center gap-2 px-5";
+const MEASURE_ROW = "absolute start-0 top-0 flex h-full w-max flex-row items-center gap-2 px-5";
 
 function useHeaderLayout() {
   const boxRef = useRef<HTMLDivElement>(null);
