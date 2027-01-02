@@ -162,7 +162,7 @@ export function Sidebar({
 
   const scopeOptions = scopeTabs.map((s) => ({
     value: s,
-    label: s === "OtherUser" ? (personalScopeLabel ?? s) : s,
+    label: s === "All" ? t("common.all") : s === "OtherUser" ? (personalScopeLabel ?? s) : s,
     count: s === "All" ? vars.length : countFor(s),
   }));
   const sortOptions = [
@@ -205,7 +205,7 @@ export function Sidebar({
     >
       <View className="block shrink px-3 pt-3 pb-2">
         <TextInput
-          label="Search"
+          label={t("sidebar.search_label")}
           labelHidden
           type="text"
           placeholder={t("sidebar.search_placeholder")}
@@ -217,7 +217,7 @@ export function Sidebar({
 
       <View className="block shrink px-3 pb-2">
         <SegmentedControl
-          aria-label="Filter by scope"
+          aria-label={t("sidebar.scope_filter_label")}
           options={scopeOptions}
           value={scopeFilter}
           onChange={setScopeFilter}
@@ -246,7 +246,7 @@ export function Sidebar({
           <Text />
         )}
         <Select
-          aria-label="Sort order"
+          aria-label={t("sidebar.sort_label")}
           value={sortBy}
           onValueChange={setSortBy}
           options={sortOptions}
@@ -266,7 +266,7 @@ export function Sidebar({
           <Paragraph className="text-center text-dim text-sm py-8">{t("sidebar.empty")}</Paragraph>
         )}
         {sorted.length > 0 && (
-          <List aria-label="Environment variables" className="block shrink">
+          <List aria-label={t("sidebar.list_label")} className="block shrink">
             {sorted.map((v) => {
               const key = stagedKey(v.name, v.scope);
               const isSelected = selected?.name === v.name && selected?.scope === v.scope;

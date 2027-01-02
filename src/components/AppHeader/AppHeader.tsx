@@ -213,7 +213,7 @@ export function AppHeader({
               <View className="flex-row shrink flex items-center gap-1 text-xs text-dim">
                 <Icon name="globe" size={14} className="text-dim" />
                 <Select
-                  aria-label="Language"
+                  aria-label={t("header.language")}
                   value={language}
                   onValueChange={setLanguage}
                   options={LANGUAGES}
@@ -231,7 +231,7 @@ export function AppHeader({
                 icon="external-link"
                 iconPosition="right"
                 onClick={() => openUrl("https://github.com/iray-tno/envarly")}
-                title="View on GitHub"
+                title={t("header.view_on_github")}
               >
                 GitHub
               </Button>
@@ -296,7 +296,7 @@ export function AppHeader({
                 <View className="flex-row shrink flex items-center gap-2 px-2 py-1.5">
                   <Icon name="globe" size={14} className="text-dim shrink-0" />
                   <Select
-                    aria-label="Language"
+                    aria-label={t("header.language")}
                     value={language}
                     onValueChange={setLanguage}
                     options={LANGUAGES}

@@ -11,16 +11,15 @@ import {
   type AnyFormat,
   type ExportScope,
   type FlatVar,
-  formatDescriptions,
   formatExt,
   formatOptions,
-  scopeOptions,
+  type OnStatus,
   varKey,
 } from "./types";
 import { SecretBanner, VarTable } from "./VarTable";
 
 interface ExportTabProps {
-  onStatus: (msg: string | null) => void;
+  onStatus: OnStatus;
 }
 
 export function ExportTab({ onStatus }: ExportTabProps) {
@@ -51,7 +50,7 @@ export function ExportTab({ onStatus }: ExportTabProps) {
         setAllVars(flat);
         setChecked(Object.fromEntries(flat.map((v) => [varKey(v), true])));
       })
-      .catch(() => onStatus(t("export.failed_load")))
+      .catch(() => onStatus(t("export.failed_load"), true))
       .finally(() => setLoadingVars(false));
   }, [scope, allVars, onStatus, t]);
 
@@ -85,9 +84,9 @@ export function ExportTab({ onStatus }: ExportTabProps) {
       } else {
         savedPath = await api.exportVars(scope, format);
       }
-      onStatus(savedPath ? `Saved to ${savedPath}` : null);
+      onStatus(savedPath ? t("export.saved", { path: savedPath }) : null);
     } catch (e) {
-      onStatus(t("export.failed", { error: e }));
+      onStatus(t("export.failed", { error: e }), true);
     } finally {
       setBusy(false);
     }
@@ -139,6 +138,12 @@ export function ExportTab({ onStatus }: ExportTabProps) {
 
   const canExport = scope !== "Custom" || selectedCustomVars.length > 0;
   const ext = formatExt[format];
+  const scopeOptions: { value: ExportScope; label: string }[] = [
+    { value: "All", label: t("common.all") },
+    { value: "User", label: "User" },
+    { value: "System", label: "System" },
+    { value: "Custom", label: t("export.custom_scope") },
+  ];
 
   return (
     <View className="shrink flex flex-col gap-5">
@@ -147,7 +152,7 @@ export function ExportTab({ onStatus }: ExportTabProps) {
           {t("export.scope_label")}
         </Text>
         <SegmentedControl
-          aria-label="Export scope"
+          aria-label={t("export.scope_label")}
           options={scopeOptions}
           value={scope}
           onChange={handleScopeChange}
@@ -159,13 +164,13 @@ export function ExportTab({ onStatus }: ExportTabProps) {
           {t("export.format_label")}
         </Text>
         <SegmentedControl
-          aria-label="Export format"
+          aria-label={t("export.format_label")}
           options={formatOptions}
           value={format}
           onChange={setFormat}
           className="flex-wrap"
         />
-        <Paragraph className="text-xs text-dim">{formatDescriptions[format]}</Paragraph>
+        <Paragraph className="text-xs text-dim">{t(`export.about_${format}`)}</Paragraph>
       </View>
 
       {scope === "Custom" && (
@@ -210,7 +215,7 @@ export function ExportTab({ onStatus }: ExportTabProps) {
               ? t("export.exporting")
               : scope === "Custom"
                 ? t("export.custom_btn", { count: selectedCustomVars.length, ext })
-                : t("export.scope_btn", { scope, ext })}
+                : t("export.scope_btn", { scope: scope === "All" ? t("common.all") : scope, ext })}
         </Button>
       )}
     </View>

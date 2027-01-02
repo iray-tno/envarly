@@ -67,7 +67,9 @@
     "light_mode": "ライトモードに切り替え",
     "dark_mode": "ダークモードに切り替え",
     "effective_env": "実効環境",
-    "process_inspector": "プロセス"
+    "process_inspector": "プロセス",
+    "language": "言語",
+    "view_on_github": "GitHub で見る"
   },
   "path_editor": {
     "whitespace": "前後に空白がある項目があります。検索に失敗することがあるため、空白を削除してください",
@@ -128,7 +130,8 @@
     "meta_overrides": "上書き先",
     "meta_overridden_by": "上書き元",
     "override_hidden_value": "隠れている値: {{value}}",
-    "override_not_used": "新しく起動するプロセスでは使われません"
+    "override_not_used": "新しく起動するプロセスでは使われません",
+    "add_to_path_title": "この PATH 変数への Envarly インストール先の追加をステージ"
   },
   "account_picker": {
     "aria_label": "アカウント",
@@ -148,7 +151,13 @@
     "new_var": "新しい変数",
     "resize": "サイドバーの幅を変更",
     "overrides": "{{scope}} の変数を上書きしています",
-    "overridden": "{{scope}} の変数に上書きされています"
+    "overridden": "{{scope}} の変数に上書きされています",
+    "search_label": "検索",
+    "scope_filter_label": "スコープで絞り込み",
+    "sort_label": "並び順",
+    "list_label": "環境変数",
+    "copy_value": "値をコピー",
+    "copy_value_of": "{{name}} の値をコピー"
   },
   "new_var": {
     "name": "名前",
@@ -160,7 +169,8 @@
     "exists": "{{name}} はすでに {{scope}} スコープに存在します",
     "cancel": "キャンセル",
     "stage": "新しい変数をステージ",
-    "system_admin": "System (管理者)"
+    "system_admin": "System (管理者)",
+    "scope_label": "変数のスコープ"
   },
   "value_kind": {
     "auto": "自動判定",
@@ -218,7 +228,10 @@
     "selected": "{{accepted}}/{{total}} 件選択中",
     "dismiss": "閉じる",
     "apply": "適用 ({{accepted}} 件受入、{{reverted}} 件差戻)",
-    "applying": "適用中…"
+    "applying": "適用中…",
+    "kind_added": "追加",
+    "kind_removed": "削除",
+    "kind_changed": "変更"
   },
   "import": {
     "legacy_types": "このインポートにはレジストリ型がありません。既存変数は現在の型を維持し、新規変数は自動判定します。",
@@ -243,7 +256,13 @@
     "result_other": "{{count}} 件の変数をステージしました{{extra}}。コミットするには「ステージを適用」を使用してください。",
     "result_extra_one": " (削除 {{count}} 件を含む)",
     "result_extra_other": " (削除 {{count}} 件を含む)",
-    "dotenv_scope": "取り込み先"
+    "dotenv_scope": "取り込み先",
+    "parse_failed": "解析に失敗: {{error}}",
+    "stage_failed": "ステージに失敗: {{error}}",
+    "format_label": "インポート形式",
+    "contents_label": "ファイルの内容",
+    "merge": "マージ",
+    "replace": "置き換え"
   },
   "export": {
     "scope_label": "スコープ",
@@ -257,7 +276,17 @@
     "export_anyway": "エクスポートする",
     "cancel": "キャンセル",
     "failed": "エクスポートに失敗: {{error}}",
-    "failed_load": "変数の読み込みに失敗しました。"
+    "failed_load": "変数の読み込みに失敗しました。",
+    "mode_label": "インポートまたはエクスポート",
+    "custom_scope": "個別に選択…",
+    "saved": "保存しました: {{path}}",
+    "about_json": "Envarly JSON — Envarly に再インポートできます。",
+    "about_reg": "Windows レジストリエディター形式 — ダブルクリックでレジストリに直接結合できます。",
+    "about_dotenv": ".env (KEY=VALUE) — dotenv や Docker Compose などのツール向け。スコープとレジストリの型は含まれず、.env で使えない名前は省かれます。",
+    "about_ps1": "PowerShell スクリプト — SetEnvironmentVariable の呼び出し。",
+    "about_dsc_v2": "PowerShell DSC v2 — PSDscResources を使う Configuration ブロック。",
+    "about_dsc_v3": "DSC v3 YAML — Microsoft のクロスプラットフォーム DSC 形式。",
+    "about_ansible": "Ansible プレイブック — win_environment タスク。"
   },
   "var_table": {
     "count_one": "{{count}} 件の変数",
@@ -306,7 +335,10 @@
     "clean_duplicates": "重複を整理",
     "confirm_clean_other": "次の {{count}} 件を削除しますか？同じ内容のものは 1 件ずつ残します。",
     "cleaned_other": "重複したスナップショットを {{count}} 件削除しました。",
-    "error_clean": "重複の削除エラー: {{error}}"
+    "error_clean": "重複の削除エラー: {{error}}",
+    "close_panel": "スナップショットを閉じる",
+    "differences": "スナップショットの差分",
+    "new_label": "新しいスナップショットのラベル"
   },
   "snapshot_preview": {
     "title": "スナップショットのプレビュー",
@@ -606,7 +638,9 @@
   },
   "value_diff": {
     "unchanged_entries_one": "変更のない {{count}} エントリ",
-    "unchanged_entries_other": "変更のない {{count}} エントリ"
+    "unchanged_entries_other": "変更のない {{count}} エントリ",
+    "show": "表示",
+    "hide": "隠す"
   },
   "palette": {
     "open": "コマンドパレット (Ctrl+K)",
@@ -624,5 +658,54 @@
     "switch_account": "{{name}} に切り替え",
     "var_staged": "{{name}}（ステージ済み）",
     "var_staged_delete": "{{name}}（削除をステージ済み）"
+  },
+  "common": {
+    "all": "すべて",
+    "close": "閉じる"
+  },
+  "list_editor": {
+    "add": "追加",
+    "add_entry": "エントリを追加…",
+    "add_path": "新しいパスを追加…",
+    "new_entry": "新しいエントリ",
+    "list": "リストのエントリ",
+    "empty": "エントリはありません",
+    "entry": "エントリ: {{entry}}",
+    "reorder": "{{entry}} を並べ替え",
+    "reorder_hint": "Alt+↑/↓ で並べ替え",
+    "expands_to": "展開後: {{value}}",
+    "open": "エクスプローラーで開く",
+    "open_entry": "{{entry}} をエクスプローラーで開く",
+    "browse": "フォルダーを選択",
+    "browse_entry": "{{entry}} のフォルダーを選択",
+    "browse_new": "追加するフォルダーを選択",
+    "remove": "削除",
+    "remove_entry": "{{entry}} を削除",
+    "duplicates_one": "重複するエントリが {{count}} 件",
+    "duplicates_other": "重複するエントリが {{count}} 件"
+  },
+  "licenses": {
+    "third_party": "サードパーティ ({{count}})",
+    "version": "バージョン {{version}}",
+    "filter": "名前またはライセンスで絞り込み",
+    "no_match": "「{{query}}」に一致するパッケージはありません",
+    "col_package": "パッケージ",
+    "col_version": "バージョン",
+    "col_license": "ライセンス",
+    "col_repository": "リポジトリ"
+  },
+  "hozo": {
+    "sortable": {
+      "roleDescription": "並べ替え可能",
+      "instructions": "Space または Enter で持ち上げ、矢印キーで移動、Space または Enter で置きます。Escape で取り消します。",
+      "lifted": "{{label}} を持ち上げました。{{count}} 件中 {{position}} 番目",
+      "moved": "{{label}} を {{count}} 件中 {{position}} 番目に移動しました",
+      "dropped": "{{label}} を {{count}} 件中 {{position}} 番目に置きました",
+      "cancelled": "{{label}} を {{count}} 件中 {{position}} 番目に戻しました"
+    },
+    "fileDropzone": {
+      "selectedOne": "{{name}} を選択しました ({{size}})",
+      "tooMany": "{{name}} は追加されませんでした: 一度に選べるのは {{max}} 件です"
+    }
   }
 }

@@ -1,5 +1,6 @@
 import { Button as HozoButton, ListItem, Text } from "@hozo/core";
 import type { StagedChange } from "../../hooks/useStaged";
+import { useI18n } from "../../hooks/useI18n";
 import { cn } from "../../lib/cn";
 import type { ScopeOverride } from "../../lib/effectiveEnv";
 import type { SecretInfo } from "../../lib/secrets";
@@ -40,6 +41,7 @@ export function SidebarRow({
   onCopy,
   registerRef,
 }: Props) {
+  const { t } = useI18n();
   const isDelete = stagedChange?.kind === "delete";
   const isSet = stagedChange?.kind === "set";
   const isNew = isSet && stagedChange.originalValue === null;
@@ -98,8 +100,8 @@ export function SidebarRow({
       </HozoButton>
       <ButtonHost
         onClick={onCopy}
-        aria-label={`Copy value of ${v.name}`}
-        title="Copy value"
+        aria-label={t("sidebar.copy_value_of", { name: v.name })}
+        title={t("sidebar.copy_value")}
         className={cn(
           "shrink-0 text-[10px] p-1 rounded transition-all",
           "opacity-0 group-hover:opacity-100 focus:opacity-100",

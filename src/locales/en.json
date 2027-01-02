@@ -67,7 +67,9 @@
     "light_mode": "Switch to light mode",
     "dark_mode": "Switch to dark mode",
     "effective_env": "Effective env",
-    "process_inspector": "Processes"
+    "process_inspector": "Processes",
+    "language": "Language",
+    "view_on_github": "View on GitHub"
   },
   "path_editor": {
     "whitespace": "Some entries have leading or trailing spaces — remove them to avoid lookup failures",
@@ -128,7 +130,8 @@
     "meta_overrides": "Overrides",
     "meta_overridden_by": "Hidden by",
     "override_hidden_value": "Hidden value: {{value}}",
-    "override_not_used": "Not used by new processes"
+    "override_not_used": "Not used by new processes",
+    "add_to_path_title": "Stage adding Envarly install directory to this PATH variable"
   },
   "account_picker": {
     "aria_label": "Account",
@@ -148,7 +151,13 @@
     "new_var": "New variable",
     "resize": "Resize sidebar",
     "overrides": "Overrides the {{scope}} variable",
-    "overridden": "Overridden by the {{scope}} variable"
+    "overridden": "Overridden by the {{scope}} variable",
+    "search_label": "Search",
+    "scope_filter_label": "Filter by scope",
+    "sort_label": "Sort order",
+    "list_label": "Environment variables",
+    "copy_value": "Copy value",
+    "copy_value_of": "Copy value of {{name}}"
   },
   "new_var": {
     "name": "Name",
@@ -160,7 +169,8 @@
     "exists": "{{name}} already exists in {{scope}} scope",
     "cancel": "Cancel",
     "stage": "Stage new variable",
-    "system_admin": "System (admin)"
+    "system_admin": "System (admin)",
+    "scope_label": "Variable scope"
   },
   "value_kind": {
     "auto": "Auto",
@@ -220,7 +230,10 @@
     "selected": "{{accepted}}/{{total}} selected",
     "dismiss": "Dismiss",
     "apply": "Apply ({{accepted}} accepted, {{reverted}} reverted)",
-    "applying": "Applying…"
+    "applying": "Applying…",
+    "kind_added": "Added",
+    "kind_removed": "Removed",
+    "kind_changed": "Changed"
   },
   "import": {
     "legacy_types": "This import does not include registry types. Existing variables keep their current type; new variables use automatic detection.",
@@ -245,7 +258,13 @@
     "result_other": "{{count}} variables staged{{extra}}. Use \"Apply staged\" to commit.",
     "result_extra_one": " (+{{count}} deletion staged)",
     "result_extra_other": " (+{{count}} deletions staged)",
-    "dotenv_scope": "Import into"
+    "dotenv_scope": "Import into",
+    "parse_failed": "Parse failed: {{error}}",
+    "stage_failed": "Stage failed: {{error}}",
+    "format_label": "Import format",
+    "contents_label": "File contents",
+    "merge": "Merge",
+    "replace": "Replace"
   },
   "export": {
     "scope_label": "Scope",
@@ -259,7 +278,17 @@
     "export_anyway": "Export anyway",
     "cancel": "Cancel",
     "failed": "Export failed: {{error}}",
-    "failed_load": "Failed to load variables."
+    "failed_load": "Failed to load variables.",
+    "mode_label": "Import or export",
+    "custom_scope": "Custom…",
+    "saved": "Saved to {{path}}",
+    "about_json": "Envarly JSON — can be re-imported into Envarly.",
+    "about_reg": "Windows Registry Editor format — double-click to merge into the registry directly.",
+    "about_dotenv": ".env (KEY=VALUE) — for dotenv, Docker Compose and similar tools. No scopes or registry types; names .env cannot hold are skipped.",
+    "about_ps1": "PowerShell script — SetEnvironmentVariable calls.",
+    "about_dsc_v2": "PowerShell DSC v2 — Configuration block using PSDscResources.",
+    "about_dsc_v3": "DSC v3 YAML — Microsoft's cross-platform DSC format.",
+    "about_ansible": "Ansible playbook — win_environment tasks."
   },
   "var_table": {
     "count_one": "{{count}} variable",
@@ -311,7 +340,10 @@
     "confirm_clean_other": "Delete these {{count}} duplicates? One snapshot of each identical set is kept.",
     "cleaned_one": "Deleted {{count}} duplicate snapshot.",
     "cleaned_other": "Deleted {{count}} duplicate snapshots.",
-    "error_clean": "Error deleting duplicates: {{error}}"
+    "error_clean": "Error deleting duplicates: {{error}}",
+    "close_panel": "Close snapshots",
+    "differences": "Snapshot differences",
+    "new_label": "Snapshot label"
   },
   "snapshot_preview": {
     "title": "Snapshot preview",
@@ -611,7 +643,9 @@
   },
   "value_diff": {
     "unchanged_entries_one": "{{count}} unchanged entry",
-    "unchanged_entries_other": "{{count}} unchanged entries"
+    "unchanged_entries_other": "{{count}} unchanged entries",
+    "show": "show",
+    "hide": "hide"
   },
   "palette": {
     "open": "Command palette (Ctrl+K)",
@@ -629,5 +663,54 @@
     "switch_account": "Switch to {{name}}",
     "var_staged": "{{name}} (staged)",
     "var_staged_delete": "{{name}} (staged: delete)"
+  },
+  "common": {
+    "all": "All",
+    "close": "Close"
+  },
+  "list_editor": {
+    "add": "Add",
+    "add_entry": "Add entry…",
+    "add_path": "Add new path…",
+    "new_entry": "New entry",
+    "list": "List entries",
+    "empty": "No entries",
+    "entry": "Entry: {{entry}}",
+    "reorder": "Reorder {{entry}}",
+    "reorder_hint": "Alt+↑/↓ to reorder",
+    "expands_to": "Expands to {{value}}",
+    "open": "Open in File Explorer",
+    "open_entry": "Open {{entry}} in File Explorer",
+    "browse": "Browse for folder",
+    "browse_entry": "Browse folder for {{entry}}",
+    "browse_new": "Browse folder to add",
+    "remove": "Remove",
+    "remove_entry": "Remove {{entry}}",
+    "duplicates_one": "{{count}} duplicate entry",
+    "duplicates_other": "{{count}} duplicate entries"
+  },
+  "licenses": {
+    "third_party": "Third-party ({{count}})",
+    "version": "Version {{version}}",
+    "filter": "Filter by name or license",
+    "no_match": "No packages match \"{{query}}\"",
+    "col_package": "Package",
+    "col_version": "Version",
+    "col_license": "License",
+    "col_repository": "Repository"
+  },
+  "hozo": {
+    "sortable": {
+      "roleDescription": "sortable",
+      "instructions": "Press Space or Enter to pick up. Use the arrow keys to move, Space or Enter to drop, Escape to cancel.",
+      "lifted": "{{label}} picked up, position {{position}} of {{count}}",
+      "moved": "{{label}} moved to position {{position}} of {{count}}",
+      "dropped": "{{label}} dropped at position {{position}} of {{count}}",
+      "cancelled": "{{label}} returned to position {{position}} of {{count}}"
+    },
+    "fileDropzone": {
+      "selectedOne": "{{name}} selected, {{size}}",
+      "tooMany": "{{name}} was not added: one pick takes {{max}}"
+    }
   }
 }

@@ -51,7 +51,7 @@ export function SnapshotPanelDock({ open, onClose, onStageSnapshot }: Props) {
       >
         <View className="flex-row flex items-center justify-between px-5 py-3 border-b border-rim shrink-0">
           <Text className="text-sm font-semibold text-fg">{t("header.snapshots")}</Text>
-          <IconButton aria-label="Close snapshots" icon="x" onClick={onClose} />
+          <IconButton aria-label={t("snapshot.close_panel")} icon="x" onClick={onClose} />
         </View>
         <View className="block flex-1 min-h-0 overflow-hidden">
           <SnapshotPanel onStageSnapshot={onStageSnapshot} />

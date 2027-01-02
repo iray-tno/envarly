@@ -131,7 +131,7 @@ export function NewVarModal({
           {t("new_var.scope")}
         </Paragraph>
         <SegmentedControl
-          aria-label="Variable scope"
+          aria-label={t("new_var.scope_label")}
           options={[
             {
               value: personalScope,

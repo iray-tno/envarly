@@ -67,7 +67,9 @@
     "light_mode": "Chuyển sang chế độ sáng",
     "dark_mode": "Chuyển sang chế độ tối",
     "effective_env": "Môi trường hiệu lực",
-    "process_inspector": "Tiến trình"
+    "process_inspector": "Tiến trình",
+    "language": "Ngôn ngữ",
+    "view_on_github": "Xem trên GitHub"
   },
   "path_editor": {
     "whitespace": "Một số mục có khoảng trắng ở đầu hoặc cuối. Hãy xóa chúng để tránh lỗi tìm kiếm",
@@ -128,7 +130,8 @@
     "meta_overrides": "Ghi đè",
     "meta_overridden_by": "Bị ẩn bởi",
     "override_hidden_value": "Giá trị bị ẩn: {{value}}",
-    "override_not_used": "Tiến trình mới không dùng"
+    "override_not_used": "Tiến trình mới không dùng",
+    "add_to_path_title": "Xếp hàng việc thêm thư mục cài đặt Envarly vào biến PATH này"
   },
   "account_picker": {
     "aria_label": "Tài khoản",
@@ -148,7 +151,13 @@
     "new_var": "Biến mới",
     "resize": "Đổi kích thước thanh bên",
     "overrides": "Ghi đè biến {{scope}}",
-    "overridden": "Bị biến {{scope}} ghi đè"
+    "overridden": "Bị biến {{scope}} ghi đè",
+    "search_label": "Tìm kiếm",
+    "scope_filter_label": "Lọc theo phạm vi",
+    "sort_label": "Thứ tự sắp xếp",
+    "list_label": "Biến môi trường",
+    "copy_value": "Sao chép giá trị",
+    "copy_value_of": "Sao chép giá trị của {{name}}"
   },
   "new_var": {
     "name": "Tên",
@@ -160,7 +169,8 @@
     "exists": "{{name}} đã tồn tại trong phạm vi {{scope}}",
     "cancel": "Hủy",
     "stage": "Xếp hàng biến mới",
-    "system_admin": "Hệ thống (quản trị)"
+    "system_admin": "Hệ thống (quản trị)",
+    "scope_label": "Phạm vi của biến"
   },
   "value_kind": {
     "auto": "Tự động",
@@ -218,7 +228,10 @@
     "selected": "Đã chọn {{accepted}}/{{total}}",
     "dismiss": "Đóng",
     "apply": "Áp dụng (giữ {{accepted}}, hoàn tác {{reverted}})",
-    "applying": "Đang áp dụng…"
+    "applying": "Đang áp dụng…",
+    "kind_added": "Đã thêm",
+    "kind_removed": "Đã xóa",
+    "kind_changed": "Đã đổi"
   },
   "import": {
     "legacy_types": "Bản nhập này không chứa kiểu registry. Các biến hiện có sẽ giữ nguyên kiểu hiện tại; biến mới sẽ dùng chế độ tự động nhận diện.",
@@ -243,7 +256,13 @@
     "result_other": "Đã xếp hàng {{count}} biến{{extra}}. Dùng \"Áp dụng thay đổi đang chờ\" để lưu.",
     "result_extra_one": " (kèm {{count}} lượt xóa)",
     "result_extra_other": " (kèm {{count}} lượt xóa)",
-    "dotenv_scope": "Nhập vào"
+    "dotenv_scope": "Nhập vào",
+    "parse_failed": "Phân tích thất bại: {{error}}",
+    "stage_failed": "Xếp hàng thất bại: {{error}}",
+    "format_label": "Định dạng nhập",
+    "contents_label": "Nội dung tệp",
+    "merge": "Hợp nhất",
+    "replace": "Thay thế"
   },
   "export": {
     "scope_label": "Phạm vi",
@@ -257,7 +276,17 @@
     "export_anyway": "Vẫn xuất",
     "cancel": "Hủy",
     "failed": "Xuất thất bại: {{error}}",
-    "failed_load": "Không thể tải biến."
+    "failed_load": "Không thể tải biến.",
+    "mode_label": "Nhập hoặc xuất",
+    "custom_scope": "Tùy chọn…",
+    "saved": "Đã lưu vào {{path}}",
+    "about_json": "Envarly JSON — có thể nhập lại vào Envarly.",
+    "about_reg": "Định dạng Registry Editor của Windows — nhấp đúp để hợp nhất trực tiếp vào registry.",
+    "about_dotenv": ".env (KEY=VALUE) — dành cho dotenv, Docker Compose và các công cụ tương tự. Không có phạm vi hay kiểu registry; các tên mà .env không hỗ trợ sẽ bị bỏ qua.",
+    "about_ps1": "Tập lệnh PowerShell — các lệnh gọi SetEnvironmentVariable.",
+    "about_dsc_v2": "PowerShell DSC v2 — khối Configuration dùng PSDscResources.",
+    "about_dsc_v3": "DSC v3 YAML — định dạng DSC đa nền tảng của Microsoft.",
+    "about_ansible": "Ansible playbook — các tác vụ win_environment."
   },
   "var_table": {
     "count_one": "{{count}} biến",
@@ -306,7 +335,10 @@
     "clean_duplicates": "Dọn bản trùng",
     "confirm_clean_other": "Xóa {{count}} bản trùng này? Mỗi nhóm có cùng nội dung sẽ giữ lại một bản.",
     "cleaned_other": "Đã xóa {{count}} ảnh chụp nhanh trùng.",
-    "error_clean": "Lỗi khi xóa bản trùng: {{error}}"
+    "error_clean": "Lỗi khi xóa bản trùng: {{error}}",
+    "close_panel": "Đóng ảnh chụp nhanh",
+    "differences": "Khác biệt giữa các ảnh chụp nhanh",
+    "new_label": "Nhãn ảnh chụp nhanh mới"
   },
   "snapshot_preview": {
     "title": "Xem trước ảnh chụp nhanh",
@@ -606,7 +638,9 @@
   },
   "value_diff": {
     "unchanged_entries_one": "{{count}} mục không đổi",
-    "unchanged_entries_other": "{{count}} mục không đổi"
+    "unchanged_entries_other": "{{count}} mục không đổi",
+    "show": "hiện",
+    "hide": "ẩn"
   },
   "palette": {
     "open": "Bảng lệnh (Ctrl+K)",
@@ -624,5 +658,54 @@
     "switch_account": "Chuyển sang {{name}}",
     "var_staged": "{{name}} (đã chuẩn bị)",
     "var_staged_delete": "{{name}} (đã chuẩn bị xóa)"
+  },
+  "common": {
+    "all": "Tất cả",
+    "close": "Đóng"
+  },
+  "list_editor": {
+    "add": "Thêm",
+    "add_entry": "Thêm mục…",
+    "add_path": "Thêm đường dẫn mới…",
+    "new_entry": "Mục mới",
+    "list": "Các mục trong danh sách",
+    "empty": "Không có mục nào",
+    "entry": "Mục: {{entry}}",
+    "reorder": "Sắp xếp lại {{entry}}",
+    "reorder_hint": "Alt+↑/↓ để sắp xếp lại",
+    "expands_to": "Mở rộng thành {{value}}",
+    "open": "Mở trong File Explorer",
+    "open_entry": "Mở {{entry}} trong File Explorer",
+    "browse": "Duyệt thư mục",
+    "browse_entry": "Duyệt thư mục cho {{entry}}",
+    "browse_new": "Duyệt thư mục để thêm",
+    "remove": "Xóa",
+    "remove_entry": "Xóa {{entry}}",
+    "duplicates_one": "{{count}} mục trùng lặp",
+    "duplicates_other": "{{count}} mục trùng lặp"
+  },
+  "licenses": {
+    "third_party": "Bên thứ ba ({{count}})",
+    "version": "Phiên bản {{version}}",
+    "filter": "Lọc theo tên hoặc giấy phép",
+    "no_match": "Không có gói nào khớp với \"{{query}}\"",
+    "col_package": "Gói",
+    "col_version": "Phiên bản",
+    "col_license": "Giấy phép",
+    "col_repository": "Kho mã nguồn"
+  },
+  "hozo": {
+    "sortable": {
+      "roleDescription": "có thể sắp xếp",
+      "instructions": "Nhấn Space hoặc Enter để nhấc lên. Dùng các phím mũi tên để di chuyển, Space hoặc Enter để thả, Escape để hủy.",
+      "lifted": "Đã nhấc {{label}}, vị trí {{position}} trên {{count}}",
+      "moved": "Đã chuyển {{label}} đến vị trí {{position}} trên {{count}}",
+      "dropped": "Đã thả {{label}} tại vị trí {{position}} trên {{count}}",
+      "cancelled": "Đã trả {{label}} về vị trí {{position}} trên {{count}}"
+    },
+    "fileDropzone": {
+      "selectedOne": "Đã chọn {{name}}, {{size}}",
+      "tooMany": "Chưa thêm {{name}}: mỗi lần chọn tối đa {{max}}"
+    }
   }
 }

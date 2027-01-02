@@ -99,7 +99,7 @@ export function VariableEditor({
   return (
     <View className="block shrink group relative">
       <Textarea
-        label="Value"
+        label={t("detail.label_value")}
         labelHidden
         value={value}
         onChange={(e) => onChange(e.target.value)}

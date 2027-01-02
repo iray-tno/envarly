@@ -1,4 +1,5 @@
 import { ScrollView, Text, View } from "@hozo/core";
+import { useI18n } from "../../hooks/useI18n";
 import { cn } from "../../lib/cn";
 import type { DiffEntry } from "../../lib/diff";
 import { RevealToggle, SecretBadge, useEntrySecret } from "../ValueDiff/EntrySecret";
@@ -41,6 +42,7 @@ function SnapshotDiffCard({ entry }: { entry: DiffEntry }) {
  * an ordered entry diff, so a long PATH reads top to bottom.
  */
 export function SnapshotDiffList({ diff }: { diff: DiffEntry[] }) {
+  const { t } = useI18n();
   const added = diff.filter((e) => e.kind === "added").length;
   const removed = diff.filter((e) => e.kind === "removed").length;
   const changed = diff.filter((e) => e.kind === "changed").length;
@@ -48,15 +50,19 @@ export function SnapshotDiffList({ diff }: { diff: DiffEntry[] }) {
   return (
     <View className="flex min-h-0 flex-1 flex-col gap-2">
       <View className="flex flex-row shrink-0 gap-3 text-xs">
-        {added > 0 && <Text className="text-success">+{added} added</Text>}
-        {removed > 0 && <Text className="text-danger">−{removed} removed</Text>}
-        {changed > 0 && <Text className="text-warn">~{changed} changed</Text>}
+        {added > 0 && <Text className="text-success">{t("staged.added", { count: added })}</Text>}
+        {removed > 0 && (
+          <Text className="text-danger">{t("staged.removed", { count: removed })}</Text>
+        )}
+        {changed > 0 && (
+          <Text className="text-warn">{t("staged.changed", { count: changed })}</Text>
+        )}
       </View>
 
       <ScrollView
         testID="snapshot-diff-scroll"
         role="region"
-        accessibilityLabel="Snapshot differences"
+        accessibilityLabel={t("snapshot.differences")}
         // Scrollable content must be keyboard reachable.
         tabIndex={0}
         className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overflow-x-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"

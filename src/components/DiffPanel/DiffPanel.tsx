@@ -55,7 +55,7 @@ export function DiffPanel({ entries, since, onApply, onDismiss, busy, error }: P
           <Heading level={2} className="text-sm font-semibold text-fg">
             {t("diff.title")}
           </Heading>
-          <IconButton aria-label="Close" icon="x" onClick={onDismiss} />
+          <IconButton aria-label={t("common.close")} icon="x" onClick={onDismiss} />
         </View>
         <Paragraph className="text-xs text-muted mb-3">
           {since

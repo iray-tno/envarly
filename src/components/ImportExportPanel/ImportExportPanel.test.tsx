@@ -1,7 +1,9 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import i18n from "i18next";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../../api";
+import ja from "../../locales/ja.json";
 import { ImportExportPanel } from "./ImportExportPanel";
 
 vi.mock("../../api");
@@ -274,6 +276,24 @@ describe("ImportExportPanel — Import tab", () => {
     render(<ImportExportPanel onStage={vi.fn()} />);
     await user.click(screen.getByRole("radio", { name: /^import$/i }));
     expect(screen.getByRole("button", { name: /^parse$/i })).toBeDisabled();
+  });
+
+  it("shows a failure as an error in a language without the word 'fail'", async () => {
+    i18n.addResourceBundle("ja", "translation", ja);
+    await i18n.changeLanguage("ja");
+    try {
+      vi.mocked(api.parseImport).mockRejectedValueOnce("bad");
+      const user = userEvent.setup();
+      render(<ImportExportPanel onStage={vi.fn()} />);
+      await user.click(screen.getByRole("radio", { name: ja.modal.tab_import }));
+      fireEvent.change(screen.getByRole("textbox", { name: ja.import.contents_label }), {
+        target: { value: "{}" },
+      });
+      await user.click(screen.getByRole("button", { name: ja.import.parse }));
+      expect(await screen.findByRole("alert")).toHaveTextContent("解析に失敗: bad");
+    } finally {
+      await act(() => i18n.changeLanguage("en"));
+    }
   });
 
   it("shows error status when parseImport fails", async () => {

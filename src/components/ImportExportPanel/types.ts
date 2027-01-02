@@ -40,13 +40,6 @@ export function varKey(v: FlatVar) {
   return `${v.scope}:${v.name}`;
 }
 
-export const scopeOptions: { value: ExportScope; label: string }[] = [
-  { value: "All", label: "All" },
-  { value: "User", label: "User" },
-  { value: "System", label: "System" },
-  { value: "Custom", label: "Custom…" },
-];
-
 export const formatOptions: { value: AnyFormat; label: string }[] = [
   { value: "json", label: ".json" },
   { value: "reg", label: ".reg" },
@@ -67,17 +60,6 @@ export const formatExt: Record<AnyFormat, string> = {
   ansible: ".yml",
 };
 
-export const formatDescriptions: Record<AnyFormat, string> = {
-  json: "Envarly JSON — can be re-imported into Envarly.",
-  reg: "Windows Registry Editor format — double-click to merge into the registry directly.",
-  dotenv:
-    ".env (KEY=VALUE) — for dotenv, Docker Compose and similar tools. No scopes or registry types; names .env cannot hold are skipped.",
-  ps1: "PowerShell script — SetEnvironmentVariable calls.",
-  dsc_v2: "PowerShell DSC v2 — Configuration block using PSDscResources.",
-  dsc_v3: "DSC v3 YAML — Microsoft's cross-platform DSC format.",
-  ansible: "Ansible playbook — win_environment tasks.",
-};
-
 export const importFormatOptions: { value: ExportFormat; label: string }[] = [
   { value: "json", label: ".json" },
   { value: "reg", label: ".reg" },
@@ -94,7 +76,5 @@ export function formatForFile(fileName: string): ExportFormat {
   return "json";
 }
 
-export const strategyOptions: { value: MergeStrategy; label: string }[] = [
-  { value: "merge", label: "Merge" },
-  { value: "replace", label: "Replace" },
-];
+/** Reports an outcome above the tabs; `failed` shows it as an error. */
+export type OnStatus = (msg: string | null, failed?: boolean) => void;

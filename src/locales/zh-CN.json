@@ -67,7 +67,9 @@
     "light_mode": "切换到浅色模式",
     "dark_mode": "切换到深色模式",
     "effective_env": "实际环境",
-    "process_inspector": "进程"
+    "process_inspector": "进程",
+    "language": "语言",
+    "view_on_github": "在 GitHub 上查看"
   },
   "path_editor": {
     "whitespace": "部分条目的开头或结尾有空格，请删除这些空格以免查找失败",
@@ -128,7 +130,8 @@
     "meta_overrides": "覆盖",
     "meta_overridden_by": "被覆盖",
     "override_hidden_value": "被隐藏的值：{{value}}",
-    "override_not_used": "新进程不会使用"
+    "override_not_used": "新进程不会使用",
+    "add_to_path_title": "暂存：将 Envarly 安装目录添加到此 PATH 变量"
   },
   "account_picker": {
     "aria_label": "账户",
@@ -148,7 +151,13 @@
     "new_var": "新建变量",
     "resize": "调整侧栏大小",
     "overrides": "覆盖了 {{scope}} 变量",
-    "overridden": "被 {{scope}} 变量覆盖"
+    "overridden": "被 {{scope}} 变量覆盖",
+    "search_label": "搜索",
+    "scope_filter_label": "按作用域筛选",
+    "sort_label": "排序方式",
+    "list_label": "环境变量",
+    "copy_value": "复制值",
+    "copy_value_of": "复制 {{name}} 的值"
   },
   "new_var": {
     "name": "名称",
@@ -160,7 +169,8 @@
     "exists": "{{name}} 已存在于 {{scope}} 作用域中",
     "cancel": "取消",
     "stage": "暂存新变量",
-    "system_admin": "系统（管理员）"
+    "system_admin": "系统（管理员）",
+    "scope_label": "变量作用域"
   },
   "value_kind": {
     "auto": "自动",
@@ -218,7 +228,10 @@
     "selected": "已选择 {{accepted}}/{{total}}",
     "dismiss": "关闭",
     "apply": "应用（接受 {{accepted}} 项，还原 {{reverted}} 项）",
-    "applying": "正在应用…"
+    "applying": "正在应用…",
+    "kind_added": "新增",
+    "kind_removed": "删除",
+    "kind_changed": "更改"
   },
   "import": {
     "legacy_types": "此导入不包含注册表类型。现有变量将保留当前类型；新变量将使用自动检测。",
@@ -243,7 +256,13 @@
     "result_other": "已暂存 {{count}} 个变量{{extra}}。使用“应用已暂存的更改”以提交。",
     "result_extra_one": "（另暂存 {{count}} 项删除）",
     "result_extra_other": "（另暂存 {{count}} 项删除）",
-    "dotenv_scope": "导入到"
+    "dotenv_scope": "导入到",
+    "parse_failed": "解析失败：{{error}}",
+    "stage_failed": "暂存失败：{{error}}",
+    "format_label": "导入格式",
+    "contents_label": "文件内容",
+    "merge": "合并",
+    "replace": "替换"
   },
   "export": {
     "scope_label": "作用域",
@@ -257,7 +276,17 @@
     "export_anyway": "仍然导出",
     "cancel": "取消",
     "failed": "导出失败：{{error}}",
-    "failed_load": "加载变量失败。"
+    "failed_load": "加载变量失败。",
+    "mode_label": "导入或导出",
+    "custom_scope": "自定义…",
+    "saved": "已保存到 {{path}}",
+    "about_json": "Envarly JSON — 可重新导入 Envarly。",
+    "about_reg": "Windows 注册表编辑器格式 — 双击即可直接合并到注册表。",
+    "about_dotenv": ".env (KEY=VALUE) — 适用于 dotenv、Docker Compose 等工具。不含作用域和注册表类型；.env 不支持的名称会被跳过。",
+    "about_ps1": "PowerShell 脚本 — 调用 SetEnvironmentVariable。",
+    "about_dsc_v2": "PowerShell DSC v2 — 使用 PSDscResources 的 Configuration 块。",
+    "about_dsc_v3": "DSC v3 YAML — Microsoft 的跨平台 DSC 格式。",
+    "about_ansible": "Ansible playbook — win_environment 任务。"
   },
   "var_table": {
     "count_one": "{{count}} 个变量",
@@ -306,7 +335,10 @@
     "clean_duplicates": "清理重复",
     "confirm_clean_other": "删除以下 {{count}} 个重复快照？每组内容相同的快照各保留一个。",
     "cleaned_other": "已删除 {{count}} 个重复快照。",
-    "error_clean": "删除重复快照时出错：{{error}}"
+    "error_clean": "删除重复快照时出错：{{error}}",
+    "close_panel": "关闭快照",
+    "differences": "快照差异",
+    "new_label": "新快照的标签"
   },
   "snapshot_preview": {
     "title": "快照预览",
@@ -606,7 +638,9 @@
   },
   "value_diff": {
     "unchanged_entries_one": "{{count}} 个条目未更改",
-    "unchanged_entries_other": "{{count}} 个条目未更改"
+    "unchanged_entries_other": "{{count}} 个条目未更改",
+    "show": "显示",
+    "hide": "隐藏"
   },
   "palette": {
     "open": "命令面板 (Ctrl+K)",
@@ -624,5 +658,54 @@
     "switch_account": "切换到 {{name}}",
     "var_staged": "{{name}}（已暂存）",
     "var_staged_delete": "{{name}}（已暂存：删除）"
+  },
+  "common": {
+    "all": "全部",
+    "close": "关闭"
+  },
+  "list_editor": {
+    "add": "添加",
+    "add_entry": "添加条目…",
+    "add_path": "添加新路径…",
+    "new_entry": "新条目",
+    "list": "列表条目",
+    "empty": "没有条目",
+    "entry": "条目：{{entry}}",
+    "reorder": "调整 {{entry}} 的顺序",
+    "reorder_hint": "Alt+↑/↓ 调整顺序",
+    "expands_to": "展开为 {{value}}",
+    "open": "在文件资源管理器中打开",
+    "open_entry": "在文件资源管理器中打开 {{entry}}",
+    "browse": "浏览文件夹",
+    "browse_entry": "为 {{entry}} 选择文件夹",
+    "browse_new": "选择要添加的文件夹",
+    "remove": "移除",
+    "remove_entry": "移除 {{entry}}",
+    "duplicates_one": "{{count}} 个重复条目",
+    "duplicates_other": "{{count}} 个重复条目"
+  },
+  "licenses": {
+    "third_party": "第三方 ({{count}})",
+    "version": "版本 {{version}}",
+    "filter": "按名称或许可证筛选",
+    "no_match": "没有与“{{query}}”匹配的包",
+    "col_package": "包",
+    "col_version": "版本",
+    "col_license": "许可证",
+    "col_repository": "代码仓库"
+  },
+  "hozo": {
+    "sortable": {
+      "roleDescription": "可排序",
+      "instructions": "按空格键或 Enter 键拿起。用方向键移动，按空格键或 Enter 键放下，按 Escape 键取消。",
+      "lifted": "已拿起 {{label}}，第 {{position}} 项，共 {{count}} 项",
+      "moved": "已将 {{label}} 移到第 {{position}} 项，共 {{count}} 项",
+      "dropped": "已将 {{label}} 放在第 {{position}} 项，共 {{count}} 项",
+      "cancelled": "已将 {{label}} 退回第 {{position}} 项，共 {{count}} 项"
+    },
+    "fileDropzone": {
+      "selectedOne": "已选择 {{name}}，{{size}}",
+      "tooMany": "未添加 {{name}}：一次最多选择 {{max}} 个"
+    }
   }
 }

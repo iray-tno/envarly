@@ -18,7 +18,7 @@ import {
   formatForFile,
   importFormatOptions,
   type MergeStrategy,
-  strategyOptions,
+  type OnStatus,
   varKey,
 } from "./types";
 import { SecretBanner, VarTable } from "./VarTable";
@@ -33,11 +33,11 @@ interface ImportTabProps {
     }>,
     deletes: Array<{ name: string; scope: VarScope }>,
   ) => void;
-  onStatus: (msg: string | null) => void;
+  onStatus: OnStatus;
 }
 
 export function ImportTab({ onStage, onStatus }: ImportTabProps) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [format, setFormat] = useState<ExportFormat>("json");
   // .env has no scopes; its variables go to the scope picked here.
   const [dotenvScope, setDotenvScope] = useState<"User" | "System">("User");
@@ -78,7 +78,7 @@ export function ImportTab({ onStage, onStatus }: ImportTabProps) {
       setPreview(vars);
       setChecked(Object.fromEntries(vars.map((v) => [varKey(v), true])));
     } catch (e) {
-      onStatus(`Parse failed: ${e}`);
+      onStatus(t("import.parse_failed", { error: e }), true);
       setPreview(null);
     } finally {
       setParsing(false);
@@ -136,7 +136,7 @@ export function ImportTab({ onStage, onStatus }: ImportTabProps) {
       setPreview(null);
       setText("");
     } catch (e) {
-      onStatus(`Stage failed: ${e}`);
+      onStatus(t("import.stage_failed", { error: e }), true);
     } finally {
       setApplying(false);
     }
@@ -169,7 +169,7 @@ export function ImportTab({ onStage, onStatus }: ImportTabProps) {
           {t("import.choose_file")}
         </FileDropzone>
         <SegmentedControl
-          aria-label="Import format"
+          aria-label={t("import.format_label")}
           options={importFormatOptions}
           value={format}
           onChange={(value) => {
@@ -197,7 +197,7 @@ export function ImportTab({ onStage, onStatus }: ImportTabProps) {
       </View>
 
       <Textarea
-        label="File contents"
+        label={t("import.contents_label")}
         labelHidden
         value={text}
         onChange={(e) => {
@@ -249,8 +249,11 @@ export function ImportTab({ onStage, onStatus }: ImportTabProps) {
               {t("import.merge_strategy")}
             </Text>
             <SegmentedControl
-              aria-label="Merge strategy"
-              options={strategyOptions}
+              aria-label={t("import.merge_strategy")}
+              options={[
+                { value: "merge", label: t("import.merge") },
+                { value: "replace", label: t("import.replace") },
+              ]}
               value={strategy}
               onChange={setStrategy}
             />
@@ -262,7 +265,11 @@ export function ImportTab({ onStage, onStatus }: ImportTabProps) {
           {strategy === "replace" && affectedScopes.length > 0 && (
             <View className="flex-row shrink flex gap-2 px-3 py-2 rounded border border-danger/40 bg-danger/10 text-danger text-xs">
               <Icon name="warning" size={14} className="mt-px" />
-              <Text>{t("import.replace_warning", { scopes: affectedScopes.join(" and ") })}</Text>
+              <Text>
+                {t("import.replace_warning", {
+                  scopes: new Intl.ListFormat(language).format(affectedScopes),
+                })}
+              </Text>
             </View>
           )}
 

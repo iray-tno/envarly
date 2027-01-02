@@ -67,7 +67,9 @@
     "light_mode": "लाइट मोड पर जाएँ",
     "dark_mode": "डार्क मोड पर जाएँ",
     "effective_env": "प्रभावी एनवायरनमेंट",
-    "process_inspector": "प्रोसेस"
+    "process_inspector": "प्रोसेस",
+    "language": "भाषा",
+    "view_on_github": "GitHub पर देखें"
   },
   "path_editor": {
     "whitespace": "कुछ प्रविष्टियों की शुरुआत या अंत में स्पेस है। खोज विफल न हो, इसके लिए उन्हें हटा दें",
@@ -128,7 +130,8 @@
     "meta_overrides": "ओवरराइड करता है",
     "meta_overridden_by": "इसके कारण छिपा",
     "override_hidden_value": "छिपा हुआ मान: {{value}}",
-    "override_not_used": "नए प्रोसेस इसका उपयोग नहीं करते"
+    "override_not_used": "नए प्रोसेस इसका उपयोग नहीं करते",
+    "add_to_path_title": "इस PATH वेरिएबल में Envarly की इंस्टॉल डायरेक्टरी जोड़ना स्टेज करें"
   },
   "account_picker": {
     "aria_label": "खाता",
@@ -148,7 +151,13 @@
     "new_var": "नया वेरिएबल",
     "resize": "साइडबार का आकार बदलें",
     "overrides": "{{scope}} वेरिएबल को ओवरराइड करता है",
-    "overridden": "{{scope}} वेरिएबल से ओवरराइड हुआ"
+    "overridden": "{{scope}} वेरिएबल से ओवरराइड हुआ",
+    "search_label": "खोजें",
+    "scope_filter_label": "स्कोप से फ़िल्टर करें",
+    "sort_label": "क्रम",
+    "list_label": "एनवायरनमेंट वेरिएबल",
+    "copy_value": "मान कॉपी करें",
+    "copy_value_of": "{{name}} का मान कॉपी करें"
   },
   "new_var": {
     "name": "नाम",
@@ -160,7 +169,8 @@
     "exists": "{{name}} पहले से {{scope}} स्कोप में मौजूद है",
     "cancel": "रद्द करें",
     "stage": "नया वेरिएबल स्टेज करें",
-    "system_admin": "सिस्टम (एडमिन)"
+    "system_admin": "सिस्टम (एडमिन)",
+    "scope_label": "वेरिएबल का स्कोप"
   },
   "value_kind": {
     "auto": "अपने-आप",
@@ -220,7 +230,10 @@
     "selected": "{{accepted}}/{{total}} चुने गए",
     "dismiss": "बंद करें",
     "apply": "लागू करें ({{accepted}} स्वीकार, {{reverted}} वापस)",
-    "applying": "लागू हो रहा है…"
+    "applying": "लागू हो रहा है…",
+    "kind_added": "जोड़ा गया",
+    "kind_removed": "हटाया गया",
+    "kind_changed": "बदला गया"
   },
   "import": {
     "legacy_types": "इस आयात में रजिस्ट्री प्रकार शामिल नहीं हैं। मौजूदा वेरिएबल का प्रकार वही रहेगा; नए वेरिएबल का प्रकार अपने-आप पहचाना जाएगा।",
@@ -245,7 +258,13 @@
     "result_other": "{{count}} वेरिएबल स्टेज किए गए{{extra}}। लिखने के लिए \"स्टेज किए गए बदलाव लागू करें\" का उपयोग करें।",
     "result_extra_one": " (+{{count}} हटाना स्टेज किया गया)",
     "result_extra_other": " (+{{count}} हटाना स्टेज किए गए)",
-    "dotenv_scope": "इसमें आयात करें"
+    "dotenv_scope": "इसमें आयात करें",
+    "parse_failed": "पार्स विफल रहा: {{error}}",
+    "stage_failed": "स्टेज करना विफल रहा: {{error}}",
+    "format_label": "आयात का फ़ॉर्मैट",
+    "contents_label": "फ़ाइल की सामग्री",
+    "merge": "मर्ज करें",
+    "replace": "बदलें"
   },
   "export": {
     "scope_label": "स्कोप",
@@ -259,7 +278,17 @@
     "export_anyway": "फिर भी निर्यात करें",
     "cancel": "रद्द करें",
     "failed": "निर्यात विफल रहा: {{error}}",
-    "failed_load": "वेरिएबल लोड नहीं हो सके।"
+    "failed_load": "वेरिएबल लोड नहीं हो सके।",
+    "mode_label": "आयात या निर्यात",
+    "custom_scope": "खुद चुनें…",
+    "saved": "यहाँ सहेजा गया: {{path}}",
+    "about_json": "Envarly JSON — इसे Envarly में फिर से आयात किया जा सकता है।",
+    "about_reg": "Windows रजिस्ट्री एडिटर का फ़ॉर्मैट — सीधे रजिस्ट्री में मर्ज करने के लिए डबल-क्लिक करें।",
+    "about_dotenv": ".env (KEY=VALUE) — dotenv, Docker Compose और ऐसे दूसरे टूल के लिए। इसमें स्कोप या रजिस्ट्री प्रकार नहीं होते; जो नाम .env में नहीं रखे जा सकते, वे छोड़ दिए जाते हैं।",
+    "about_ps1": "PowerShell स्क्रिप्ट — SetEnvironmentVariable कॉल।",
+    "about_dsc_v2": "PowerShell DSC v2 — PSDscResources का उपयोग करने वाला Configuration ब्लॉक।",
+    "about_dsc_v3": "DSC v3 YAML — Microsoft का क्रॉस-प्लैटफ़ॉर्म DSC फ़ॉर्मैट।",
+    "about_ansible": "Ansible प्लेबुक — win_environment टास्क।"
   },
   "var_table": {
     "count_one": "{{count}} वेरिएबल",
@@ -311,7 +340,10 @@
     "confirm_clean_other": "ये {{count}} डुप्लिकेट हटाएँ? हर समान समूह से एक स्नैपशॉट रखा जाएगा।",
     "cleaned_one": "{{count}} डुप्लिकेट स्नैपशॉट हटाया गया।",
     "cleaned_other": "{{count}} डुप्लिकेट स्नैपशॉट हटाए गए।",
-    "error_clean": "डुप्लिकेट हटाने में त्रुटि: {{error}}"
+    "error_clean": "डुप्लिकेट हटाने में त्रुटि: {{error}}",
+    "close_panel": "स्नैपशॉट बंद करें",
+    "differences": "स्नैपशॉट के अंतर",
+    "new_label": "नए स्नैपशॉट का लेबल"
   },
   "snapshot_preview": {
     "title": "स्नैपशॉट का पूर्वावलोकन",
@@ -611,7 +643,9 @@
   },
   "value_diff": {
     "unchanged_entries_one": "{{count}} प्रविष्टि में कोई बदलाव नहीं",
-    "unchanged_entries_other": "{{count}} प्रविष्टियों में कोई बदलाव नहीं"
+    "unchanged_entries_other": "{{count}} प्रविष्टियों में कोई बदलाव नहीं",
+    "show": "दिखाएँ",
+    "hide": "छिपाएँ"
   },
   "palette": {
     "open": "कमांड पैलेट (Ctrl+K)",
@@ -629,5 +663,54 @@
     "switch_account": "{{name}} पर जाएँ",
     "var_staged": "{{name}} (स्टेज किया गया)",
     "var_staged_delete": "{{name}} (स्टेज किया गया: हटाना)"
+  },
+  "common": {
+    "all": "सभी",
+    "close": "बंद करें"
+  },
+  "list_editor": {
+    "add": "जोड़ें",
+    "add_entry": "प्रविष्टि जोड़ें…",
+    "add_path": "नया पाथ जोड़ें…",
+    "new_entry": "नई प्रविष्टि",
+    "list": "सूची प्रविष्टियाँ",
+    "empty": "कोई प्रविष्टि नहीं",
+    "entry": "प्रविष्टि: {{entry}}",
+    "reorder": "{{entry}} का क्रम बदलें",
+    "reorder_hint": "क्रम बदलने के लिए Alt+↑/↓",
+    "expands_to": "विस्तारित मान: {{value}}",
+    "open": "फ़ाइल एक्सप्लोरर में खोलें",
+    "open_entry": "{{entry}} को फ़ाइल एक्सप्लोरर में खोलें",
+    "browse": "फ़ोल्डर चुनें",
+    "browse_entry": "{{entry}} के लिए फ़ोल्डर चुनें",
+    "browse_new": "जोड़ने के लिए फ़ोल्डर चुनें",
+    "remove": "हटाएँ",
+    "remove_entry": "{{entry}} को हटाएँ",
+    "duplicates_one": "{{count}} डुप्लिकेट प्रविष्टि",
+    "duplicates_other": "{{count}} डुप्लिकेट प्रविष्टियाँ"
+  },
+  "licenses": {
+    "third_party": "तृतीय-पक्ष ({{count}})",
+    "version": "संस्करण {{version}}",
+    "filter": "नाम या लाइसेंस से फ़िल्टर करें",
+    "no_match": "\"{{query}}\" से कोई पैकेज मेल नहीं खाता",
+    "col_package": "पैकेज",
+    "col_version": "संस्करण",
+    "col_license": "लाइसेंस",
+    "col_repository": "रिपॉज़िटरी"
+  },
+  "hozo": {
+    "sortable": {
+      "roleDescription": "क्रम बदला जा सकता है",
+      "instructions": "उठाने के लिए Space या Enter दबाएँ। ले जाने के लिए तीर कुंजियाँ, छोड़ने के लिए Space या Enter, और रद्द करने के लिए Escape का उपयोग करें।",
+      "lifted": "{{label}} उठाया गया, {{count}} में से स्थान {{position}}",
+      "moved": "{{label}} को {{count}} में से स्थान {{position}} पर ले जाया गया",
+      "dropped": "{{label}} को {{count}} में से स्थान {{position}} पर छोड़ा गया",
+      "cancelled": "{{label}} को {{count}} में से स्थान {{position}} पर लौटाया गया"
+    },
+    "fileDropzone": {
+      "selectedOne": "{{name}} चुना गया, {{size}}",
+      "tooMany": "{{name}} नहीं जोड़ा गया: एक बार में अधिकतम {{max}} चुन सकते हैं"
+    }
   }
 }

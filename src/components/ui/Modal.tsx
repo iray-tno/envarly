@@ -1,6 +1,7 @@
 import { Dialog, Heading, View } from "@hozo/core";
 import { type ReactNode, useId } from "react";
 import { createPortal } from "react-dom";
+import { useI18n } from "../../hooks/useI18n";
 import { usePresence } from "../../hooks/usePresence";
 import { cn } from "../../lib/cn";
 import { IconButton } from "./IconButton";
@@ -42,6 +43,7 @@ export function Modal({
   flex = false,
   children,
 }: Props) {
+  const { t } = useI18n();
   const titleId = useId();
   const presence = usePresence(open);
 
@@ -76,7 +78,7 @@ export function Modal({
             <Heading level={2} nativeID={titleId} className="text-base font-semibold text-fg">
               {title}
             </Heading>
-            <IconButton aria-label="Close" icon="x" onClick={onClose} />
+            <IconButton aria-label={t("common.close")} icon="x" onClick={onClose} />
           </View>
         )}
         <View className={flex ? "flex-1 min-h-0 flex flex-col" : "block flex-1 overflow-y-auto"}>

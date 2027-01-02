@@ -1,15 +1,10 @@
 import { Text, View } from "@hozo/core";
+import { useI18n } from "../../hooks/useI18n";
 import { cn } from "../../lib/cn";
 import type { DiffEntry } from "../../lib/diff";
 import { RevealToggle, SecretBadge, useEntrySecret } from "../ValueDiff/EntrySecret";
 import { ValueDiff } from "../ValueDiff/ValueDiff";
 import { Checkbox } from "../ui/Checkbox";
-
-const KIND_LABEL: Record<DiffEntry["kind"], string> = {
-  added: "Added",
-  removed: "Removed",
-  changed: "Changed",
-};
 
 const KIND_COLORS: Record<DiffEntry["kind"], string> = {
   added: "text-success border-success/30 bg-success/5",
@@ -30,6 +25,8 @@ interface EntryRowProps {
 }
 
 export function EntryRow({ entry, accepted, onToggle }: EntryRowProps) {
+  const { t } = useI18n();
+  const kindLabel = t(`diff.kind_${entry.kind}`);
   const { secret, revealed, masked, toggle } = useEntrySecret(entry);
   return (
     <View
@@ -43,7 +40,7 @@ export function EntryRow({ entry, accepted, onToggle }: EntryRowProps) {
         <Checkbox
           checked={accepted}
           onChange={() => onToggle()}
-          aria-label={`${entry.kind} ${entry.name}`}
+          aria-label={`${kindLabel} ${entry.name}`}
         />
         <Text className={cn("w-1.5 h-1.5 rounded-full shrink-0", KIND_DOT[entry.kind])} />
         <Text className="font-mono text-xs font-semibold text-fg truncate flex-1">
@@ -59,7 +56,7 @@ export function EntryRow({ entry, accepted, onToggle }: EntryRowProps) {
             KIND_COLORS[entry.kind],
           )}
         >
-          {KIND_LABEL[entry.kind]}
+          {kindLabel}
         </Text>
         {secret && <RevealToggle revealed={revealed} onToggle={toggle} />}
       </View>

@@ -67,7 +67,9 @@
     "light_mode": "Cambiar al modo claro",
     "dark_mode": "Cambiar al modo oscuro",
     "effective_env": "Entorno efectivo",
-    "process_inspector": "Procesos"
+    "process_inspector": "Procesos",
+    "language": "Idioma",
+    "view_on_github": "Ver en GitHub"
   },
   "path_editor": {
     "whitespace": "Algunas entradas tienen espacios al principio o al final. Quítalos para evitar fallos de búsqueda",
@@ -128,7 +130,8 @@
     "meta_overrides": "Reemplaza",
     "meta_overridden_by": "Ocultada por",
     "override_hidden_value": "Valor oculto: {{value}}",
-    "override_not_used": "Los procesos nuevos no la usan"
+    "override_not_used": "Los procesos nuevos no la usan",
+    "add_to_path_title": "Preparar la adición del directorio de instalación de Envarly a esta variable PATH"
   },
   "account_picker": {
     "aria_label": "Cuenta",
@@ -148,7 +151,13 @@
     "new_var": "Nueva variable",
     "resize": "Cambiar el ancho de la barra lateral",
     "overrides": "Reemplaza la variable de {{scope}}",
-    "overridden": "Reemplazada por la variable de {{scope}}"
+    "overridden": "Reemplazada por la variable de {{scope}}",
+    "search_label": "Buscar",
+    "scope_filter_label": "Filtrar por ámbito",
+    "sort_label": "Orden",
+    "list_label": "Variables de entorno",
+    "copy_value": "Copiar valor",
+    "copy_value_of": "Copiar el valor de {{name}}"
   },
   "new_var": {
     "name": "Nombre",
@@ -160,7 +169,8 @@
     "exists": "{{name}} ya existe en el ámbito {{scope}}",
     "cancel": "Cancelar",
     "stage": "Preparar nueva variable",
-    "system_admin": "Sistema (administrador)"
+    "system_admin": "Sistema (administrador)",
+    "scope_label": "Ámbito de la variable"
   },
   "value_kind": {
     "auto": "Automático",
@@ -220,7 +230,10 @@
     "selected": "{{accepted}}/{{total}} seleccionados",
     "dismiss": "Descartar",
     "apply": "Aplicar ({{accepted}} aceptados, {{reverted}} revertidos)",
-    "applying": "Aplicando…"
+    "applying": "Aplicando…",
+    "kind_added": "Agregada",
+    "kind_removed": "Eliminada",
+    "kind_changed": "Modificada"
   },
   "import": {
     "legacy_types": "Esta importación no incluye los tipos del Registro. Las variables existentes conservan su tipo actual; las nuevas usan la detección automática.",
@@ -245,7 +258,13 @@
     "result_other": "{{count}} variables preparadas{{extra}}. Usa \"Aplicar cambios preparados\" para escribirlas.",
     "result_extra_one": " (+{{count}} eliminación preparada)",
     "result_extra_other": " (+{{count}} eliminaciones preparadas)",
-    "dotenv_scope": "Importar en"
+    "dotenv_scope": "Importar en",
+    "parse_failed": "Error al analizar: {{error}}",
+    "stage_failed": "Error al preparar: {{error}}",
+    "format_label": "Formato de importación",
+    "contents_label": "Contenido del archivo",
+    "merge": "Combinar",
+    "replace": "Reemplazar"
   },
   "export": {
     "scope_label": "Ámbito",
@@ -259,7 +278,17 @@
     "export_anyway": "Exportar de todos modos",
     "cancel": "Cancelar",
     "failed": "Error al exportar: {{error}}",
-    "failed_load": "No se pudieron cargar las variables."
+    "failed_load": "No se pudieron cargar las variables.",
+    "mode_label": "Importar o exportar",
+    "custom_scope": "Personalizado…",
+    "saved": "Guardado en {{path}}",
+    "about_json": "Envarly JSON: se puede volver a importar en Envarly.",
+    "about_reg": "Formato del Editor del Registro de Windows: haz doble clic para combinarlo directamente en el Registro.",
+    "about_dotenv": ".env (KEY=VALUE): para dotenv, Docker Compose y herramientas similares. Sin ámbitos ni tipos del Registro; se omiten los nombres que .env no admite.",
+    "about_ps1": "Script de PowerShell: llamadas a SetEnvironmentVariable.",
+    "about_dsc_v2": "PowerShell DSC v2: bloque Configuration que usa PSDscResources.",
+    "about_dsc_v3": "DSC v3 YAML: el formato DSC multiplataforma de Microsoft.",
+    "about_ansible": "Playbook de Ansible: tareas win_environment."
   },
   "var_table": {
     "count_one": "{{count}} variable",
@@ -311,7 +340,10 @@
     "confirm_clean_other": "¿Eliminar estos {{count}} duplicados? Se conserva una instantánea de cada grupo idéntico.",
     "cleaned_one": "Se eliminó {{count}} instantánea duplicada.",
     "cleaned_other": "Se eliminaron {{count}} instantáneas duplicadas.",
-    "error_clean": "Error al eliminar los duplicados: {{error}}"
+    "error_clean": "Error al eliminar los duplicados: {{error}}",
+    "close_panel": "Cerrar instantáneas",
+    "differences": "Diferencias entre instantáneas",
+    "new_label": "Etiqueta de la nueva instantánea"
   },
   "snapshot_preview": {
     "title": "Vista previa de la instantánea",
@@ -611,7 +643,9 @@
   },
   "value_diff": {
     "unchanged_entries_one": "{{count}} entrada sin cambios",
-    "unchanged_entries_other": "{{count}} entradas sin cambios"
+    "unchanged_entries_other": "{{count}} entradas sin cambios",
+    "show": "mostrar",
+    "hide": "ocultar"
   },
   "palette": {
     "open": "Paleta de comandos (Ctrl+K)",
@@ -629,5 +663,54 @@
     "switch_account": "Cambiar a {{name}}",
     "var_staged": "{{name}} (preparada)",
     "var_staged_delete": "{{name}} (preparada: eliminar)"
+  },
+  "common": {
+    "all": "Todas",
+    "close": "Cerrar"
+  },
+  "list_editor": {
+    "add": "Agregar",
+    "add_entry": "Agregar entrada…",
+    "add_path": "Agregar ruta…",
+    "new_entry": "Nueva entrada",
+    "list": "Entradas de la lista",
+    "empty": "No hay entradas",
+    "entry": "Entrada: {{entry}}",
+    "reorder": "Reordenar {{entry}}",
+    "reorder_hint": "Alt+↑/↓ para reordenar",
+    "expands_to": "Se expande a {{value}}",
+    "open": "Abrir en el Explorador de archivos",
+    "open_entry": "Abrir {{entry}} en el Explorador de archivos",
+    "browse": "Buscar carpeta",
+    "browse_entry": "Buscar carpeta para {{entry}}",
+    "browse_new": "Buscar carpeta para agregar",
+    "remove": "Quitar",
+    "remove_entry": "Quitar {{entry}}",
+    "duplicates_one": "{{count}} entrada duplicada",
+    "duplicates_other": "{{count}} entradas duplicadas"
+  },
+  "licenses": {
+    "third_party": "De terceros ({{count}})",
+    "version": "Versión {{version}}",
+    "filter": "Filtrar por nombre o licencia",
+    "no_match": "Ningún paquete coincide con \"{{query}}\"",
+    "col_package": "Paquete",
+    "col_version": "Versión",
+    "col_license": "Licencia",
+    "col_repository": "Repositorio"
+  },
+  "hozo": {
+    "sortable": {
+      "roleDescription": "ordenable",
+      "instructions": "Pulsa Espacio o Intro para levantar. Usa las teclas de flecha para mover, Espacio o Intro para soltar y Escape para cancelar.",
+      "lifted": "{{label}} levantado, posición {{position}} de {{count}}",
+      "moved": "{{label}} movido a la posición {{position}} de {{count}}",
+      "dropped": "{{label}} soltado en la posición {{position}} de {{count}}",
+      "cancelled": "{{label}} devuelto a la posición {{position}} de {{count}}"
+    },
+    "fileDropzone": {
+      "selectedOne": "{{name}} seleccionado, {{size}}",
+      "tooMany": "{{name}} no se agregó: se admite un máximo de {{max}} por selección"
+    }
   }
 }

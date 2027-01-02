@@ -36,7 +36,8 @@ export default defineConfig({
           name: "storybook",
           browser: {
             enabled: true,
-            provider: playwright({}),
+            // Stories look things up by their English names, whatever the machine speaks.
+            provider: playwright({ contextOptions: { locale: "en-US" } }),
             headless: true,
             instances: [{ browser: "chromium" }],
           },
