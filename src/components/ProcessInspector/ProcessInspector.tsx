@@ -62,7 +62,7 @@ export function ProcessInspector() {
 
   return (
     <View className="flex flex-row shrink h-full overflow-hidden">
-      <View className="w-64 shrink-0 border-r border-rim flex flex-col overflow-hidden">
+      <View className="w-64 shrink-0 border-e border-rim flex flex-col overflow-hidden">
         <View className="px-3 py-2 border-b border-rim flex flex-row items-center gap-1 shrink-0">
           <TextInput
             label={t("process_inspector.filter")}
@@ -100,12 +100,12 @@ export function ProcessInspector() {
                   aria-current={selected?.pid === p.pid ? "true" : undefined}
                   onClick={() => inspect(p)}
                   className={
-                    "flex w-full items-center gap-2 px-3 py-1 text-left text-xs hover:bg-hover " +
+                    "flex w-full items-center gap-2 px-3 py-1 text-start text-xs hover:bg-hover " +
                     (selected?.pid === p.pid ? "bg-hover text-fg" : "text-muted")
                   }
                 >
                   <Text className="truncate">{p.name}</Text>
-                  <Text className="ml-auto shrink-0 font-mono text-[10px] text-dim">{p.pid}</Text>
+                  <Text className="ms-auto shrink-0 font-mono text-[10px] text-dim">{p.pid}</Text>
                 </ButtonHost>
               </ListItem>
             ))}

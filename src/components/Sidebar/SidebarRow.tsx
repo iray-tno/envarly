@@ -61,7 +61,7 @@ export function SidebarRow({
         tabIndex={isSelected || isFirstWhenNoneSelected ? 0 : -1}
         onKeyDown={onKeyDown}
         className={cn(
-          "flex min-w-0 flex-1 items-center gap-2 py-2 pl-4 text-left rounded",
+          "flex min-w-0 flex-1 items-center gap-2 py-2 ps-4 text-start rounded",
           "focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset",
         )}
       >
@@ -110,7 +110,7 @@ export function SidebarRow({
       </ButtonHost>
       <Text
         className={cn(
-          "text-[10px] font-semibold w-4 h-4 rounded flex items-center justify-center shrink-0 mr-4",
+          "text-[10px] font-semibold w-4 h-4 rounded flex items-center justify-center shrink-0 me-4",
           v.scope === "User" && "bg-accent/15 text-accent",
           v.scope === "System" && "bg-violet/15 text-violet",
           v.scope === "OtherUser" && "bg-warn/15 text-warn",

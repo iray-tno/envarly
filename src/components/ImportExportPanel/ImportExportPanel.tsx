@@ -46,7 +46,7 @@ export function ImportExportPanel({ onStage }: Props) {
           <Heading level={2} className="text-sm font-semibold text-fg">
             {t("modal.import_export")}
           </Heading>
-          <View className="block shrink ml-auto">
+          <View className="block shrink ms-auto">
             <SegmentedControl
               aria-label="Mode"
               options={modeOptions}

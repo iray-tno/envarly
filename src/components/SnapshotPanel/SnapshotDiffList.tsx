@@ -27,7 +27,7 @@ function SnapshotDiffCard({ entry }: { entry: DiffEntry }) {
         </Text>
         <Text className="min-w-0 font-mono font-semibold text-fg break-all">{entry.name}</Text>
         {secret && <SecretBadge secret={secret} />}
-        <Text className="ml-auto shrink-0 text-[10px] text-muted">{entry.scope}</Text>
+        <Text className="ms-auto shrink-0 text-[10px] text-muted">{entry.scope}</Text>
         {secret && <RevealToggle revealed={revealed} onToggle={toggle} />}
       </View>
       <ValueDiff entry={entry} masked={masked} />

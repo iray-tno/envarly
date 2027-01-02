@@ -101,14 +101,14 @@ function DiffLine({ row }: { row: ListDiffRow }) {
   if (row.kind === "collapsed") {
     return (
       <Paragraph className="font-mono text-[11px] text-dim">
-        <Text className="select-none mr-1">⋯</Text>
+        <Text className="select-none me-1">⋯</Text>
         {t("value_diff.unchanged_entries", { count: row.count })}
       </Paragraph>
     );
   }
   return (
     <Paragraph className={cn("font-mono text-[11px] break-all", LINE_CLASS[row.kind])}>
-      <Text className="select-none mr-1">{LINE_SIGN[row.kind]}</Text>
+      <Text className="select-none me-1">{LINE_SIGN[row.kind]}</Text>
       {row.entry}
     </Paragraph>
   );

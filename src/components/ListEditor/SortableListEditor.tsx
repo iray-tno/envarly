@@ -91,7 +91,7 @@ function EntryRow({
         <Icon name="grip" size={16} />
       </SortableHandle>
 
-      <View className="block flex-1 min-w-0 py-2 pr-2">
+      <View className="block flex-1 min-w-0 py-2 pe-2">
         <HozoTextInput
           ref={inputRef as Ref<HTMLInputElement | HTMLTextAreaElement>}
           accessibilityLabel={`Entry: ${entry.value}`}
@@ -291,7 +291,7 @@ export function SortableListEditor({
               accessibilityLabel="New entry"
               className={cn(
                 "h-full min-h-10 w-full px-2 py-2 bg-surface border border-rim rounded font-mono text-xs text-fg",
-                onBrowseNewEntry && "pr-9",
+                onBrowseNewEntry && "pe-9",
                 "placeholder:text-muted transition-colors",
                 "focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-canvas focus:border-accent",
               )}
@@ -307,7 +307,7 @@ export function SortableListEditor({
                 aria-label="Browse folder to add"
                 title="Browse folder to add"
                 onClick={() => void browseNewEntry()}
-                className="absolute right-1.5 top-1/2 -translate-y-1/2"
+                className="absolute end-1.5 top-1/2 -translate-y-1/2"
               />
             )}
           </View>

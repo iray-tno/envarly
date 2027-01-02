@@ -89,7 +89,7 @@ export function DiffPanel({ entries, since, onApply, onDismiss, busy, error }: P
           <Button variant="link" size="xs" onClick={() => toggleAll(false)} disabled={noneChecked}>
             {t("diff.deselect_all")}
           </Button>
-          <Text className="text-dim ml-auto text-xs">
+          <Text className="text-dim ms-auto text-xs">
             {t("diff.selected", { accepted: acceptedCount, total: entries.length })}
           </Text>
         </View>

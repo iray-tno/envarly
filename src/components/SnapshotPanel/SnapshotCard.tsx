@@ -155,7 +155,7 @@ export function SnapshotCard({
               >
                 {t("snapshot.compare")}
               </Button>
-              <Text className="ml-auto flex items-center gap-1">
+              <Text className="ms-auto flex items-center gap-1">
                 <IconButton
                   aria-label={t("snapshot.rename")}
                   icon="pencil"

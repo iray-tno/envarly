@@ -63,7 +63,7 @@ export function VarTable({ vars, checked, onToggle, onToggleAll }: VarTableProps
         >
           {t("var_table.deselect_all")}
         </Button>
-        <Text className="ml-auto font-medium text-fg">
+        <Text className="ms-auto font-medium text-fg">
           {t("var_table.selected", { count: checkedCount })}
         </Text>
       </View>
@@ -79,9 +79,9 @@ export function VarTable({ vars, checked, onToggle, onToggleAll }: VarTableProps
                   aria-label="Select all"
                 />
               </TableHead>
-              <TableHead className="px-3 py-2 text-left">{t("var_table.col_name")}</TableHead>
-              <TableHead className="px-3 py-2 text-left">{t("var_table.col_scope")}</TableHead>
-              <TableHead className="px-3 py-2 text-left">{t("var_table.col_value")}</TableHead>
+              <TableHead className="px-3 py-2 text-start">{t("var_table.col_name")}</TableHead>
+              <TableHead className="px-3 py-2 text-start">{t("var_table.col_scope")}</TableHead>
+              <TableHead className="px-3 py-2 text-start">{t("var_table.col_value")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

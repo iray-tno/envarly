@@ -199,16 +199,16 @@ export function LicensesPanel() {
               <Table className="text-xs border-collapse">
                 <TableHeader className="sticky top-0 bg-panel z-10">
                   <TableRow className="border-b border-rim text-muted uppercase text-[10px] tracking-wide">
-                    <TableHead className="px-5 py-2 text-left font-medium whitespace-nowrap">
+                    <TableHead className="px-5 py-2 text-start font-medium whitespace-nowrap">
                       Package
                     </TableHead>
-                    <TableHead className="px-3 py-2 text-left font-medium whitespace-nowrap">
+                    <TableHead className="px-3 py-2 text-start font-medium whitespace-nowrap">
                       Version
                     </TableHead>
-                    <TableHead className="px-3 py-2 text-left font-medium whitespace-nowrap">
+                    <TableHead className="px-3 py-2 text-start font-medium whitespace-nowrap">
                       License
                     </TableHead>
-                    <TableHead className="px-5 py-2 text-left font-medium whitespace-nowrap">
+                    <TableHead className="px-5 py-2 text-start font-medium whitespace-nowrap">
                       Repository
                     </TableHead>
                   </TableRow>

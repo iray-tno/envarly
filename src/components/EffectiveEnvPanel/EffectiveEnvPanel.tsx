@@ -119,7 +119,7 @@ function ScopeTag({ scope, label }: { scope: VarScope | "Merged"; label: string 
 }
 
 const rowButton =
-  "w-full flex flex-row items-start gap-3 px-2 py-1.5 rounded text-left hover:bg-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+  "w-full flex flex-row items-start gap-3 px-2 py-1.5 rounded text-start hover:bg-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 function EffectiveVarRow({
   entry,
@@ -170,7 +170,7 @@ function PathRow({
         className={rowButton}
         title={t("effective.open_path", { scope: scopeLabel(entry.variable.scope) })}
       >
-        <Text className="w-8 shrink-0 text-right font-mono text-xs text-dim">{entry.position}</Text>
+        <Text className="w-8 shrink-0 text-end font-mono text-xs text-dim">{entry.position}</Text>
         <View className="flex flex-col flex-1 min-w-0 gap-0.5">
           <Text
             className={cn(

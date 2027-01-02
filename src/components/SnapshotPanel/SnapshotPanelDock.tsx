@@ -32,7 +32,7 @@ export function SnapshotPanelDock({ open, onClose, onStageSnapshot }: Props) {
   return (
     <Aside
       nativeID={asideId}
-      className="motion-snapshot-panel relative min-h-0 shrink-0 border-l border-rim overflow-hidden"
+      className="motion-snapshot-panel relative min-h-0 shrink-0 border-s border-rim overflow-hidden"
       data-state={presence.state}
       data-resizing={isDragging || undefined}
       style={

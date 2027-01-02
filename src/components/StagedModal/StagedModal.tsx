@@ -173,7 +173,7 @@ export function StagedModal({
               <View className="flex-row shrink flex items-center gap-2 mb-1">
                 <Text className="font-mono font-semibold text-fg">{entry.name}</Text>
                 <Text className="text-[10px]">{entry.scope}</Text>
-                <Text className="ml-auto text-[10px] font-semibold uppercase tracking-wide">
+                <Text className="ms-auto text-[10px] font-semibold uppercase tracking-wide">
                   {t(`staged.kind_${entry.kind}`)}
                 </Text>
               </View>
