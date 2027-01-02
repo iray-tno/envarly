@@ -78,7 +78,7 @@ export function SnapshotPanel({ onStageSnapshot }: Props) {
         <View className="flex-row shrink flex gap-2">
           <View className="block flex-1 min-w-0">
             <TextInput
-              label="Snapshot label"
+              label={t("snapshot.new_label")}
               labelHidden
               placeholder={t("snapshot.label_placeholder")}
               value={label}

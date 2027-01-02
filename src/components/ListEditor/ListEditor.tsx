@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useI18n } from "../../hooks/useI18n";
 import type { ListEntry } from "./SortableListEditor";
 import { SortableListEditor } from "./SortableListEditor";
 
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export function ListEditor({ separator, rawValue, onChange, readOnly = false }: Props) {
+  const { t } = useI18n();
   const [entries, setEntries] = useState<ListEntry[]>([]);
 
   useEffect(() => {
@@ -32,7 +34,7 @@ export function ListEditor({ separator, rawValue, onChange, readOnly = false }: 
       entries={entries}
       onEntriesChange={handleEntriesChange}
       readOnly={readOnly}
-      addPlaceholder={separator === "," ? "Add entry…" : "Add new path…"}
+      addPlaceholder={t(separator === "," ? "list_editor.add_entry" : "list_editor.add_path")}
     />
   );
 }

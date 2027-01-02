@@ -76,7 +76,7 @@ export function VarTable({ vars, checked, onToggle, onToggleAll }: VarTableProps
                 <Checkbox
                   checked={allChecked ? true : noneChecked ? false : "mixed"}
                   onChange={onToggleAll}
-                  aria-label="Select all"
+                  aria-label={t("var_table.select_all")}
                 />
               </TableHead>
               <TableHead className="px-3 py-2 text-left">{t("var_table.col_name")}</TableHead>

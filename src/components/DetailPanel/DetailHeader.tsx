@@ -63,7 +63,7 @@ export function DetailHeader({
             <ButtonHost
               onClick={() => api.restartAsAdmin()}
               className="text-[10px] text-accent hover:text-accent-hi px-2 py-1 rounded hover:bg-accent/10 transition-colors shrink-0"
-              title="Restart as administrator to edit system variables"
+              title={t("header.run_as_admin_title")}
             >
               {t("detail.restart_admin")}
             </ButtonHost>

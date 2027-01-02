@@ -75,7 +75,9 @@
     "light_mode": "Переключить на светлую тему",
     "dark_mode": "Переключить на тёмную тему",
     "effective_env": "Итоговая среда",
-    "process_inspector": "Процессы"
+    "process_inspector": "Процессы",
+    "language": "Язык",
+    "view_on_github": "Открыть на GitHub"
   },
   "path_editor": {
     "whitespace": "В начале или конце некоторых записей есть пробелы. Удалите их, чтобы избежать ошибок поиска",
@@ -140,7 +142,8 @@
     "meta_overrides": "Заменяет",
     "meta_overridden_by": "Скрыта",
     "override_hidden_value": "Скрытое значение: {{value}}",
-    "override_not_used": "Не используется новыми процессами"
+    "override_not_used": "Не используется новыми процессами",
+    "add_to_path_title": "Поставить в очередь добавление папки установки Envarly в эту переменную PATH"
   },
   "account_picker": {
     "aria_label": "Учётная запись",
@@ -162,7 +165,13 @@
     "new_var": "Новая переменная",
     "resize": "Изменить ширину боковой панели",
     "overrides": "Заменяет переменную {{scope}}",
-    "overridden": "Заменена переменной {{scope}}"
+    "overridden": "Заменена переменной {{scope}}",
+    "search_label": "Поиск",
+    "scope_filter_label": "Фильтр по области",
+    "sort_label": "Порядок сортировки",
+    "list_label": "Переменные среды",
+    "copy_value": "Копировать значение",
+    "copy_value_of": "Копировать значение {{name}}"
   },
   "new_var": {
     "name": "Имя",
@@ -174,7 +183,8 @@
     "exists": "{{name}} уже существует в области {{scope}}",
     "cancel": "Отмена",
     "stage": "Поставить новую переменную в очередь",
-    "system_admin": "Система (администратор)"
+    "system_admin": "Система (администратор)",
+    "scope_label": "Область переменной"
   },
   "value_kind": {
     "auto": "Автоматически",
@@ -246,7 +256,10 @@
     "selected": "Выбрано {{accepted}}/{{total}}",
     "dismiss": "Закрыть",
     "apply": "Применить (принято {{accepted}}, отменено {{reverted}})",
-    "applying": "Применение…"
+    "applying": "Применение…",
+    "kind_added": "Добавлено",
+    "kind_removed": "Удалено",
+    "kind_changed": "Изменено"
   },
   "import": {
     "legacy_types": "В этом импорте нет типов реестра. Существующие переменные сохранят текущий тип; для новых будет использовано автоопределение.",
@@ -279,7 +292,13 @@
     "result_extra_few": " (+{{count}} удаления в очереди)",
     "result_extra_many": " (+{{count}} удалений в очереди)",
     "result_extra_other": " (+{{count}} удалений в очереди)",
-    "dotenv_scope": "Импортировать в"
+    "dotenv_scope": "Импортировать в",
+    "parse_failed": "Ошибка разбора: {{error}}",
+    "stage_failed": "Не удалось поставить в очередь: {{error}}",
+    "format_label": "Формат импорта",
+    "contents_label": "Содержимое файла",
+    "merge": "Объединить",
+    "replace": "Заменить"
   },
   "export": {
     "scope_label": "Область",
@@ -293,7 +312,17 @@
     "export_anyway": "Всё равно экспортировать",
     "cancel": "Отмена",
     "failed": "Ошибка экспорта: {{error}}",
-    "failed_load": "Не удалось загрузить переменные."
+    "failed_load": "Не удалось загрузить переменные.",
+    "mode_label": "Импорт или экспорт",
+    "custom_scope": "Выборочно…",
+    "saved": "Сохранено: {{path}}",
+    "about_json": "Envarly JSON — можно снова импортировать в Envarly.",
+    "about_reg": "Формат редактора реестра Windows — двойной щелчок сразу вносит данные в реестр.",
+    "about_dotenv": ".env (KEY=VALUE) — для dotenv, Docker Compose и подобных инструментов. Без областей и типов реестра; имена, недопустимые в .env, пропускаются.",
+    "about_ps1": "Сценарий PowerShell — вызовы SetEnvironmentVariable.",
+    "about_dsc_v2": "PowerShell DSC v2 — блок Configuration с PSDscResources.",
+    "about_dsc_v3": "DSC v3 YAML — кроссплатформенный формат DSC от Microsoft.",
+    "about_ansible": "Плейбук Ansible — задачи win_environment."
   },
   "var_table": {
     "count_one": "{{count}} переменная",
@@ -357,7 +386,10 @@
     "cleaned_few": "Удалено {{count}} дубликата снимков.",
     "cleaned_many": "Удалено {{count}} дубликатов снимков.",
     "cleaned_other": "Удалено {{count}} дубликата снимков.",
-    "error_clean": "Ошибка удаления дубликатов: {{error}}"
+    "error_clean": "Ошибка удаления дубликатов: {{error}}",
+    "close_panel": "Закрыть снимки",
+    "differences": "Различия снимков",
+    "new_label": "Метка нового снимка"
   },
   "snapshot_preview": {
     "title": "Предпросмотр снимка",
@@ -661,7 +693,9 @@
     "unchanged_entries_one": "{{count}} запись без изменений",
     "unchanged_entries_few": "{{count}} записи без изменений",
     "unchanged_entries_many": "{{count}} записей без изменений",
-    "unchanged_entries_other": "{{count}} записей без изменений"
+    "unchanged_entries_other": "{{count}} записей без изменений",
+    "show": "показать",
+    "hide": "скрыть"
   },
   "palette": {
     "open": "Палитра команд (Ctrl+K)",
@@ -679,5 +713,56 @@
     "switch_account": "Переключиться на {{name}}",
     "var_staged": "{{name}} (подготовлено)",
     "var_staged_delete": "{{name}} (подготовлено удаление)"
+  },
+  "common": {
+    "all": "Все",
+    "close": "Закрыть"
+  },
+  "list_editor": {
+    "add": "Добавить",
+    "add_entry": "Добавить запись…",
+    "add_path": "Добавить путь…",
+    "new_entry": "Новая запись",
+    "list": "Записи списка",
+    "empty": "Нет записей",
+    "entry": "Запись: {{entry}}",
+    "reorder": "Изменить порядок: {{entry}}",
+    "reorder_hint": "Alt+↑/↓ — изменить порядок",
+    "expands_to": "Раскрывается в {{value}}",
+    "open": "Открыть в Проводнике",
+    "open_entry": "Открыть {{entry}} в Проводнике",
+    "browse": "Выбрать папку",
+    "browse_entry": "Выбрать папку для {{entry}}",
+    "browse_new": "Выбрать папку для добавления",
+    "remove": "Удалить",
+    "remove_entry": "Удалить {{entry}}",
+    "duplicates_one": "{{count}} повторяющаяся запись",
+    "duplicates_few": "{{count}} повторяющиеся записи",
+    "duplicates_many": "{{count}} повторяющихся записей",
+    "duplicates_other": "{{count}} повторяющихся записей"
+  },
+  "licenses": {
+    "third_party": "Сторонние ({{count}})",
+    "version": "Версия {{version}}",
+    "filter": "Фильтр по имени или лицензии",
+    "no_match": "Нет пакетов, соответствующих «{{query}}»",
+    "col_package": "Пакет",
+    "col_version": "Версия",
+    "col_license": "Лицензия",
+    "col_repository": "Репозиторий"
+  },
+  "hozo": {
+    "sortable": {
+      "roleDescription": "сортируемый элемент",
+      "instructions": "Нажмите пробел или Enter, чтобы взять элемент. Перемещайте его стрелками, пробел или Enter — отпустить, Escape — отменить.",
+      "lifted": "{{label}}: элемент взят, позиция {{position}} из {{count}}",
+      "moved": "{{label}}: перемещено на позицию {{position}} из {{count}}",
+      "dropped": "{{label}}: оставлено на позиции {{position}} из {{count}}",
+      "cancelled": "{{label}}: возвращено на позицию {{position}} из {{count}}"
+    },
+    "fileDropzone": {
+      "selectedOne": "Выбран файл {{name}}, {{size}}",
+      "tooMany": "Файл {{name}} не добавлен: за один раз можно выбрать не более {{max}}"
+    }
   }
 }

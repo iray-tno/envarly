@@ -6,7 +6,7 @@ import type { EnvValueKind, VarScope } from "../../types";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { ExportTab } from "./ExportTab";
 import { ImportTab } from "./ImportTab";
-import type { Mode } from "./types";
+import type { Mode, OnStatus } from "./types";
 
 interface Props {
   onStage: (
@@ -30,14 +30,8 @@ export function ImportExportPanel({ onStage }: Props) {
     { value: "import", label: t("modal.tab_import") },
   ];
 
-  const handleStatus = (msg: string | null) => {
-    if (msg === null) {
-      setStatus(null);
-      return;
-    }
-    const ok = !msg.toLowerCase().includes("fail") && !msg.toLowerCase().includes("error");
-    setStatus({ ok, msg });
-  };
+  const handleStatus: OnStatus = (msg, failed = false) =>
+    setStatus(msg === null ? null : { ok: !failed, msg });
 
   return (
     <View className="shrink flex flex-col h-full overflow-hidden">
@@ -48,7 +42,7 @@ export function ImportExportPanel({ onStage }: Props) {
           </Heading>
           <View className="block shrink ml-auto">
             <SegmentedControl
-              aria-label="Mode"
+              aria-label={t("export.mode_label")}
               options={modeOptions}
               value={mode}
               onChange={(m) => {
@@ -59,7 +53,10 @@ export function ImportExportPanel({ onStage }: Props) {
           </View>
         </View>
         {status && (
-          <Paragraph className={cn("mt-2 text-xs", status.ok ? "text-success" : "text-danger")}>
+          <Paragraph
+            role={status.ok ? "status" : "alert"}
+            className={cn("mt-2 text-xs", status.ok ? "text-success" : "text-danger")}
+          >
             {status.msg}
           </Paragraph>
         )}

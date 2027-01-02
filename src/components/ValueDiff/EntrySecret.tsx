@@ -1,5 +1,6 @@
 import { Text } from "@hozo/core";
 import { useState } from "react";
+import { useI18n } from "../../hooks/useI18n";
 import type { DiffEntry } from "../../lib/diff";
 import { resolveSecret, type SecretInfo } from "../../lib/secrets";
 import { Icon } from "../ui/Icon";
@@ -33,12 +34,13 @@ export function SecretBadge({ secret }: { secret: SecretInfo }) {
 }
 
 export function RevealToggle({ revealed, onToggle }: { revealed: boolean; onToggle: () => void }) {
+  const { t } = useI18n();
   return (
     <ButtonHost
       onClick={onToggle}
       className="shrink-0 text-[10px] text-dim hover:text-muted transition-colors"
     >
-      {revealed ? "hide" : "show"}
+      {t(revealed ? "value_diff.hide" : "value_diff.show")}
     </ButtonHost>
   );
 }

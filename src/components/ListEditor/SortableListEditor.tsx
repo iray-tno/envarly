@@ -81,7 +81,7 @@ function EntryRow({
       )}
     >
       <SortableHandle
-        accessibilityLabel={`Reorder ${entry.value}`}
+        accessibilityLabel={t("list_editor.reorder", { entry: entry.value })}
         className={cn(
           "w-8 flex items-center justify-center shrink-0 self-stretch text-dim",
           "disabled:opacity-40",
@@ -94,7 +94,7 @@ function EntryRow({
       <View className="block flex-1 min-w-0 py-2 pr-2">
         <HozoTextInput
           ref={inputRef as Ref<HTMLInputElement | HTMLTextAreaElement>}
-          accessibilityLabel={`Entry: ${entry.value}`}
+          accessibilityLabel={t("list_editor.entry", { entry: entry.value })}
           value={entry.value}
           onChangeText={onEdit}
           onKeyPress={(e) => {
@@ -120,7 +120,7 @@ function EntryRow({
           }}
           readOnly={readOnly}
           spellCheck={false}
-          title="Alt+↑/↓ to reorder"
+          title={t("list_editor.reorder_hint")}
           className={cn(
             "w-full bg-transparent font-mono text-[11px] text-fg focus:outline-none",
             readOnly && "cursor-default",
@@ -129,7 +129,9 @@ function EntryRow({
         {entry.expanded && entry.expanded !== entry.value && (
           <Text className="block truncate font-mono text-[10px] text-dim">
             <Text aria-hidden>→ {entry.expanded}</Text>
-            <Text className="sr-only">Expands to {entry.expanded}</Text>
+            <Text className="sr-only">
+              {t("list_editor.expands_to", { value: entry.expanded })}
+            </Text>
           </Text>
         )}
       </View>
@@ -153,8 +155,8 @@ function EntryRow({
           {entry.exists === true && (
             <IconButton
               icon="external-link"
-              aria-label={`Open ${entry.value} in File Explorer`}
-              title="Open in File Explorer"
+              aria-label={t("list_editor.open_entry", { entry: entry.value })}
+              title={t("list_editor.open")}
               onClick={onOpen}
             />
           )}
@@ -165,8 +167,8 @@ function EntryRow({
         <View className="w-7 flex flex-row items-center justify-center shrink-0">
           <IconButton
             icon="folder"
-            aria-label={`Browse folder for ${entry.value}`}
-            title="Browse for folder"
+            aria-label={t("list_editor.browse_entry", { entry: entry.value })}
+            title={t("list_editor.browse")}
             onClick={onBrowse}
           />
         </View>
@@ -176,7 +178,7 @@ function EntryRow({
         <View className="w-7 flex flex-row items-center justify-center shrink-0">
           <IconButton
             icon="x"
-            aria-label={`Remove ${entry.value}`}
+            aria-label={t("list_editor.remove_entry", { entry: entry.value })}
             variant="danger"
             onClick={onRemove}
           />
@@ -209,8 +211,9 @@ export function SortableListEditor({
   onOpenEntry,
   onBrowseNewEntry,
   readOnly = false,
-  addPlaceholder = "Add entry…",
+  addPlaceholder,
 }: Props) {
+  const { t } = useI18n();
   const {
     newValue,
     setNewValue,
@@ -240,24 +243,22 @@ export function SortableListEditor({
     <View className="flex flex-col shrink gap-2">
       {!readOnly && dupCount > 0 && (
         <View className="flex flex-row items-center justify-between px-2 py-2 rounded border border-warn/30 bg-warn/10 text-warn text-xs">
-          <Text>
-            {dupCount} duplicate {dupCount === 1 ? "entry" : "entries"}
-          </Text>
+          <Text>{t("list_editor.duplicates", { count: dupCount })}</Text>
           <Button variant="link" size="xs" onClick={handleDedup}>
-            Remove
+            {t("list_editor.remove")}
           </Button>
         </View>
       )}
       {entries.length === 0 ? (
         <Text className="block border border-rim rounded px-4 py-3 text-xs text-dim text-center">
-          No entries
+          {t("list_editor.empty")}
         </Text>
       ) : (
         <SortableList
           items={entries}
           keyExtractor={(entry) => entry.id}
           itemLabel={(entry) => entry.value}
-          accessibilityLabel="List entries"
+          accessibilityLabel={t("list_editor.list")}
           ordered
           disabled={readOnly}
           onReorder={({ from, to }) => reorder(from, to)}
@@ -288,14 +289,14 @@ export function SortableListEditor({
         <View className="flex flex-row shrink gap-2">
           <View className="relative flex flex-row flex-1">
             <HozoTextInput
-              accessibilityLabel="New entry"
+              accessibilityLabel={t("list_editor.new_entry")}
               className={cn(
                 "h-full min-h-10 w-full px-2 py-2 bg-surface border border-rim rounded font-mono text-xs text-fg",
                 onBrowseNewEntry && "pr-9",
                 "placeholder:text-muted transition-colors",
                 "focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-canvas focus:border-accent",
               )}
-              placeholder={addPlaceholder}
+              placeholder={addPlaceholder ?? t("list_editor.add_entry")}
               value={newValue}
               onChangeText={setNewValue}
               onKeyPress={(e) => e.key === "Enter" && addEntry(newValue)}
@@ -304,15 +305,15 @@ export function SortableListEditor({
             {onBrowseNewEntry && (
               <IconButton
                 icon="folder"
-                aria-label="Browse folder to add"
-                title="Browse folder to add"
+                aria-label={t("list_editor.browse_new")}
+                title={t("list_editor.browse_new")}
                 onClick={() => void browseNewEntry()}
                 className="absolute right-1.5 top-1/2 -translate-y-1/2"
               />
             )}
           </View>
           <Button variant="primary" icon="plus" onClick={() => addEntry(newValue)}>
-            Add
+            {t("list_editor.add")}
           </Button>
         </View>
       )}

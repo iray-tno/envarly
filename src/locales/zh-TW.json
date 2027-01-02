@@ -67,7 +67,9 @@
     "light_mode": "切換為淺色模式",
     "dark_mode": "切換為深色模式",
     "effective_env": "有效環境",
-    "process_inspector": "處理程序"
+    "process_inspector": "處理程序",
+    "language": "語言",
+    "view_on_github": "在 GitHub 上檢視"
   },
   "path_editor": {
     "whitespace": "部分項目的開頭或結尾有空格，請移除以免找不到路徑",
@@ -128,7 +130,8 @@
     "meta_overrides": "覆寫",
     "meta_overridden_by": "被遮蔽",
     "override_hidden_value": "被遮蔽的值：{{value}}",
-    "override_not_used": "新的處理程序不會使用"
+    "override_not_used": "新的處理程序不會使用",
+    "add_to_path_title": "暫存：將 Envarly 安裝目錄加入此 PATH 變數"
   },
   "account_picker": {
     "aria_label": "帳戶",
@@ -148,7 +151,13 @@
     "new_var": "新增變數",
     "resize": "調整側邊欄寬度",
     "overrides": "覆寫 {{scope}} 變數",
-    "overridden": "被 {{scope}} 變數覆寫"
+    "overridden": "被 {{scope}} 變數覆寫",
+    "search_label": "搜尋",
+    "scope_filter_label": "依範圍篩選",
+    "sort_label": "排序方式",
+    "list_label": "環境變數",
+    "copy_value": "複製值",
+    "copy_value_of": "複製 {{name}} 的值"
   },
   "new_var": {
     "name": "名稱",
@@ -160,7 +169,8 @@
     "exists": "{{name}} 已存在於 {{scope}} 範圍",
     "cancel": "取消",
     "stage": "暫存新變數",
-    "system_admin": "系統（系統管理員）"
+    "system_admin": "系統（系統管理員）",
+    "scope_label": "變數範圍"
   },
   "value_kind": {
     "auto": "自動",
@@ -220,7 +230,10 @@
     "selected": "已選取 {{accepted}}/{{total}}",
     "dismiss": "關閉",
     "apply": "套用（接受 {{accepted}} 項，還原 {{reverted}} 項）",
-    "applying": "套用中…"
+    "applying": "套用中…",
+    "kind_added": "新增",
+    "kind_removed": "刪除",
+    "kind_changed": "變更"
   },
   "import": {
     "legacy_types": "此匯入檔不含登錄檔類型。現有變數會保留目前的類型，新變數則自動偵測。",
@@ -245,7 +258,13 @@
     "result_other": "已暫存 {{count}} 個變數{{extra}}。使用「套用暫存的變更」以寫入。",
     "result_extra_one": "（另暫存 {{count}} 項刪除）",
     "result_extra_other": "（另暫存 {{count}} 項刪除）",
-    "dotenv_scope": "匯入至"
+    "dotenv_scope": "匯入至",
+    "parse_failed": "解析失敗：{{error}}",
+    "stage_failed": "暫存失敗：{{error}}",
+    "format_label": "匯入格式",
+    "contents_label": "檔案內容",
+    "merge": "合併",
+    "replace": "取代"
   },
   "export": {
     "scope_label": "範圍",
@@ -259,7 +278,17 @@
     "export_anyway": "仍要匯出",
     "cancel": "取消",
     "failed": "匯出失敗：{{error}}",
-    "failed_load": "無法載入變數。"
+    "failed_load": "無法載入變數。",
+    "mode_label": "匯入或匯出",
+    "custom_scope": "自訂…",
+    "saved": "已儲存至 {{path}}",
+    "about_json": "Envarly JSON — 可重新匯入 Envarly。",
+    "about_reg": "Windows 登錄編輯程式格式 — 按兩下即可直接合併至登錄檔。",
+    "about_dotenv": ".env (KEY=VALUE) — 適用於 dotenv、Docker Compose 等工具。不含範圍和登錄檔類型；.env 無法使用的名稱會略過。",
+    "about_ps1": "PowerShell 指令碼 — 呼叫 SetEnvironmentVariable。",
+    "about_dsc_v2": "PowerShell DSC v2 — 使用 PSDscResources 的 Configuration 區塊。",
+    "about_dsc_v3": "DSC v3 YAML — Microsoft 的跨平台 DSC 格式。",
+    "about_ansible": "Ansible playbook — win_environment 工作。"
   },
   "var_table": {
     "count_one": "{{count}} 個變數",
@@ -311,7 +340,10 @@
     "confirm_clean_other": "要刪除這 {{count}} 個重複的快照嗎？每組相同內容會保留一個。",
     "cleaned_one": "已刪除 {{count}} 個重複的快照。",
     "cleaned_other": "已刪除 {{count}} 個重複的快照。",
-    "error_clean": "刪除重複項目時發生錯誤：{{error}}"
+    "error_clean": "刪除重複項目時發生錯誤：{{error}}",
+    "close_panel": "關閉快照",
+    "differences": "快照差異",
+    "new_label": "新快照的標籤"
   },
   "snapshot_preview": {
     "title": "快照預覽",
@@ -611,7 +643,9 @@
   },
   "value_diff": {
     "unchanged_entries_one": "{{count}} 個未變更的項目",
-    "unchanged_entries_other": "{{count}} 個未變更的項目"
+    "unchanged_entries_other": "{{count}} 個未變更的項目",
+    "show": "顯示",
+    "hide": "隱藏"
   },
   "palette": {
     "open": "命令選擇區 (Ctrl+K)",
@@ -629,5 +663,54 @@
     "switch_account": "切換至 {{name}}",
     "var_staged": "{{name}}（已暫存）",
     "var_staged_delete": "{{name}}（已暫存：刪除）"
+  },
+  "common": {
+    "all": "全部",
+    "close": "關閉"
+  },
+  "list_editor": {
+    "add": "新增",
+    "add_entry": "新增項目…",
+    "add_path": "新增路徑…",
+    "new_entry": "新項目",
+    "list": "清單項目",
+    "empty": "沒有項目",
+    "entry": "項目：{{entry}}",
+    "reorder": "調整 {{entry}} 的順序",
+    "reorder_hint": "Alt+↑/↓ 調整順序",
+    "expands_to": "展開為 {{value}}",
+    "open": "在檔案總管中開啟",
+    "open_entry": "在檔案總管中開啟 {{entry}}",
+    "browse": "瀏覽資料夾",
+    "browse_entry": "為 {{entry}} 選取資料夾",
+    "browse_new": "選取要新增的資料夾",
+    "remove": "移除",
+    "remove_entry": "移除 {{entry}}",
+    "duplicates_one": "{{count}} 個重複項目",
+    "duplicates_other": "{{count}} 個重複項目"
+  },
+  "licenses": {
+    "third_party": "第三方 ({{count}})",
+    "version": "版本 {{version}}",
+    "filter": "依名稱或授權條款篩選",
+    "no_match": "沒有符合「{{query}}」的套件",
+    "col_package": "套件",
+    "col_version": "版本",
+    "col_license": "授權條款",
+    "col_repository": "存放庫"
+  },
+  "hozo": {
+    "sortable": {
+      "roleDescription": "可排序",
+      "instructions": "按空白鍵或 Enter 鍵拿起。用方向鍵移動，按空白鍵或 Enter 鍵放下，按 Escape 鍵取消。",
+      "lifted": "已拿起 {{label}}，第 {{position}} 項，共 {{count}} 項",
+      "moved": "已將 {{label}} 移至第 {{position}} 項，共 {{count}} 項",
+      "dropped": "已將 {{label}} 放在第 {{position}} 項，共 {{count}} 項",
+      "cancelled": "已將 {{label}} 移回第 {{position}} 項，共 {{count}} 項"
+    },
+    "fileDropzone": {
+      "selectedOne": "已選取 {{name}}，{{size}}",
+      "tooMany": "未新增 {{name}}：一次最多選取 {{max}} 個"
+    }
   }
 }

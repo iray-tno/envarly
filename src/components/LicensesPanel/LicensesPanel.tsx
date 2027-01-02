@@ -15,6 +15,7 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { useMemo, useState } from "react";
 import packageMetadata from "../../../package.json";
 import licensesData from "../../assets/oss-licenses.json";
+import { useI18n } from "../../hooks/useI18n";
 import { cn } from "../../lib/cn";
 import { ButtonHost } from "../ui/Button";
 import { Icon } from "../ui/Icon";
@@ -90,6 +91,7 @@ function RepoLink({ url }: { url: string }) {
 }
 
 export function LicensesPanel() {
+  const { t } = useI18n();
   const [tab, setTab] = useState<TopTab>("envarly");
   const [eco, setEco] = useState<Ecosystem>("npm");
   const [query, setQuery] = useState("");
@@ -107,21 +109,24 @@ export function LicensesPanel() {
       {/* Top-level tabs */}
       <View className="block px-5 pt-4 pb-0 border-b border-rim shrink-0">
         <Heading level={2} className="text-sm font-semibold text-fg mb-3">
-          Licenses
+          {t("header.licenses")}
         </Heading>
         <View className="flex-row shrink flex gap-1">
           {(
             [
               ["envarly", "Envarly"],
-              ["third-party", `Third-party (${ALL.npm.length + ALL.rust.length})`],
+              [
+                "third-party",
+                t("licenses.third_party", { count: ALL.npm.length + ALL.rust.length }),
+              ],
             ] as [TopTab, string][]
-          ).map(([t, label]) => (
+          ).map(([value, label]) => (
             <ButtonHost
-              key={t}
-              onClick={() => setTab(t)}
+              key={value}
+              onClick={() => setTab(value)}
               className={cn(
                 "px-3 py-2 rounded-t text-xs font-medium transition-colors -mb-px border-b",
-                tab === t
+                tab === value
                   ? "bg-canvas text-fg border-canvas"
                   : "text-muted hover:bg-hover hover:text-fg border-transparent",
               )}
@@ -138,7 +143,7 @@ export function LicensesPanel() {
             <View className="block shrink">
               <Paragraph className="text-sm font-semibold text-fg">Envarly</Paragraph>
               <Paragraph className="text-xs text-muted mt-0.5">
-                Version {packageMetadata.version}
+                {t("licenses.version", { version: packageMetadata.version })}
               </Paragraph>
               <Paragraph className="text-xs text-dim mt-0.5">
                 MIT License · Copyright © 2025-2026 iray-tno
@@ -177,10 +182,10 @@ export function LicensesPanel() {
               </View>
               <HozoTextInput
                 type="search"
-                accessibilityLabel="Filter by name or license"
+                accessibilityLabel={t("licenses.filter")}
                 value={query}
                 onChangeText={setQuery}
-                placeholder="Filter by name or license…"
+                placeholder={`${t("licenses.filter")}…`}
                 className="flex-1 min-w-0 rounded border border-rim bg-canvas px-3 py-1 text-xs text-fg placeholder:text-dim focus:outline-none focus:border-accent"
               />
               <Text className="text-xs text-dim shrink-0">
@@ -193,23 +198,23 @@ export function LicensesPanel() {
           <View className="block flex-1 min-h-0 overflow-y-auto overflow-x-auto">
             {filtered.length === 0 ? (
               <Paragraph className="px-5 py-8 text-xs text-dim text-center">
-                No packages match "{query}"
+                {t("licenses.no_match", { query })}
               </Paragraph>
             ) : (
               <Table className="text-xs border-collapse">
                 <TableHeader className="sticky top-0 bg-panel z-10">
                   <TableRow className="border-b border-rim text-muted uppercase text-[10px] tracking-wide">
                     <TableHead className="px-5 py-2 text-left font-medium whitespace-nowrap">
-                      Package
+                      {t("licenses.col_package")}
                     </TableHead>
                     <TableHead className="px-3 py-2 text-left font-medium whitespace-nowrap">
-                      Version
+                      {t("licenses.col_version")}
                     </TableHead>
                     <TableHead className="px-3 py-2 text-left font-medium whitespace-nowrap">
-                      License
+                      {t("licenses.col_license")}
                     </TableHead>
                     <TableHead className="px-5 py-2 text-left font-medium whitespace-nowrap">
-                      Repository
+                      {t("licenses.col_repository")}
                     </TableHead>
                   </TableRow>
                 </TableHeader>
