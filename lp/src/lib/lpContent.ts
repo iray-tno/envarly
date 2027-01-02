@@ -8,15 +8,29 @@ export const REPORTS_URL = '/envarly/reports/';
 export const VERSION = '1.9.0';
 export const WINGET_COMMAND = 'winget install Envarly.Envarly';
 
-export type LandingLang = 'en' | 'ja' | 'zh-CN' | 'ru' | 'ko' | 'vi';
+export type LandingLang =
+  | 'en'
+  | 'ja'
+  | 'zh-CN'
+  | 'zh-TW'
+  | 'ko'
+  | 'ru'
+  | 'vi'
+  | 'es'
+  | 'pt-BR'
+  | 'hi';
 
 export const LANGUAGES: Array<{ code: LandingLang; path: string; label: string }> = [
   { code: 'en', path: '/envarly/', label: 'English' },
   { code: 'ja', path: '/envarly/ja/', label: '日本語' },
   { code: 'zh-CN', path: '/envarly/zh-cn/', label: '简体中文' },
-  { code: 'ru', path: '/envarly/ru/', label: 'Русский' },
+  { code: 'zh-TW', path: '/envarly/zh-tw/', label: '繁體中文' },
   { code: 'ko', path: '/envarly/ko/', label: '한국어' },
+  { code: 'ru', path: '/envarly/ru/', label: 'Русский' },
   { code: 'vi', path: '/envarly/vi/', label: 'Tiếng Việt' },
+  { code: 'es', path: '/envarly/es/', label: 'Español' },
+  { code: 'pt-BR', path: '/envarly/pt-br/', label: 'Português (Brasil)' },
+  { code: 'hi', path: '/envarly/hi/', label: 'हिन्दी' },
 ];
 
 export type LandingCopy = {
@@ -300,7 +314,7 @@ export const enCopy: LandingCopy = {
     {
       icon: 'guidance',
       title: 'Effective view & variable guidance',
-      desc: 'Inspect merged User + System effective values and overrides, with built-in descriptions for ~160 common Windows variables across 6 languages.',
+      desc: 'Inspect merged User + System effective values and overrides, with built-in descriptions for ~160 common Windows variables across 10 languages.',
     },
     {
       icon: 'command',
@@ -635,7 +649,7 @@ export const jaCopy: LandingCopy = {
     {
       icon: 'guidance',
       title: '実効環境ビューと変数ガイド',
-      desc: 'User と System を統合した実効値や上書き状態を確認でき、よく使われる約 160 個の標準環境変数の解説を 6 言語で表示します。',
+      desc: 'User と System を統合した実効値や上書き状態を確認でき、よく使われる約 160 個の標準環境変数の解説を 10 言語で表示します。',
     },
     {
       icon: 'command',
@@ -970,7 +984,7 @@ export const zhCNCopy: LandingCopy = {
     {
       icon: 'guidance',
       title: '有效环境视图与变量说明',
-      desc: '查看合并后的用户 + 系统有效值与覆盖关系，内置 6 种语言的约 160 个常见 Windows 变量说明。',
+      desc: '查看合并后的用户 + 系统有效值与覆盖关系，内置 10 种语言的约 160 个常见 Windows 变量说明。',
     },
     {
       icon: 'command',
@@ -1305,7 +1319,7 @@ export const ruCopy: LandingCopy = {
     {
       icon: 'guidance',
       title: 'Эффективное окружение и справка',
-      desc: 'Просматривайте объединённые значения User + System и перекрытия, а также встроенные описания ~160 распространённых переменных Windows на 6 языках.',
+      desc: 'Просматривайте объединённые значения User + System и перекрытия, а также встроенные описания ~160 распространённых переменных Windows на 10 языках.',
     },
     {
       icon: 'command',
@@ -1640,7 +1654,7 @@ export const koCopy: LandingCopy = {
     {
       icon: 'guidance',
       title: '유효 환경 보기 및 변수 안내',
-      desc: 'User와 System이 합쳐진 유효 값과 재정의 상태를 확인하고, 6개 언어로 ~160개 주요 Windows 변수의 설명을 제공합니다.',
+      desc: 'User와 System이 합쳐진 유효 값과 재정의 상태를 확인하고, 10개 언어로 ~160개 주요 Windows 변수의 설명을 제공합니다.',
     },
     {
       icon: 'command',
@@ -1975,7 +1989,7 @@ export const viCopy: LandingCopy = {
     {
       icon: 'guidance',
       title: 'Chế độ xem hiệu lực & hướng dẫn biến',
-      desc: 'Xem giá trị hiệu lực gộp User + System và các ghi đè, kèm mô tả tích hợp cho khoảng 160 biến Windows phổ biến bằng 6 ngôn ngữ.',
+      desc: 'Xem giá trị hiệu lực gộp User + System và các ghi đè, kèm mô tả tích hợp cho khoảng 160 biến Windows phổ biến bằng 10 ngôn ngữ.',
     },
     {
       icon: 'command',

@@ -27,7 +27,7 @@ Envarly is a free, open-source GUI (desktop app) for Windows 10/11 (Tauri v2 + R
 
 ## Docs
 
-- [Landing page](${url("")}): Overview, screenshots, download links. Also available in 日本語, 简体中文, Русский, 한국어, and Tiếng Việt.
+- [Landing page](${url("")}): Overview, screenshots, download links. Also available in 日本語, 简体中文, 繁體中文, 한국어, Русский, Tiếng Việt, Español, Português (Brasil), and हिन्दी.
 - [GitHub repository](${GITHUB_URL}): Source, README, DESIGN.md architecture notes, issue tracker.
 - [Latest release](${RELEASE_URL}): Windows installer (.exe), MSI, and portable .zip downloads. Current version: ${VERSION}.
 - [Component Storybook](${absolute(STORYBOOK_URL)}): Interactive UI component explorer, not the app itself.

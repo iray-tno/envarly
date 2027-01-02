@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 const dist = fileURLToPath(new URL("../lp/dist/", import.meta.url));
-const locales = ["", "ja/", "zh-cn/", "ru/", "ko/", "vi/"];
+const locales = ["", "ja/", "zh-cn/", "ru/", "ko/", "vi/", "zh-tw/", "es/", "pt-br/", "hi/"];
 const mime = {
   ".html": "text/html",
   ".css": "text/css",
@@ -257,7 +257,7 @@ for (const [index, locale] of locales.entries()) {
         );
         assert.equal(await page.locator("astro-island").count(), 0);
         assert.equal(await page.locator("#lang-select").inputValue(), path);
-        assert.equal(await page.locator("#lang-select option").count(), 6);
+        assert.equal(await page.locator("#lang-select option").count(), locales.length);
         assert.equal(await page.getByRole("combobox", { name: "Language" }).count(), 1);
         const controlCursors = await page.locator("button, select").evaluateAll((controls) =>
           controls.map((control) => ({
@@ -521,7 +521,7 @@ for (const locale of locales) {
       await page.goto(`${origin}${path}`);
       assert.equal(await page.locator("#lang-select").inputValue(), path);
       assert.equal(await page.getByRole("combobox", { name: "Language" }).count(), 1);
-      assert.equal(await page.locator("#lang-select option").count(), 6);
+      assert.equal(await page.locator("#lang-select option").count(), locales.length);
       assert.equal(await page.getByRole("heading", { level: 1 }).count(), 1);
       assert.ok((await page.getByRole("heading", { level: 1 }).innerText()).trim().length > 0);
       assert.equal(await page.locator("#dot-0").getAttribute("data-active"), "true");

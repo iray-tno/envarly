@@ -28,8 +28,9 @@ generation with `npm run build` when updating this override.
 
 ## Structure
 
-- `src/pages/` — Page routes for each supported language (`/`, `/ja/`, `/zh-cn/`, `/ko/`, `/ru/`, `/vi/`)
-- `src/lib/lpContent.ts` — Localized copy, translations, and metadata (version is synced automatically with `npm version` in the repository root)
+- `src/pages/` — Page routes for each supported language (`/`, `/ja/`, `/zh-cn/`, `/zh-tw/`, `/ko/`, `/ru/`, `/vi/`, `/es/`, `/pt-br/`, `/hi/`)
+- `src/lib/lpContent.ts` — Copy for the first six languages, the language list, and metadata (version is synced automatically with `npm version` in the repository root)
+- `src/lib/copy/` — Copy for languages added later, one file each
 - `src/components/` — UI components used across the landing page
 
 ## Hozo Pilot

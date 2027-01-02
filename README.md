@@ -7,7 +7,7 @@
 [![Tauri v2](https://img.shields.io/badge/Tauri-v2-yellow.svg)](https://tauri.app)
 [![UI: Hozo](https://img.shields.io/badge/UI-Hozo-8a63d2.svg)](https://iray-tno.github.io/hozo/)
 
-[English](https://iray-tno.github.io/envarly/) | [日本語](https://iray-tno.github.io/envarly/ja/) | [简体中文](https://iray-tno.github.io/envarly/zh-cn/) | [Русский](https://iray-tno.github.io/envarly/ru/) | [한국어](https://iray-tno.github.io/envarly/ko/) | [Tiếng Việt](https://iray-tno.github.io/envarly/vi/)
+[English](https://iray-tno.github.io/envarly/) | [日本語](https://iray-tno.github.io/envarly/ja/) | [简体中文](https://iray-tno.github.io/envarly/zh-cn/) | [繁體中文](https://iray-tno.github.io/envarly/zh-tw/) | [한국어](https://iray-tno.github.io/envarly/ko/) | [Русский](https://iray-tno.github.io/envarly/ru/) | [Tiếng Việt](https://iray-tno.github.io/envarly/vi/) | [Español](https://iray-tno.github.io/envarly/es/) | [Português (Brasil)](https://iray-tno.github.io/envarly/pt-br/) | [हिन्दी](https://iray-tno.github.io/envarly/hi/)
 
 A Windows environment variable manager that shows you exactly what will change before anything touches the registry.
 
