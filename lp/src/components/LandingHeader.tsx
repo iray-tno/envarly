@@ -57,7 +57,7 @@ export default function LandingHeader({ copy }: LandingHeaderProps) {
             accessibilityLabel="Language"
             defaultValue={LANGUAGES.find((language) => language.code === copy.lang)?.path}
             options={LANGUAGES.map((language) => ({ value: language.path, label: language.label }))}
-            className="max-w-28 sm:max-w-none text-sm bg-transparent border border-[var(--color-border)] rounded-md px-2 py-1 text-[var(--color-muted)] hover:text-[var(--color-text)] transition-colors"
+            className="max-w-24 sm:max-w-none text-sm bg-transparent border border-[var(--color-border)] rounded-md px-2 py-1 text-[var(--color-muted)] hover:text-[var(--color-text)] transition-colors"
           />
           <Link
             nativeID="nav-download"
